@@ -506,7 +506,7 @@ function render(){
   const inv=G&&G.invite&&local.screen==="room"&&both()?G.invite:null;
   $("modal").hidden=!inv;
   if(inv){
-    const ic={roue:"🎡",naval:"🚢",esprit:"🧠",chrono:"⏱️"}[inv.g],nm={roue:"Ce soir",naval:"Bataille navale",esprit:"Esprit commun",chrono:"Chrono à l'aveugle"}[inv.g];
+    const ic={roue:"🎡",naval:"🚢",esprit:"🧠",chrono:"⏱️"}[inv.g],nm={roue:"On fait quoi ?",naval:"Bataille navale",esprit:"Esprit commun",chrono:"Chrono à l'aveugle"}[inv.g];
     $("modal").innerHTML=inv.by===me.id
       ?`<div class="card"><div class="ic">${ic}</div><h2>${esc(nm)}</h2><p class="small" style="margin:0">En attente de ${esc(name(other(me.id)))}…</p><button class="ghost" data-a="cancelInvite">Annuler</button></div>`
       :`<div class="card"><div class="ic">${ic}</div><p style="margin:0">${esc(name(inv.by))} te propose</p><h2>${esc(nm)}</h2><div class="row"><button class="hotb" data-a="refuse">Refuser</button><button class="go" data-a="accept">Rejoindre</button></div></div>`;
@@ -618,7 +618,7 @@ function vWaitBack(){
 function vHome(){
   const ok=both(),R=G.roue,resume=G.screen!=="home"&&G.away&&G.away[me.id];
   return`${resume?`<button class="tile main pop" data-a="backToGame"><span class="ic">↩️</span><span><b>Retourner à ${SCREEN_NAMES[G.screen]||"la partie"}</b>${FF_GAMES.includes(G.screen)&&gameLive()?`<div class="bar"><i id="ffBarMe" style="width:${ffLeft(me.id)/FF_MS*100}%"></i></div>`:""}</span></button>`:""}${ok?"":`<div class="card center"><p style="margin:0">En attente de l'autre joueur · <b class="f" style="color:var(--acc);font-size:22px">${esc(local.code)}</b></p></div>`}
-  <button class="tile ${resume?"":"main"}" data-a="go" data-v="roue" ${ok?"":"disabled"}><span class="ic">🎡</span><span><b>Ce soir</b></span></button>
+  <button class="tile ${resume?"":"main"}" data-a="go" data-v="roue" ${ok?"":"disabled"}><span class="ic">🎡</span><span><b>On fait quoi ?</b></span></button>
   <h3 style="margin-top:8px">Jeux</h3>
   <button class="tile" data-a="game" data-v="naval" ${ok?"":"disabled"}><span class="ic">🚢</span><span><b>Bataille navale</b></span></button>
   <button class="tile" data-a="game" data-v="esprit" ${ok?"":"disabled"}><span class="ic">🧠</span><span><b>Esprit commun</b></span></button>
