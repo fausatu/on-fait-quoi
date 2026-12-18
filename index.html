@@ -334,9 +334,9 @@ function apply(m){
     /* ----- roue ----- */
     case "spin":{
       const R=G.roue;if(R.spinning)return;const vis=visible();if(!vis.length)return;
-      R.spinning=true;R.spinner=d.spinner;R.pick=null;R.defi=null;
+      R.spinning=true;R.spinAt=Date.now();R.spinner=d.spinner;R.pick=null;R.defi=null;
       animateWheel(vis.length,d.k,d.frac,()=>{
-        R.spinning=false;R.pick=d.k;R.turn=other(d.spinner);
+        const R=G.roue;R.spinning=false;R.spinner=d.spinner;R.pick=d.k;R.turn=other(d.spinner);
         const x=vis[d.k];
         if(x&&x.defi)R.defi=DEFIS[d.di%DEFIS.length].replaceAll("{joueur}",name(d.spinner)).replaceAll("{autre}",name(other(d.spinner)));
         Object.entries(R.bets).forEach(([pid,l])=>{
@@ -519,7 +519,9 @@ function render(){
     const R=G.roue,n=node();
     $("q").textContent=n.q||("Quel "+n.l.toLowerCase()+" ?");
     $("turn").textContent=R.spinning?`${name(R.spinner)} tourne…`:R.pick!=null?"":R.turn===me.id?"À toi de tourner !":`À ${name(R.turn)} de tourner`;
+    if(R.spinning&&(!R.spinAt||Date.now()-R.spinAt>7000))R.spinning=false;
     $("hub").disabled=R.spinning||R.turn!==me.id||R.pick!=null||!both();
+    $("hub").innerHTML=R.turn===me.id||R.spinning||R.pick!=null?"Tourne":`<span style="font-size:34px">${esc(people(R.turn).av)}</span>`;
     draw();
   }
   if(fid&&$(fid)){const e=$(fid);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}
@@ -778,7 +780,7 @@ document.addEventListener("click",e=>{
     case "bet":act("bet",{by:me.id,l:v});break;
     case "veto":act("veto",{by:me.id,t:rnd(TAUNTS.length)});break;
     case "next":{const x=visible()[G.roue.pick];if(!x)return;
-      if(x.c&&x.c.length){act("next",{});setTimeout(()=>{if(both()&&G.roue.turn===me.id)act("spin",spinPayload(me.id))},500)}
+      if(x.c&&x.c.length){act("next",{})}
       else if(x.game)act("startGame",{g:x.game,id:rid(),first:G.players[rnd(2)]});
       else{const t=[...G.roue.path.map((_,i)=>nodeAt(G.roue.path.slice(0,i+1)).l),x.l].join(" → ");act("final",{text:t})}
       break}
