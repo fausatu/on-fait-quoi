@@ -156,6 +156,7 @@ dialog::backdrop{background:#000a}
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/morphdom@2.7.8/dist/morphdom-umd.min.js"></script>
 <script>
 {
 /* ================= Réglages ================= */
@@ -321,7 +322,7 @@ function apply(m){
     case "invite":G.invite={by:d.by,g:d.g,id:d.id};if(d.by!==me.id){sWin();buzz([80,60,80])}break;
     case "refuse":G.invite=null;if(d.by!==me.id){toast(`${name(d.by)} a refusé 🙅`,true);sBad();buzz(200)}break;
     case "cancelInvite":G.invite=null;break;
-    case "back":if(G.away)delete G.away[d.by];delete awayT[d.by];if(d.by!==me.id)toast(`${name(d.by)} est de retour !`);break;
+    case "back":if(G.away)delete G.away[d.by];delete awayT[d.by];espT=Date.now();if(d.by!==me.id)toast(`${name(d.by)} est de retour !`);break;
     case "hist":
       mergeHist(d.hist,d.people);
       if(from!==me.id&&!d.back)send({type:"hist",data:{hist:db.hist,people:db.people,back:1},from:me.id});
@@ -368,7 +369,7 @@ function apply(m){
     case "startGame":
       G.screen=d.g;G.away={};G.invite=null;G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;
       if(d.g==="naval")G.naval={id:d.id,first:d.first,ready:{},turn:null,shots:Object.fromEntries(G.players.map(i=>[i,{}])),winner:null};
-      if(d.g==="esprit")G.esprit={id:d.id,round:1,words:{},past:[],done:false};
+      if(d.g==="esprit"){G.esprit={id:d.id,round:1,words:{},past:[],done:false};espT=Date.now()}
       if(d.g==="chrono")G.chrono={id:d.id,n:0,setter:d.first,phase:"set",target:null,hard:false,hint:"",results:[],winner:null};
       break;
 
@@ -390,8 +391,9 @@ function apply(m){
     case "word":{
       const E=G.esprit;if(E.done)return;E.words[d.by]=d.w;
       if(G.players.every(i=>E.words[i]!=null)){
-        const w=G.players.map(i=>E.words[i]);E.past.push({...E.words});E.words={};
-        if(normWord(w[0])===normWord(w[1])){
+        const w=G.players.map(i=>E.words[i]);E.past.push({...E.words});E.words={};espT=Date.now();
+        if(w.includes("…")){E.round++;toast("⏰ Temps écoulé, on recommence");beep(330,0,.2,.15)}
+        else if(normWord(w[0])===normWord(w[1])){
           E.done=true;const p=E.round<=3?3:E.round<=6?2:1;
           addHist({id:E.id,kind:"game",game:"esprit",pts:Object.fromEntries(G.players.map(i=>[i,p])),text:`Esprit commun trouvé en ${E.round} manche${E.round>1?"s":""} (« ${w[0]} »)`});
           sWin();confetti();buzz([40,40,80]);
@@ -510,7 +512,7 @@ function render(){
       :`<div class="card"><div class="ic">${ic}</div><p style="margin:0">${esc(name(inv.by))} te propose</p><h2>${esc(nm)}</h2><div class="row"><button class="hotb" data-a="refuse">Refuser</button><button class="go" data-a="accept">Rejoindre</button></div></div>`;
   }
   $("top").hidden=!top;$("top").innerHTML=top;
-  $("viewTop").innerHTML=vt;$("view").innerHTML=v;
+  setHTML($("viewTop"),vt);setHTML($("view"),v);
   $("wheelBox").hidden=!wheel;$("reacts").hidden=!reacts;
   if(reacts&&!$("reacts").children.length)$("reacts").innerHTML=REACTS.map(e=>`<button data-a="react" data-v="${e}" aria-label="Envoyer ${e}">${e}</button>`).join("");
   if(wheel){
@@ -521,6 +523,16 @@ function render(){
     draw();
   }
   if(fid&&$(fid)){const e=$(fid);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}
+}
+// met à jour l'écran sans recréer le champ où l'on écrit (garde le clavier ouvert)
+function setHTML(el,html){
+  if(!window.morphdom){el.innerHTML=html;return}
+  const t=el.cloneNode(false);t.innerHTML=html;
+  window.morphdom(el,t,{onBeforeElUpdated(from,to){
+    if(from===document.activeElement&&from.tagName==="INPUT"&&!/range|checkbox/.test(from.type))return false;
+    if(from.tagName==="DETAILS"&&from.open)to.setAttribute("open","");
+    return !from.isEqualNode(to);
+  }});
 }
 function topBar(){
   const ids=G?G.players:[me.id];
@@ -573,9 +585,16 @@ function vWait(){
   </div>
   <button class="ghost" data-a="leave">← Quitter</button>`;
 }
+const E_MS=30000;let espT=0;function espLeft(){if(!espT)espT=Date.now();return Math.max(0,E_MS-(Date.now()-espT))}
 const FF_MS=60000,FF_GAMES=["naval","chrono"];let awayT={};
 function ffLeft(id){if(!awayT[id])awayT[id]=Date.now();return Math.max(0,FF_MS-(Date.now()-awayT[id]))}
 function gameLive(){if(!G)return false;if(G.screen==="naval")return!!(G.naval&&!G.naval.winner&&G.players.every(i=>G.naval.ready[i]));if(G.screen==="chrono")return!!(G.chrono&&G.chrono.phase!=="end");return false}
+setInterval(()=>{
+  if(!G||G.screen!=="esprit"||!G.esprit||G.esprit.done||!both()||(G.away&&Object.keys(G.away).length))return;
+  const b=$("espBar"),left=espLeft();
+  if(b){b.style.width=(left/E_MS*100)+"%";b.style.background=left<10000?"var(--hot)":""}
+  if(left<=0&&G.esprit.words[me.id]==null){const w=(drafts.wordIn||"").trim().slice(0,40)||"…";drafts.wordIn="";const i=$("wordIn");if(i)i.value="";act("word",{by:me.id,w})}
+},250);
 setInterval(()=>{
   if(!G||!G.away||!FF_GAMES.includes(G.screen)||!gameLive())return;
   const o=other(me.id);
@@ -654,15 +673,16 @@ function vNaval(){
   return h;
 }
 function vEsprit(){
-  const E=G.esprit,o=other(me.id),last=E.past[E.past.length-1];
+  const E=G.esprit,o=other(me.id),last=[...E.past].reverse().find(p=>G.players.every(i=>p[i]&&p[i]!=="…"));
   let h=gameHead("🧠 Esprit commun");
-  if(E.past.length)h+=`<div class="card"><p class="small" style="margin:0 0 10px">Manches précédentes</p><div style="display:flex;flex-direction:column;gap:10px">${E.past.map(p=>`<div class="words">${G.players.map(i=>`<div><small>${esc(name(i))}</small>${esc(p[i])}</div>`).join("")}</div>`).join("")}</div></div>`;
+  if(E.past.length)h+=`<div class="card"><p class="small" style="margin:0 0 10px">Manches précédentes</p><div style="display:flex;flex-direction:column;gap:10px">${E.past.map(p=>`<div class="words">${G.players.map(i=>`<div><small>${i===me.id?"Toi":esc(name(i))}</small>${esc(p[i])}</div>`).join("")}</div>`).join("")}</div></div>`;
   if(E.done){
     return h+(E.gaveUp?`<div class="card center"><div class="rt">Abandon…</div></div>`:`<div class="card center pop"><div class="rt">Même mot ! 🧠✨</div><p style="margin:0">Trouvé en ${E.round} manche${E.round>1?"s":""} : ${E.round<=3?3:E.round<=6?2:1} points chacun</p></div>`)+
       `<div class="row"><button class="go" data-a="game" data-v="esprit">Rejouer</button><button data-a="home">Accueil</button></div>`;
   }
   const mine=E.words[me.id];
   h+=`<div class="card stack"><h3>Manche ${E.round}</h3>
+    <div class="bar"><i id="espBar" style="width:${espLeft()/E_MS*100}%"></i></div>
     <p style="margin:0">${last?`Quel mot relie <b style="color:var(--acc)">${esc(last[G.players[0]])}</b> et <b style="color:var(--acc)">${esc(last[G.players[1]])}</b> ?`:"Tape un mot au hasard."}</p>
     ${mine!=null?`<p style="margin:0">Tu as tapé : <b>${esc(mine)}</b></p><p class="small" style="margin:0">${E.words[o]!=null?"":"En attente de "+esc(name(o))+"…"}</p>`
       :`<form data-f="word" class="row" style="flex-wrap:nowrap"><input id="wordIn" placeholder="Ton mot" autocomplete="off" value="${esc(drafts.wordIn??"")}" aria-label="Ton mot"><button class="go" style="flex:none">Valider</button></form>
@@ -674,7 +694,7 @@ function vEsprit(){
 function vChrono(){
   const C=G.chrono,setter=C.setter,runner=other(setter),iSet=setter===me.id;
   let h=gameHead("⏱️ Chrono à l'aveugle",`Manche ${Math.min(C.n+1,4)} / 4`);
-  if(C.results.length)h+=`<div class="card"><div style="display:flex;flex-direction:column;gap:8px">${C.results.map(r=>`<div class="row" style="flex-wrap:nowrap"><span>${esc(name(r.runner))}</span><span class="small" style="text-align:right">${r.el.toFixed(2)} s / ${r.target.toFixed(1)} s · <b style="color:var(--acc)">${(r.el-r.target>=0?"+":"")}${(r.el-r.target).toFixed(2)}</b></span></div>`).join("")}</div></div>`;
+  if(C.results.length)h+=`<div class="card"><div style="display:flex;flex-direction:column;gap:8px">${C.results.map(r=>`<div class="row" style="flex-wrap:nowrap"><span>${r.runner===me.id?"Toi":esc(name(r.runner))}</span><span class="small" style="text-align:right">${r.el.toFixed(2)} s / ${r.target.toFixed(1)} s · <b style="color:var(--acc)">${(r.el-r.target>=0?"+":"")}${(r.el-r.target).toFixed(2)}</b></span></div>`).join("")}</div></div>`;
   if(C.phase==="end"){
     const t={};G.players.forEach(i=>t[i]=0);C.results.forEach(r=>t[r.runner]+=Math.abs(r.el-r.target));
     return h+`<div class="card center pop"><div class="rt">${C.winner?(C.winner===me.id?"Tu as gagné ! 👑":esc(name(C.winner))+" a gagné"):"Égalité !"}</div>
