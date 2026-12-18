@@ -316,7 +316,7 @@ function apply(m){
     case "forfeit":{
       const w=d.winner,l=other(w),gn={naval:"la bataille navale",chrono:"le chrono"}[d.g]||"la partie";
       addHist({id:d.gid+"-ff",kind:"game",game:d.g,pts:{[w]:3},text:`${name(w)} gagne ${gn} (${name(l)} a abandonné)`});
-      if(w===me.id){toast(`${name(l)} n'est pas revenu : victoire pour toi 👑`,false,4500);sWin();confetti()}else{toast("Tu as perdu par abandon",true,4500);sBad()}
+      if(w===me.id){toast("Tu remportes la partie par abandon 👑",false,4500);sWin();confetti()}else{toast("Tu as perdu par abandon",true,4500);sBad()}
       G.screen="home";G.away={};awayT={};break}
     case "invite":G.invite={by:d.by,g:d.g,id:d.id};if(d.by!==me.id){sWin();buzz([80,60,80])}break;
     case "refuse":G.invite=null;if(d.by!==me.id){toast(`${name(d.by)} a refusé 🙅`,true);sBad();buzz(200)}break;
@@ -590,7 +590,7 @@ function vWaitBack(){
     <div class="lb" style="justify-content:center"><div style="flex:none;background:none;padding:10px 0 0"><div class="av" style="background:${esc(p.color)}">${esc(p.av)}</div></div></div>
     <h2>${G.away&&G.away[o]?esc(p.name)+" est sorti du jeu":"En attente de "+esc(p.name)+"…"}</h2>
     ${G.away&&G.away[o]?`<p class="small" style="margin:0">En attente de son retour…</p>`:""}
-    ${G.away&&G.away[o]&&FF_GAMES.includes(G.screen)&&gameLive()?`<div class="bar"><i id="ffBar" style="width:${ffLeft(o)/FF_MS*100}%"></i></div><p class="small" style="margin:0">Victoire pour toi dans <b id="ffTxt">${Math.ceil(ffLeft(o)/1000)} s</b></p>`:""}
+    ${G.away&&G.away[o]&&FF_GAMES.includes(G.screen)&&gameLive()?`<div class="bar"><i id="ffBar" style="width:${ffLeft(o)/FF_MS*100}%"></i></div>`:""}
   </div>
   <button class="hotb" data-a="quitToo">Quitter aussi</button>`;
 }
