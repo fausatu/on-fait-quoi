@@ -136,8 +136,7 @@ dialog::backdrop{background:#000a}
 <dialog id="dlg">
   <div class="dl">
     <h2 id="dt">Modifier la roue</h2>
-    <span class="small">Ajoute ou retire des options. « + roue » donne à une option sa propre roue. Les changements arrivent chez vous deux.</span>
-    <ul id="list"></ul>
+        <ul id="list"></ul>
     <form id="addf" class="row" style="flex-wrap:nowrap">
       <input id="newopt" placeholder="Nouvelle option" autocomplete="off" aria-label="Nouvelle option">
       <button class="go" type="submit" style="flex:none">Ajouter</button>
@@ -520,7 +519,6 @@ function vWelcome(){
 }
 function vProfile(){
   return`<h1 class="big">Ton <span>perso</span></h1>
-  <p class="small" style="font-size:16px;margin:0">Ton prénom et ton perso, c'est ce que l'autre verra pendant la partie.</p>
   <div class="card stack">
     <input id="pname" placeholder="Ton prénom" value="${esc(drafts.pname??me.name)}" autocomplete="off" autocapitalize="words" aria-label="Ton prénom">
     <div class="avs">${AV.map(a=>`<button data-a="av" data-v="${a}" class="${a===me.av?"sel":""}" aria-label="Perso ${a}">${a}</button>`).join("")}</div>
@@ -532,8 +530,8 @@ function vLobby(){
   const last=LS.get("lastCode",""),lg=last?LS.get("room-"+last,null):null,partner=lg&&lg.players?lg.players.find(i=>i!==me.id):null;
   return`<div class="row" style="align-items:center;flex-wrap:nowrap">${ppill(me.id,false)}<button class="ghost" data-a="editProfile" style="flex:none">Modifier</button></div>
   <h1 class="big">Salut <span>${esc(me.name)}</span></h1>
-  ${partner?`<button class="tile main" data-a="rejoin" data-v="${esc(last)}"><span class="ic" style="background:${esc(people(partner).color)};border-radius:50%;width:52px;height:52px;display:grid;place-items:center;font-size:30px">${esc(people(partner).av)}</span><span><b>Retrouver ${esc(people(partner).name)}</b><small>Pas de code : vous revenez dans votre partie</small></span></button>`:""}
-  <button class="tile ${partner?"":"main"}" data-a="create"><span class="ic">🎡</span><span><b>${partner?"Nouvelle partie avec quelqu'un d'autre":"Créer une partie"}</b><small>Tu reçois un code ou un lien à lui envoyer</small></span></button>
+  ${partner?`<button class="tile main" data-a="rejoin" data-v="${esc(last)}"><span class="ic" style="background:${esc(people(partner).color)};border-radius:50%;width:52px;height:52px;display:grid;place-items:center;font-size:30px">${esc(people(partner).av)}</span><span><b>Retrouver ${esc(people(partner).name)}</b></span></button>`:""}
+  <button class="tile ${partner?"":"main"}" data-a="create"><span class="ic">🎡</span><span><b>${partner?"Nouvelle partie":"Créer une partie"}</b></span></button>
   <div class="card stack">
     <h3>Rejoindre une partie</h3>
     <input id="jcode" placeholder="Code à 4 lettres" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(drafts.jcode??"")}" aria-label="Code de la partie" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700">
@@ -546,7 +544,7 @@ function vWait(){
   return`<div class="card center stack">
     <p class="small" style="margin:0">${connected?'<span class="dot"></span>Connecté':'<span class="dot no"></span>Connexion…'}</p>
     <div class="code">${esc(local.code)}</div>
-    <p style="margin:0">${o?`En attente de <b>${esc(name(o))}</b>…`:"Donne-lui ce code, ou envoie-lui le lien."}</p>
+    <p style="margin:0">${o?`En attente de <b>${esc(name(o))}</b>…`:"En attente de l'autre joueur…"}</p>
     <button class="go" data-a="copy" data-v="${esc(shareUrl)}">Copier le lien</button>
     <p class="small" style="margin:0;overflow-wrap:anywhere">${esc(shareUrl)}</p>
   </div>
@@ -557,20 +555,19 @@ function vWaitBack(){
   const o=other(me.id),p=people(o),off=!online[o];
   return`<div class="card center stack pop">
     <div class="lb" style="justify-content:center"><div style="flex:none;background:none;padding:10px 0 0"><div class="av" style="background:${esc(p.color)}">${esc(p.av)}</div></div></div>
-    <h2>${off?esc(p.name)+" s'est déconnecté":esc(p.name)+" est sorti du jeu"}</h2>
-    <p style="margin:0">On attend son retour… ${{roue:"La roue reste",naval:"La bataille navale reste",esprit:"La partie d'Esprit commun reste",chrono:"Le chrono à l'aveugle reste"}[G.screen]||"La partie reste"} là où vous en étiez.</p>
-    <p class="small" style="margin:0"><span class="dot no"></span>En attente</p>
+    <h2>${G.away&&G.away[o]?esc(p.name)+" est sorti du jeu":"En attente de "+esc(p.name)+"…"}</h2>
+    ${G.away&&G.away[o]?`<p class="small" style="margin:0">En attente de son retour…</p>`:""}
   </div>
   <button class="hotb" data-a="quitToo">Quitter aussi</button>`;
 }
 function vHome(){
   const ok=both(),R=G.roue,resume=G.screen!=="home"&&G.away&&G.away[me.id];
-  return`${resume?`<button class="tile main pop" data-a="backToGame"><span class="ic">↩️</span><span><b>Retourner à ${SCREEN_NAMES[G.screen]||"la partie"}</b><small>${esc(name(other(me.id)))} t'attend dedans</small></span></button>`:""}${ok?"":`<div class="card center"><p style="margin:0">En attente de l'autre joueur… Code <b class="f" style="color:var(--acc);font-size:22px">${esc(local.code)}</b></p></div>`}
-  <button class="tile ${resume?"":"main"}" data-a="go" data-v="roue" ${ok?"":"disabled"}><span class="ic">🎡</span><span><b>Ce soir</b><small>La roue choisit ce qu'on fait · veto : ${G.players.map(i=>`${esc(name(i))} ${R.vetos[i]??1}`).join(", ")}</small></span></button>
+  return`${resume?`<button class="tile main pop" data-a="backToGame"><span class="ic">↩️</span><span><b>Retourner à ${SCREEN_NAMES[G.screen]||"la partie"}</b></span></button>`:""}${ok?"":`<div class="card center"><p style="margin:0">En attente de l'autre joueur · <b class="f" style="color:var(--acc);font-size:22px">${esc(local.code)}</b></p></div>`}
+  <button class="tile ${resume?"":"main"}" data-a="go" data-v="roue" ${ok?"":"disabled"}><span class="ic">🎡</span><span><b>Ce soir</b></span></button>
   <h3 style="margin-top:8px">Jeux</h3>
-  <button class="tile" data-a="game" data-v="naval" ${ok?"":"disabled"}><span class="ic">🚢</span><span><b>Bataille navale</b><small>Chacun sa flotte, chacun son écran</small></span></button>
-  <button class="tile" data-a="game" data-v="esprit" ${ok?"":"disabled"}><span class="ic">🧠</span><span><b>Esprit commun</b><small>Tapez le même mot en même temps</small></span></button>
-  <button class="tile" data-a="game" data-v="chrono" ${ok?"":"disabled"}><span class="ic">⏱️</span><span><b>Chrono à l'aveugle</b><small>Arrête le chrono pile au bon moment</small></span></button>
+  <button class="tile" data-a="game" data-v="naval" ${ok?"":"disabled"}><span class="ic">🚢</span><span><b>Bataille navale</b></span></button>
+  <button class="tile" data-a="game" data-v="esprit" ${ok?"":"disabled"}><span class="ic">🧠</span><span><b>Esprit commun</b></span></button>
+  <button class="tile" data-a="game" data-v="chrono" ${ok?"":"disabled"}><span class="ic">⏱️</span><span><b>Chrono à l'aveugle</b></span></button>
   <div class="row">
     <button data-a="classement">👑 Classement</button>
     <button data-a="newNight" ${ok?"":"disabled"}>Nouvelle soirée</button>
@@ -585,7 +582,7 @@ function vRoue(){
   let v="";
   if(!R.spinning&&R.pick==null&&vis.length>1){
     const myBet=R.bets[me.id];
-    v+=`<details class="card"><summary class="f" style="font-weight:600;cursor:pointer">🎯 Parier ${myBet?`: <span style="color:var(--acc)">${esc(myBet)}</span>`:"(+1 point si ça tombe)"}</summary>
+    v+=`<details class="card"><summary class="f" style="font-weight:600;cursor:pointer">🎯 Parier ${myBet?`: <span style="color:var(--acc)">${esc(myBet)}</span>`:""}</summary>
       <div class="chips" style="margin-top:14px">${vis.map(o=>`<button data-a="bet" data-v="${esc(o.l)}" class="${myBet===o.l?"sel":""}">${esc(o.l)}</button>`).join("")}</div></details>`;
   }
   if(x&&!x.defi){
@@ -606,7 +603,7 @@ function vNaval(){
   const N=G.naval,o=other(me.id),f=myFleet(),mine=new Set(f.flat()),ready=N.ready[me.id],both2=G.players.every(i=>N.ready[i]);
   let h=gameHead("🚢 Bataille navale");
   if(!ready){
-    h+=`<p style="margin:0">Voici ta flotte. Mélange jusqu'à ce qu'elle te plaise, puis valide.</p>
+    h+=`<p class="small" style="margin:0">Ta flotte</p>
       <div class="grid" style="grid-template-columns:repeat(${NS},1fr)">${Array.from({length:NS*NS},(_,c)=>`<button class="${mine.has(c)?"ship":""}" tabindex="-1" aria-hidden="true"></button>`).join("")}</div>
       <div class="row"><button data-a="shuffle">🔀 Mélanger</button><button class="go" data-a="navReady">Prêt !</button></div>`;
     return h;
@@ -624,7 +621,7 @@ function vNaval(){
 }
 function vEsprit(){
   const E=G.esprit,o=other(me.id),last=E.past[E.past.length-1];
-  let h=gameHead("🧠 Esprit commun","Tapez chacun un mot en secret. Ensuite, trouvez le mot qui relie vos deux mots… jusqu'à taper le même.");
+  let h=gameHead("🧠 Esprit commun");
   if(E.past.length)h+=`<div class="card"><p class="small" style="margin:0 0 10px">Manches précédentes</p><div style="display:flex;flex-direction:column;gap:10px">${E.past.map(p=>`<div class="words">${G.players.map(i=>`<div><small>${esc(name(i))}</small>${esc(p[i])}</div>`).join("")}</div>`).join("")}</div></div>`;
   if(E.done){
     return h+(E.gaveUp?`<div class="card center"><div class="rt">Abandon…</div></div>`:`<div class="card center pop"><div class="rt">Même mot ! 🧠✨</div><p style="margin:0">Trouvé en ${E.round} manche${E.round>1?"s":""} : ${E.round<=3?3:E.round<=6?2:1} points chacun</p></div>`)+
@@ -642,7 +639,7 @@ function vEsprit(){
 }
 function vChrono(){
   const C=G.chrono,setter=C.setter,runner=other(setter),iSet=setter===me.id;
-  let h=gameHead("⏱️ Chrono à l'aveugle",`Manche ${Math.min(C.n+1,4)} / 4 · le chrono s'efface après 2 s, compte dans ta tête.`);
+  let h=gameHead("⏱️ Chrono à l'aveugle",`Manche ${Math.min(C.n+1,4)} / 4`);
   if(C.results.length)h+=`<div class="card"><div style="display:flex;flex-direction:column;gap:8px">${C.results.map(r=>`<div class="row" style="flex-wrap:nowrap"><span>${esc(name(r.runner))}</span><span class="small" style="text-align:right">${r.el.toFixed(2)} s / ${r.target.toFixed(1)} s · <b style="color:var(--acc)">${(r.el-r.target>=0?"+":"")}${(r.el-r.target).toFixed(2)}</b></span></div>`).join("")}</div></div>`;
   if(C.phase==="end"){
     const t={};G.players.forEach(i=>t[i]=0);C.results.forEach(r=>t[r.runner]+=Math.abs(r.el-r.target));
@@ -656,16 +653,16 @@ function vChrono(){
     return h+`<div class="card stack"><h3>Choisis le temps de ${esc(name(runner))}</h3>
       <div id="cron" style="font-size:52px">${(+val).toFixed(1)} s</div>
       <input type="range" id="ctarget" min="3" max="15" step="0.1" value="${esc(val)}" aria-label="Temps cible">
-      <label class="row" style="align-items:center;flex-wrap:nowrap;gap:10px"><input type="checkbox" id="chard" ${drafts.chard?"checked":""} style="width:24px;min-height:24px;flex:none"><span>Mode difficile : le temps reste caché, tu donnes juste un indice</span></label>
+      <label class="row" style="align-items:center;flex-wrap:nowrap;gap:10px"><input type="checkbox" id="chard" ${drafts.chard?"checked":""} style="width:24px;min-height:24px;flex:none"><span>Mode difficile (indice seulement)</span></label>
       ${drafts.chard?`<input id="chint" placeholder="Ton indice (ex. plus long qu'un éternuement)" value="${esc(drafts.chint??"")}" autocomplete="off" aria-label="Indice">`:""}
       <button class="go" data-a="cSet">Envoyer</button></div>`;
   }
   const iRun=runner===me.id;
   const goal=C.hard?`Indice : « ${esc(C.hint||"aucun")} »`:`Cible : <b style="color:var(--acc)">${C.target.toFixed(1)} s</b>`;
   if(C.phase==="ready")return h+`<div class="card center stack"><p style="margin:0;font-size:20px">${iRun?goal:`${esc(name(runner))} va tenter ${C.target.toFixed(1)} s`}</p>
-    ${iRun?`<button class="go" data-a="cStart" style="min-height:70px;font-size:24px">Démarrer</button>`:`<p class="small" style="margin:0">Tu verras le vrai chrono défiler. Lui non 😈</p>`}</div>`;
+    ${iRun?`<button class="go" data-a="cStart" style="min-height:70px;font-size:24px">Démarrer</button>`:``}</div>`;
   if(C.phase==="run")return h+`<div class="card center stack"><p style="margin:0">${iRun?goal:`Cible : ${C.target.toFixed(1)} s`}</p><div id="cron">0.00 s</div>
-    ${iRun?`<button class="go" data-a="cStop" style="min-height:90px;font-size:28px;background:var(--hot);color:#fff">STOP</button>`:`<p class="small" style="margin:0">${esc(name(runner))} est en train de compter…</p>`}</div>`;
+    ${iRun?`<button class="go" data-a="cStop" style="min-height:90px;font-size:28px;background:var(--hot);color:#fff">STOP</button>`:``}</div>`;
   if(C.phase==="res"){const r=C.results[C.results.length-1],df=r.el-r.target;
     return h+`<div class="card center pop"><p class="small" style="margin:0">${esc(name(r.runner))} a arrêté à</p><div class="rt">${r.el.toFixed(2)} s</div>
       <p style="margin:0">Cible ${r.target.toFixed(1)} s · ${Math.abs(df)<.1?"Pile poil ! 🎯":(df>0?"trop tard de ":"trop tôt de ")+Math.abs(df).toFixed(2)+" s"}</p>
@@ -681,8 +678,7 @@ function vClassement(){
   <div class="lb">${ids.slice(0,2).map(i=>{const p=people(i);return`<div><div class="av" style="background:${esc(p.color)}">${L===i?'<span class="crown">👑</span>':""}${esc(p.av)}</div>
     <h3 style="margin-top:12px">${esc(p.name)}</h3><div class="pts">${t[i]||0}</div><p class="small" style="margin:0">points</p>
     <p class="small" style="margin:12px 0 0">🚢 ${wins(i,"naval")} · ⏱️ ${wins(i,"chrono")}</p></div>`}).join("")}</div>
-  <p class="small" style="margin:0">Victoire : 3 pts · Esprit commun : 1 à 3 pts chacun · Pari gagné : 1 pt</p>
-  <h3>Historique</h3>
+    <h3>Historique</h3>
   ${db.hist.length?`<ul class="hist">${db.hist.slice(0,40).map(e=>`<li><span>${e.kind==="soiree"?"🎡":e.kind==="pari"?"🎯":e.game==="naval"?"🚢":e.game==="esprit"?"🧠":"⏱️"} ${esc(e.text)}</span><small>${fmt(e.ts)}</small></li>`).join("")}</ul>`:`<p class="small">Rien pour l'instant. Lancez une partie !</p>`}`;
 }
 
@@ -712,7 +708,7 @@ document.addEventListener("click",e=>{
     case "create":connect(genCode(),true);history.replaceState(null,"","#"+local.code);break;
     case "join":{const c=(drafts.jcode||"").trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){toast("Le code fait 4 lettres",true);return}connect(c,false);history.replaceState(null,"","#"+c);break}
     case "rejoin":{const g=LS.get("room-"+v,null);connect(v,!!(g&&g.host===me.id));history.replaceState(null,"","#"+v);break}
-    case "leave":if(ch){try{sb.removeChannel(ch)}catch(x){}}ch=null;G=null;local.code="";online={};local.screen="lobby";history.replaceState(null,"",location.pathname);render();break;
+    case "leave":$("toast").innerHTML="";if(ch){try{sb.removeChannel(ch)}catch(x){}}ch=null;G=null;local.code="";online={};local.screen="lobby";history.replaceState(null,"",location.pathname);render();break;
     case "copy":(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Lien copié ✓")).catch(()=>toast("Copie impossible : recopie le code"));
       if(navigator.share)navigator.share({title:"On fait quoi ?",text:"Rejoins ma partie, code "+local.code,url:v}).catch(()=>{});break;
     case "classement":local.classement=true;render();scrollTo(0,0);break;
