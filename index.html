@@ -303,13 +303,16 @@ function apply(m){
   switch(m.type){
     case "snap":
       if(from===me.id)break;
+      if(G&&G.tree&&(G.v||0)>(d.G.v||0)){send({type:"snap",data:{G},from:me.id});return}
       G=d.G;if(!G.players.includes(me.id))G.players.push(me.id);
       if(G.roue)G.roue.spinning=false;rot=0;break;
+    case "away":G.away=G.away||{};G.away[d.by]=true;if(d.by!==me.id){toast(`${name(d.by)} est sorti du jeu`);buzz(80)}break;
+    case "back":if(G.away)delete G.away[d.by];if(d.by!==me.id)toast(`${name(d.by)} est de retour !`);break;
     case "hist":
       mergeHist(d.hist,d.people);
       if(from!==me.id&&!d.back)send({type:"hist",data:{hist:db.hist,people:db.people,back:1},from:me.id});
       break;
-    case "screen":G.screen=d.s;if(d.s==="roue")ensureRoue(d.turn);break;
+    case "screen":G.screen=d.s;G.away={};if(d.s==="roue")ensureRoue(d.turn);break;
     case "react":fly(d.e,from===me.id);if(from!==me.id)buzz(30);break;
     case "tree":G.tree=d.tree;G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;rot=0;break;
 
@@ -349,7 +352,7 @@ function apply(m){
 
     /* ----- jeux ----- */
     case "startGame":
-      G.screen=d.g;G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;
+      G.screen=d.g;G.away={};G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;
       if(d.g==="naval")G.naval={id:d.id,first:d.first,ready:{},turn:null,shots:Object.fromEntries(G.players.map(i=>[i,{}])),winner:null};
       if(d.g==="esprit")G.esprit={id:d.id,round:1,words:{},past:[],done:false};
       if(d.g==="chrono")G.chrono={id:d.id,n:0,setter:d.first,phase:"set",target:null,hard:false,hint:"",results:[],winner:null};
@@ -396,6 +399,7 @@ function apply(m){
       }else{C.setter=other(C.setter);C.phase="set";C.target=null;C.hint="";C.hard=false}
       break}
   }
+  if(!["snap","hist","react"].includes(m.type))G.v=(G.v||0)+1;
   saveG();render();
 }
 function ensureRoue(t){const R=G.roue;G.players.forEach(i=>{if(R.vetos[i]==null)R.vetos[i]=1});if(!R.turn||!G.players.includes(R.turn))R.turn=t||G.players[0]}
@@ -472,7 +476,8 @@ function render(){
   else if(G){
     top=topBar();
     if(G.screen==="wait"||!G.tree){v=vWait()}
-    else if(!both()&&G.screen!=="home"){v=vWait()}
+    else if(G.screen!=="home"&&G.away&&G.away[me.id]){v=vHome()}
+    else if(G.screen!=="home"&&(!both()||(G.away&&G.away[other(me.id)]))){v=vWaitBack()}
     else{
       reacts=G.screen!=="home";
       if(G.screen==="home")v=vHome();
@@ -506,7 +511,7 @@ function vWelcome(){
     <div class="deco" aria-hidden="true"><i></i><b>🎡</b></div>
     <div class="pitch">
       <span>Vous vous ennuyez&nbsp;?</span>
-      <span>Vous savez pas quoi faire&nbsp;?</span>
+      <span>Vous ne savez pas quoi faire&nbsp;?</span>
       <span>Personne ne veut choisir&nbsp;?</span>
       <strong>La roue décide pour vous.</strong>
     </div>
@@ -524,16 +529,16 @@ function vProfile(){
   <button class="go" data-a="profileOk">Continuer</button>`;
 }
 function vLobby(){
-  const last=LS.get("lastCode","");
+  const last=LS.get("lastCode",""),lg=last?LS.get("room-"+last,null):null,partner=lg&&lg.players?lg.players.find(i=>i!==me.id):null;
   return`<div class="row" style="align-items:center;flex-wrap:nowrap">${ppill(me.id,false)}<button class="ghost" data-a="editProfile" style="flex:none">Modifier</button></div>
   <h1 class="big">Salut <span>${esc(me.name)}</span></h1>
-  <button class="tile main" data-a="create"><span class="ic">🎡</span><span><b>Créer une partie</b><small>Tu reçois un code à lui donner</small></span></button>
+  ${partner?`<button class="tile main" data-a="rejoin" data-v="${esc(last)}"><span class="ic" style="background:${esc(people(partner).color)};border-radius:50%;width:52px;height:52px;display:grid;place-items:center;font-size:30px">${esc(people(partner).av)}</span><span><b>Retrouver ${esc(people(partner).name)}</b><small>Pas de code : vous revenez dans votre partie</small></span></button>`:""}
+  <button class="tile ${partner?"":"main"}" data-a="create"><span class="ic">🎡</span><span><b>${partner?"Nouvelle partie avec quelqu'un d'autre":"Créer une partie"}</b><small>Tu reçois un code ou un lien à lui envoyer</small></span></button>
   <div class="card stack">
     <h3>Rejoindre une partie</h3>
     <input id="jcode" placeholder="Code à 4 lettres" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(drafts.jcode??"")}" aria-label="Code de la partie" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700">
     <button class="go" data-a="join">Rejoindre</button>
   </div>
-  ${last?`<button class="ghost" data-a="rejoin" data-v="${esc(last)}">Reprendre la partie ${esc(last)}</button>`:""}
   <button class="ghost" data-a="classement">👑 Classement</button>`;
 }
 function vWait(){
@@ -547,10 +552,21 @@ function vWait(){
   </div>
   <button class="ghost" data-a="leave">← Quitter</button>`;
 }
+const SCREEN_NAMES={roue:"la roue",naval:"la bataille navale",esprit:"Esprit commun",chrono:"le chrono à l'aveugle"};
+function vWaitBack(){
+  const o=other(me.id),p=people(o),off=!online[o];
+  return`<div class="card center stack pop">
+    <div class="lb" style="justify-content:center"><div style="flex:none;background:none;padding:10px 0 0"><div class="av" style="background:${esc(p.color)}">${esc(p.av)}</div></div></div>
+    <h2>${off?esc(p.name)+" s'est déconnecté":esc(p.name)+" est sorti du jeu"}</h2>
+    <p style="margin:0">On attend son retour… ${{roue:"La roue reste",naval:"La bataille navale reste",esprit:"La partie d'Esprit commun reste",chrono:"Le chrono à l'aveugle reste"}[G.screen]||"La partie reste"} là où vous en étiez.</p>
+    <p class="small" style="margin:0"><span class="dot no"></span>En attente</p>
+  </div>
+  <button class="hotb" data-a="quitToo">Quitter aussi</button>`;
+}
 function vHome(){
-  const ok=both(),R=G.roue;
-  return`${ok?"":`<div class="card center"><p style="margin:0">En attente de l'autre joueur… Code <b class="f" style="color:var(--acc);font-size:22px">${esc(local.code)}</b></p></div>`}
-  <button class="tile main" data-a="go" data-v="roue" ${ok?"":"disabled"}><span class="ic">🎡</span><span><b>Ce soir</b><small>La roue choisit ce qu'on fait · veto : ${G.players.map(i=>`${esc(name(i))} ${R.vetos[i]??1}`).join(", ")}</small></span></button>
+  const ok=both(),R=G.roue,resume=G.screen!=="home"&&G.away&&G.away[me.id];
+  return`${resume?`<button class="tile main pop" data-a="backToGame"><span class="ic">↩️</span><span><b>Retourner à ${SCREEN_NAMES[G.screen]||"la partie"}</b><small>${esc(name(other(me.id)))} t'attend dedans</small></span></button>`:""}${ok?"":`<div class="card center"><p style="margin:0">En attente de l'autre joueur… Code <b class="f" style="color:var(--acc);font-size:22px">${esc(local.code)}</b></p></div>`}
+  <button class="tile ${resume?"":"main"}" data-a="go" data-v="roue" ${ok?"":"disabled"}><span class="ic">🎡</span><span><b>Ce soir</b><small>La roue choisit ce qu'on fait · veto : ${G.players.map(i=>`${esc(name(i))} ${R.vetos[i]??1}`).join(", ")}</small></span></button>
   <h3 style="margin-top:8px">Jeux</h3>
   <button class="tile" data-a="game" data-v="naval" ${ok?"":"disabled"}><span class="ic">🚢</span><span><b>Bataille navale</b><small>Chacun sa flotte, chacun son écran</small></span></button>
   <button class="tile" data-a="game" data-v="esprit" ${ok?"":"disabled"}><span class="ic">🧠</span><span><b>Esprit commun</b><small>Tapez le même mot en même temps</small></span></button>
@@ -702,7 +718,11 @@ document.addEventListener("click",e=>{
     case "classement":local.classement=true;render();scrollTo(0,0);break;
     case "closeClass":local.classement=false;render();break;
     case "go":act("screen",{s:v,turn:G.players[rnd(G.players.length)]});break;
-    case "home":act("screen",{s:"home"});break;
+    case "home":{
+      const o=other(me.id),over=(G.screen==="naval"&&G.naval&&G.naval.winner)||(G.screen==="esprit"&&G.esprit&&G.esprit.done)||(G.screen==="chrono"&&G.chrono&&G.chrono.phase==="end");
+      if(over||!both()||(G.away&&G.away[o]))act("screen",{s:"home"});else act("away",{by:me.id});break}
+    case "quitToo":act("screen",{s:"home"});break;
+    case "backToGame":act("back",{by:me.id});break;
     case "newNight":act("newNight",{first:G.players[rnd(2)]});break;
     case "react":act("react",{e:v});break;
     case "bet":act("bet",{by:me.id,l:v});break;
