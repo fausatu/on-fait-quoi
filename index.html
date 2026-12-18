@@ -345,7 +345,7 @@ function apply(m){
       const R=G.roue;if(R.spinning)return;const vis=visible();if(!vis.length)return;
       R.spinning=true;R.spinAt=Date.now();R.spinner=d.spinner;R.pick=null;R.defi=null;
       animateWheel(vis.length,d.k,d.frac,()=>{
-        const R=G.roue;R.spinning=false;R.spinner=d.spinner;R.pick=d.k;R.turn=other(d.spinner);
+        const R=G.roue;R.spinning=false;R.spinner=d.spinner;R.pick=d.k;R.pid=m.mid;R.turn=other(d.spinner);
         const x=vis[d.k];
         if(x&&x.defi)R.defi=DEFIS[d.di%DEFIS.length].replaceAll("{joueur}",name(d.spinner)).replaceAll("{autre}",name(other(d.spinner)));
         R.betUsed=R.betUsed||{};
@@ -367,10 +367,11 @@ function apply(m){
       if(from===me.id)setTimeout(()=>{if(both())act("spin",spinPayload(G.roue.turn))},1300);
       break}
     case "next":{
-      const R=G.roue,n=node(),x=visible()[R.pick];if(!x)return;
+      const R=G.roue,n=node(),x=visible()[R.pick];if(!x||(d.pid&&d.pid!==R.pid))return;
       R.path.push(n.c.indexOf(x));R.excluded=[];R.pick=null;R.bets={};rot=0;break}
     case "final":{
-      addHist({id:m.mid,kind:"soiree",pts:{},text:"Soirée : "+d.text});
+      if(G.screen!=="roue"||G.roue.pick==null||(d.pid&&d.pid!==G.roue.pid))return;
+      addHist({id:"soir-"+(d.pid||m.mid),kind:"soiree",pts:{},text:"Soirée : "+d.text});
       toast("🎉 C'est parti : "+d.text,false,4500);
       G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;G.screen="home";break}
     case "defiOk":G.roue.pick=null;G.roue.defi=null;break;
@@ -378,12 +379,16 @@ function apply(m){
     case "newNight":G.roue=freshRoue(G.players);G.roue.turn=d.first;rot=0;toast("Nouvelle soirée : 1 veto et 1 pari chacun");break;
 
     /* ----- jeux ----- */
-    case "startGame":
-      G.screen=d.g;G.away={};G.invite=d.inv?{by:d.by,g:d.g}:null;if(d.inv&&d.by!==me.id){sWin();buzz([80,60,80])}G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;
-      if(d.g==="naval")G.naval={id:d.id,first:d.first,ready:{},turn:null,shots:Object.fromEntries(G.players.map(i=>[i,{}])),winner:null};
-      if(d.g==="esprit"){G.esprit={id:d.id,round:1,words:{},past:[],done:false};espT=Date.now()}
-      if(d.g==="chrono")G.chrono={id:d.id,n:0,setter:d.first,phase:"set",target:null,hard:false,hint:"",results:[],winner:null};
-      break;
+    case "startGame":{
+      if(d.prev!=null&&G.gid&&G.gid!==d.id&&G.gprev===d.prev){
+        // Appui simultané : les deux téléphones gardent la partie au plus petit id.
+        // Si chacun a invité l'autre, c'est que les deux veulent jouer : pas d'invitation à accepter.
+        const was=G.gby,mutual=was&&d.inv&&was!==d.by;
+        if(d.id<G.gid)startGame(d);
+        if(mutual)G.invite=null;
+        break}
+      startGame(d);if(d.inv&&d.by!==me.id){sWin();buzz([80,60,80])}
+      break}
 
     case "navReady":{
       const N=G.naval;N.ready[d.by]=true;
@@ -418,7 +423,7 @@ function apply(m){
     case "cStart":{const C=G.chrono;C.phase="run";cronStart=performance.now();cronLoop();break}
     case "cStop":{const C=G.chrono;C.phase="res";C.results.push({runner:other(C.setter),target:C.target,el:d.el});cronStart=0;
       const diff=Math.abs(d.el-C.target);diff<.2?(sWin(),confetti()):beep(330,0,.2,.15);break}
-    case "cNext":{const C=G.chrono;C.n++;
+    case "cNext":{const C=G.chrono;if(!C||C.phase!=="res"||(d.n!=null&&d.n!==C.n))return;C.n++;
       if(C.n>=4){
         C.phase="end";const t={};G.players.forEach(i=>t[i]=0);C.results.forEach(r=>t[r.runner]+=Math.abs(r.el-r.target));
         const [a,b]=G.players;C.winner=t[a]===t[b]?null:(t[a]<t[b]?a:b);
@@ -429,6 +434,13 @@ function apply(m){
   }
   if(!["snap","hist","react"].includes(m.type))G.v=(G.v||0)+1;
   saveG();render();
+}
+function startGame(d){
+  G.gid=d.id;G.gprev=d.prev;G.gby=d.inv?d.by:null;
+  G.screen=d.g;G.away={};G.invite=d.inv?{by:d.by,g:d.g}:null;G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;
+  if(d.g==="naval")G.naval={id:d.id,first:d.first,ready:{},turn:null,shots:Object.fromEntries(G.players.map(i=>[i,{}])),winner:null};
+  if(d.g==="esprit"){G.esprit={id:d.id,round:1,words:{},past:[],done:false};espT=Date.now()}
+  if(d.g==="chrono")G.chrono={id:d.id,n:0,setter:d.first,phase:"set",target:null,hard:false,hint:"",results:[],winner:null};
 }
 function ensureRoue(t){const R=G.roue;G.players.forEach(i=>{if(R.vetos[i]==null)R.vetos[i]=1});if(!R.turn||!G.players.includes(R.turn))R.turn=t||G.players[0]}
 
@@ -797,14 +809,14 @@ document.addEventListener("click",e=>{
     case "bet":act("bet",{by:me.id,l:v});break;
     case "veto":act("veto",{by:me.id,t:rnd(TAUNTS.length)});break;
     case "next":{const x=visible()[G.roue.pick];if(!x)return;
-      if(x.c&&x.c.length){act("next",{})}
-      else if(x.game)act("startGame",{g:x.game,id:rid(),first:G.players[rnd(2)]});
-      else{const t=[...G.roue.path.map((_,i)=>nodeAt(G.roue.path.slice(0,i+1)).l),x.l].join(" → ");act("final",{text:t})}
+      if(x.c&&x.c.length){act("next",{pid:G.roue.pid})}
+      else if(x.game)act("startGame",{g:x.game,id:rid(),first:G.players[rnd(2)],prev:G.gid||""});
+      else{const t=[...G.roue.path.map((_,i)=>nodeAt(G.roue.path.slice(0,i+1)).l),x.l].join(" → ");act("final",{text:t,pid:G.roue.pid})}
       break}
     case "defiOk":act("defiOk",{});break;
     case "restart":act("restart",{});break;
     case "edit":openEdit();break;
-    case "game":act("startGame",{g:v,id:rid(),first:G.players[rnd(2)],inv:true,by:me.id});break;
+    case "game":act("startGame",{g:v,id:rid(),first:G.players[rnd(2)],inv:true,by:me.id,prev:G.gid||""});break;
     case "accept":act("accept",{by:me.id});break;
     case "refuse":act("refuse",{by:me.id});break;
     case "cancelInvite":act("cancelInvite",{});break;
@@ -816,7 +828,7 @@ document.addEventListener("click",e=>{
       if(hard&&!hint){toast("Donne un indice",true);return}drafts.ctarget=String((3+Math.random()*12).toFixed(1));drafts.chint="";drafts.chard=false;act("cSet",{target:t,hard,hint});break}
     case "cStart":act("cStart",{});break;
     case "cStop":{if(!cronStart)return;const el=(performance.now()-cronStart)/1000;act("cStop",{el:Math.round(el*100)/100});break}
-    case "cNext":act("cNext",{});break;
+    case "cNext":act("cNext",{n:G.chrono.n});break;
   }
 });
 $("hub").onclick=()=>{audio();const R=G.roue;if(!R.spinning&&R.turn===me.id&&both())act("spin",spinPayload(me.id))};
@@ -837,7 +849,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-18.7";let updShown=false;
+const APP_V="2026-12-18.8";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
