@@ -31,6 +31,18 @@ input{font:16px Inter,sans-serif;border-radius:12px;border:0;padding:0 12px;min-
 .stack{display:flex;flex-direction:column;gap:14px}
 #view,#viewTop{display:flex;flex-direction:column;gap:16px}#viewTop:empty,#view:empty{display:none}
 #view h3{margin-top:6px}
+.welcome{min-height:calc(100svh - 130px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;text-align:center;padding-top:4vh}
+.welcome h1{font-size:clamp(44px,13vw,64px);line-height:1}
+.welcome h1 span{color:var(--acc);display:block}
+.deco{position:relative;width:min(72vw,300px);aspect-ratio:1;margin:0 auto}
+.deco i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffd23f 0 45deg,#ff6b57 0 90deg,#3ec1a6 0 135deg,#6fb1ff 0 180deg,#ff9f1c 0 225deg,#f78fb3 0 270deg,#9be15d 0 315deg,#c7a6ff 0);box-shadow:0 0 0 8px #ffffff18,0 18px 40px #0006;animation:turn 14s linear infinite}
+.deco b{position:absolute;inset:0;margin:auto;width:26%;height:26%;border-radius:50%;background:var(--acc);box-shadow:0 4px 14px #0006;display:grid;place-items:center;font-size:clamp(26px,8vw,36px)}
+.deco::after{content:"";position:absolute;left:50%;top:-14px;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--hot);filter:drop-shadow(0 3px 3px #0007)}
+@keyframes turn{to{transform:rotate(360deg)}}
+.pitch{display:flex;flex-direction:column;gap:6px;font-family:Fredoka,sans-serif;font-size:21px;font-weight:600;line-height:1.25}
+.pitch span{color:var(--mut);font-weight:500}
+.pitch strong{color:var(--acc);font-size:26px;margin-top:6px}
+.welcome .go{min-height:60px;font-size:21px;width:100%}
 .center{text-align:center}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -185,7 +197,7 @@ const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 let me=LS.get("me",null)||{id:rid(),name:"",av:AV[rnd(AV.length)],color:PCOL[rnd(PCOL.length)]};
 let db=LS.get("db",{hist:[],people:{}});
 const saveMe=()=>LS.set("me",me),saveDb=()=>LS.set("db",db);
-let local={screen:"profile",code:"",classement:false};   // écrans qui ne sont qu'à moi
+let local={screen:"welcome",code:"",classement:false};   // écrans qui ne sont qu'à moi
 let G=null;            // état partagé de la partie
 let online={};         // qui est connecté {id:profil}
 let ch=null,sb=null,connected=false,snapSent={};
@@ -453,7 +465,8 @@ function render(){
   // garde le texte en cours de frappe
   const ae=document.activeElement,fid=ae&&ae.id&&ae.tagName==="INPUT"?ae.id:null;
   let top="",vt="",v="",wheel=false,reacts=false;
-  if(local.screen==="profile"){v=vProfile()}
+  if(local.screen==="welcome"){v=vWelcome()}
+  else if(local.screen==="profile"){v=vProfile()}
   else if(local.screen==="lobby"){v=vLobby()}
   else if(local.classement){top=topBar();v=vClassement()}
   else if(G){
@@ -487,11 +500,23 @@ function topBar(){
   const turn=G&&G.screen==="roue"&&!G.roue.spinning&&G.roue.pick==null?G.roue.turn:G&&G.screen==="naval"?G.naval.turn:null;
   return ids.map(i=>ppill(i,turn===i)).join("")+(ids.length<2?`<div class="pp off"><div class="av" style="background:#ffffff22">?</div><span>…</span></div>`:"");
 }
+function vWelcome(){
+  return`<section class="welcome">
+    <h1>On fait quoi <span>ce soir&nbsp;?</span></h1>
+    <div class="deco" aria-hidden="true"><i></i><b>🎡</b></div>
+    <div class="pitch">
+      <span>Vous vous ennuyez&nbsp;?</span>
+      <span>Vous savez pas quoi faire&nbsp;?</span>
+      <span>Personne ne veut choisir&nbsp;?</span>
+      <strong>La roue décide pour vous.</strong>
+    </div>
+    <button class="go" data-a="start">Commencer une partie</button>
+  </section>`;
+}
 function vProfile(){
-  return`<h1 class="big">On fait <span>quoi</span> ce soir&nbsp;?</h1>
-  <p class="small" style="font-size:16px;margin:0">La roue choisit pour vous deux, et les jeux se jouent chacun sur son tel.</p>
+  return`<h1 class="big">Ton <span>perso</span></h1>
+  <p class="small" style="font-size:16px;margin:0">Ton prénom et ton perso, c'est ce que l'autre verra pendant la partie.</p>
   <div class="card stack">
-    <h3>Ton perso</h3>
     <input id="pname" placeholder="Ton prénom" value="${esc(drafts.pname??me.name)}" autocomplete="off" autocapitalize="words" aria-label="Ton prénom">
     <div class="avs">${AV.map(a=>`<button data-a="av" data-v="${a}" class="${a===me.av?"sel":""}" aria-label="Perso ${a}">${a}</button>`).join("")}</div>
     <div class="cols">${PCOL.map(c=>`<button data-a="col" data-v="${c}" class="${c===me.color?"sel":""}" style="background:${c}" aria-label="Couleur"></button>`).join("")}</div>
@@ -666,6 +691,7 @@ document.addEventListener("click",e=>{
       if(ch&&connected)ch.track({id:me.id,name:me.name,av:me.av,color:me.color});
       if(local.code&&G){local.screen="room"}else{local.screen="lobby";const h=location.hash.slice(1).toUpperCase();if(/^[A-Z]{4}$/.test(h))connect(h,false)}
       render();break}
+    case "start":local.screen=me.name?"lobby":"profile";render();scrollTo(0,0);break;
     case "editProfile":local.screen="profile";render();break;
     case "create":connect(genCode(),true);history.replaceState(null,"","#"+local.code);break;
     case "join":{const c=(drafts.jcode||"").trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){toast("Le code fait 4 lettres",true);return}connect(c,false);history.replaceState(null,"","#"+c);break}
@@ -723,10 +749,12 @@ new ResizeObserver(draw).observe(cv);
 document.fonts&&document.fonts.ready.then(draw);
 addEventListener("hashchange",()=>{const h=location.hash.slice(1).toUpperCase();if(me.name&&/^[A-Z]{4}$/.test(h)&&h!==local.code)connect(h,false)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&local.code&&!connected){const g=LS.get("room-"+local.code,null);connect(local.code,!!(g&&g.host===me.id))}});
-if(me.name){
-  local.screen="lobby";
+{
   const h=location.hash.slice(1).toUpperCase();
-  if(/^[A-Z]{4}$/.test(h)){const g=LS.get("room-"+h,null);connect(h,!!(g&&g.host===me.id))}
+  if(/^[A-Z]{4}$/.test(h)){
+    if(me.name){const g=LS.get("room-"+h,null);connect(h,!!(g&&g.host===me.id))}
+    else local.screen="profile";
+  }
 }
 render();
 }
