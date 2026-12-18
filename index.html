@@ -74,6 +74,12 @@ input{font:16px Inter,sans-serif;border-radius:12px;border:0;padding:0 12px;min-
 #toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:7;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .t{background:var(--dark);border:2px solid var(--acc);border-radius:16px;padding:12px 16px;font-weight:700;font-family:Fredoka,sans-serif;font-size:18px;max-width:480px;text-align:center;box-shadow:0 8px 24px #0008;animation:pop .3s ease-out}
 .t.bad{background:var(--hot);border-color:#fff;color:#fff;font-size:22px}
+.bar{height:12px;border-radius:99px;background:#ffffff22;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--acc);border-radius:99px;transition:width .25s linear}
+.tile>span:last-child{flex:1}.tile .bar{height:6px;margin-top:8px;background:#0f3d3e33}.tile .bar i{background:#0f3d3e}
+#modal{position:fixed;inset:0;z-index:8;background:#000b;display:grid;place-items:center;padding:20px}
+#modal .card{width:min(100%,400px);text-align:center;display:flex;flex-direction:column;gap:16px;padding:28px 22px;animation:pop .3s ease-out;border:2px solid var(--acc)}
+#modal .ic{font-size:56px;line-height:1}
+#modal h2{font-size:26px}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .chips{display:flex;flex-wrap:wrap;gap:10px}.chips button{flex:none;min-height:40px;font-size:15px}
 .chips .sel{background:var(--acc);color:#0f3d3e}
@@ -130,6 +136,7 @@ dialog::backdrop{background:#000a}
   <div id="view"></div>
 </div>
 <div id="reacts" hidden></div>
+<div id="modal" hidden aria-live="assertive"></div>
 <div id="toast" aria-live="polite"></div>
 <canvas id="confetti"></canvas>
 
@@ -305,13 +312,21 @@ function apply(m){
       if(G&&G.tree&&(G.v||0)>(d.G.v||0)){send({type:"snap",data:{G},from:me.id});return}
       G=d.G;if(!G.players.includes(me.id))G.players.push(me.id);
       if(G.roue)G.roue.spinning=false;rot=0;break;
-    case "away":G.away=G.away||{};G.away[d.by]=true;if(d.by!==me.id){toast(`${name(d.by)} est sorti du jeu`);buzz(80)}break;
-    case "back":if(G.away)delete G.away[d.by];if(d.by!==me.id)toast(`${name(d.by)} est de retour !`);break;
+    case "away":G.away=G.away||{};G.away[d.by]=true;awayT[d.by]=Date.now();if(d.by!==me.id){toast(`${name(d.by)} est sorti du jeu`);buzz(80)}break;
+    case "forfeit":{
+      const w=d.winner,l=other(w),gn={naval:"la bataille navale",chrono:"le chrono"}[d.g]||"la partie";
+      addHist({id:d.gid+"-ff",kind:"game",game:d.g,pts:{[w]:3},text:`${name(w)} gagne ${gn} (${name(l)} a abandonné)`});
+      if(w===me.id){toast(`${name(l)} n'est pas revenu : victoire pour toi 👑`,false,4500);sWin();confetti()}else{toast("Tu as perdu par abandon",true,4500);sBad()}
+      G.screen="home";G.away={};awayT={};break}
+    case "invite":G.invite={by:d.by,g:d.g,id:d.id};if(d.by!==me.id){sWin();buzz([80,60,80])}break;
+    case "refuse":G.invite=null;if(d.by!==me.id){toast(`${name(d.by)} a refusé 🙅`,true);sBad();buzz(200)}break;
+    case "cancelInvite":G.invite=null;break;
+    case "back":if(G.away)delete G.away[d.by];delete awayT[d.by];if(d.by!==me.id)toast(`${name(d.by)} est de retour !`);break;
     case "hist":
       mergeHist(d.hist,d.people);
       if(from!==me.id&&!d.back)send({type:"hist",data:{hist:db.hist,people:db.people,back:1},from:me.id});
       break;
-    case "screen":G.screen=d.s;G.away={};if(d.s==="roue")ensureRoue(d.turn);break;
+    case "screen":G.screen=d.s;G.away={};G.invite=null;if(d.s==="roue")ensureRoue(d.turn);break;
     case "react":fly(d.e,from===me.id);if(from!==me.id)buzz(30);break;
     case "tree":G.tree=d.tree;G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;rot=0;break;
 
@@ -351,7 +366,7 @@ function apply(m){
 
     /* ----- jeux ----- */
     case "startGame":
-      G.screen=d.g;G.away={};G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;
+      G.screen=d.g;G.away={};G.invite=null;G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;
       if(d.g==="naval")G.naval={id:d.id,first:d.first,ready:{},turn:null,shots:Object.fromEntries(G.players.map(i=>[i,{}])),winner:null};
       if(d.g==="esprit")G.esprit={id:d.id,round:1,words:{},past:[],done:false};
       if(d.g==="chrono")G.chrono={id:d.id,n:0,setter:d.first,phase:"set",target:null,hard:false,hint:"",results:[],winner:null};
@@ -486,6 +501,14 @@ function render(){
       if(G.screen==="chrono")v=vChrono();
     }
   }
+  const inv=G&&G.invite&&local.screen==="room"&&both()?G.invite:null;
+  $("modal").hidden=!inv;
+  if(inv){
+    const ic={roue:"🎡",naval:"🚢",esprit:"🧠",chrono:"⏱️"}[inv.g],nm={roue:"Ce soir",naval:"Bataille navale",esprit:"Esprit commun",chrono:"Chrono à l'aveugle"}[inv.g];
+    $("modal").innerHTML=inv.by===me.id
+      ?`<div class="card"><div class="ic">${ic}</div><h2>${esc(nm)}</h2><p class="small" style="margin:0">En attente de ${esc(name(other(me.id)))}…</p><button class="ghost" data-a="cancelInvite">Annuler</button></div>`
+      :`<div class="card"><div class="ic">${ic}</div><p style="margin:0">${esc(name(inv.by))} te propose</p><h2>${esc(nm)}</h2><div class="row"><button class="hotb" data-a="refuse">Refuser</button><button class="go" data-a="accept">Rejoindre</button></div></div>`;
+  }
   $("top").hidden=!top;$("top").innerHTML=top;
   $("viewTop").innerHTML=vt;$("view").innerHTML=v;
   $("wheelBox").hidden=!wheel;$("reacts").hidden=!reacts;
@@ -550,6 +573,16 @@ function vWait(){
   </div>
   <button class="ghost" data-a="leave">← Quitter</button>`;
 }
+const FF_MS=60000,FF_GAMES=["naval","chrono"];let awayT={};
+function ffLeft(id){if(!awayT[id])awayT[id]=Date.now();return Math.max(0,FF_MS-(Date.now()-awayT[id]))}
+function gameLive(){if(!G)return false;if(G.screen==="naval")return!!(G.naval&&!G.naval.winner&&G.players.every(i=>G.naval.ready[i]));if(G.screen==="chrono")return!!(G.chrono&&G.chrono.phase!=="end");return false}
+setInterval(()=>{
+  if(!G||!G.away||!FF_GAMES.includes(G.screen)||!gameLive())return;
+  const o=other(me.id);
+  [["ffBar",o],["ffBarMe",me.id]].forEach(([el,id])=>{const b=$(el);if(b&&G.away[id])b.style.width=(ffLeft(id)/FF_MS*100)+"%"});
+  const t=$("ffTxt");if(t&&G.away[o])t.textContent=Math.ceil(ffLeft(o)/1000)+" s";
+  if(G.away[o]&&!G.away[me.id]&&ffLeft(o)<=0){const gid=(G[G.screen]||{}).id||rid();act("forfeit",{winner:me.id,g:G.screen,gid})}
+},250);
 const SCREEN_NAMES={roue:"la roue",naval:"la bataille navale",esprit:"Esprit commun",chrono:"le chrono à l'aveugle"};
 function vWaitBack(){
   const o=other(me.id),p=people(o),off=!online[o];
@@ -557,12 +590,13 @@ function vWaitBack(){
     <div class="lb" style="justify-content:center"><div style="flex:none;background:none;padding:10px 0 0"><div class="av" style="background:${esc(p.color)}">${esc(p.av)}</div></div></div>
     <h2>${G.away&&G.away[o]?esc(p.name)+" est sorti du jeu":"En attente de "+esc(p.name)+"…"}</h2>
     ${G.away&&G.away[o]?`<p class="small" style="margin:0">En attente de son retour…</p>`:""}
+    ${G.away&&G.away[o]&&FF_GAMES.includes(G.screen)&&gameLive()?`<div class="bar"><i id="ffBar" style="width:${ffLeft(o)/FF_MS*100}%"></i></div><p class="small" style="margin:0">Victoire pour toi dans <b id="ffTxt">${Math.ceil(ffLeft(o)/1000)} s</b></p>`:""}
   </div>
   <button class="hotb" data-a="quitToo">Quitter aussi</button>`;
 }
 function vHome(){
   const ok=both(),R=G.roue,resume=G.screen!=="home"&&G.away&&G.away[me.id];
-  return`${resume?`<button class="tile main pop" data-a="backToGame"><span class="ic">↩️</span><span><b>Retourner à ${SCREEN_NAMES[G.screen]||"la partie"}</b></span></button>`:""}${ok?"":`<div class="card center"><p style="margin:0">En attente de l'autre joueur · <b class="f" style="color:var(--acc);font-size:22px">${esc(local.code)}</b></p></div>`}
+  return`${resume?`<button class="tile main pop" data-a="backToGame"><span class="ic">↩️</span><span><b>Retourner à ${SCREEN_NAMES[G.screen]||"la partie"}</b>${FF_GAMES.includes(G.screen)&&gameLive()?`<div class="bar"><i id="ffBarMe" style="width:${ffLeft(me.id)/FF_MS*100}%"></i></div>`:""}</span></button>`:""}${ok?"":`<div class="card center"><p style="margin:0">En attente de l'autre joueur · <b class="f" style="color:var(--acc);font-size:22px">${esc(local.code)}</b></p></div>`}
   <button class="tile ${resume?"":"main"}" data-a="go" data-v="roue" ${ok?"":"disabled"}><span class="ic">🎡</span><span><b>Ce soir</b></span></button>
   <h3 style="margin-top:8px">Jeux</h3>
   <button class="tile" data-a="game" data-v="naval" ${ok?"":"disabled"}><span class="ic">🚢</span><span><b>Bataille navale</b></span></button>
@@ -713,7 +747,7 @@ document.addEventListener("click",e=>{
       if(navigator.share)navigator.share({title:"On fait quoi ?",text:"Rejoins ma partie, code "+local.code,url:v}).catch(()=>{});break;
     case "classement":local.classement=true;render();scrollTo(0,0);break;
     case "closeClass":local.classement=false;render();break;
-    case "go":act("screen",{s:v,turn:G.players[rnd(G.players.length)]});break;
+    case "go":act("invite",{by:me.id,g:"roue",id:rid()});break;
     case "home":{
       const o=other(me.id),over=(G.screen==="naval"&&G.naval&&G.naval.winner)||(G.screen==="esprit"&&G.esprit&&G.esprit.done)||(G.screen==="chrono"&&G.chrono&&G.chrono.phase==="end");
       if(over||!both()||(G.away&&G.away[o]))act("screen",{s:"home"});else act("away",{by:me.id});break}
@@ -731,7 +765,12 @@ document.addEventListener("click",e=>{
     case "defiOk":act("defiOk",{});break;
     case "restart":act("restart",{});break;
     case "edit":openEdit();break;
-    case "game":act("startGame",{g:v,id:rid(),first:G.players[rnd(2)]});break;
+    case "game":act("invite",{by:me.id,g:v,id:rid()});break;
+    case "accept":{const g=G.invite&&G.invite.g;if(!g)return;
+      if(g==="roue")act("screen",{s:"roue",turn:G.players[rnd(G.players.length)]});
+      else act("startGame",{g,id:rid(),first:G.players[rnd(2)]});break}
+    case "refuse":act("refuse",{by:me.id});break;
+    case "cancelInvite":act("cancelInvite",{});break;
     case "shuffle":LS.set("fleet-"+G.naval.id,genFleet());render();break;
     case "navReady":act("navReady",{by:me.id});break;
     case "shoot":act("shot",{by:me.id,c:+v});break;
