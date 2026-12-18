@@ -30,15 +30,16 @@ input{font:16px Inter,sans-serif;border-radius:12px;border:0;padding:0 12px;min-
 .row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 120px}
 .small{color:var(--mut);font-size:14px}
 .card{background:var(--card);border-radius:20px;padding:20px}
-.wrap{max-width:520px;margin:0 auto;padding:20px 20px 110px;display:flex;flex-direction:column;gap:18px}
+.wrap{max-width:520px;margin:0 auto;padding:20px 20px 96px;display:flex;flex-direction:column;gap:18px;min-height:100svh}
 .wrap>*{margin-top:0;margin-bottom:0}
 .stack{display:flex;flex-direction:column;gap:14px}
-#view,#viewTop{display:flex;flex-direction:column;gap:16px}#viewTop:empty,#view:empty{display:none}
+#view,#viewTop{display:flex;flex-direction:column;gap:16px}#view{flex:1}
+.grow{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:16px}#viewTop:empty,#view:empty{display:none}
 #view h3{margin-top:6px}
 .welcome{min-height:calc(100svh - 130px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;text-align:center;padding-top:4vh}
 .welcome h1{font-size:clamp(44px,13vw,64px);line-height:1}
 .welcome h1 span{color:var(--acc);display:block}
-.deco{position:relative;width:min(72vw,300px);aspect-ratio:1;margin:0 auto}
+.deco{position:relative;width:min(72vw,300px,34svh);aspect-ratio:1;margin:0 auto}
 .deco i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffd23f 0 45deg,#ff6b57 0 90deg,#3ec1a6 0 135deg,#6fb1ff 0 180deg,#ff9f1c 0 225deg,#f78fb3 0 270deg,#9be15d 0 315deg,#c7a6ff 0);box-shadow:0 0 0 8px #ffffff18,0 18px 40px #0006;animation:turn 14s linear infinite}
 .deco b{position:absolute;inset:0;margin:auto;width:26%;height:26%;border-radius:50%;background:var(--acc);box-shadow:0 4px 14px #0006;display:grid;place-items:center;font-size:clamp(26px,8vw,36px)}
 .deco::after{content:"";position:absolute;left:50%;top:-14px;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--hot);filter:drop-shadow(0 3px 3px #0007)}
@@ -67,18 +68,22 @@ input{font:16px Inter,sans-serif;border-radius:12px;border:0;padding:0 12px;min-
 .crown{position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-12deg);font-size:16px}
 #q{font-size:25px;text-align:center;margin-bottom:6px}
 #turn{text-align:center;color:var(--acc);font-weight:700;min-height:22px;margin:0 0 22px}
-#stage{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto 8px}
+#stage{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto 8px;transition:width .3s}
+#stage.mini{width:min(100%,380px,calc(100svh - 420px),62vw)}
+#wheelBox:has(#stage.mini) #turn{display:none}
 #wheel{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 8px #ffffff18,0 18px 40px #0006}
 #pin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--hot);filter:drop-shadow(0 3px 3px #0007)}
 #hub{position:absolute;inset:0;margin:auto;width:25%;height:25%;border-radius:50%;background:var(--acc);color:#0f3d3e;font-size:19px;font-weight:700;box-shadow:0 4px 14px #0006;padding:0}
 #hub:disabled{opacity:1;background:#e9c33a;color:#0f3d3ecc}
 .pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.9);opacity:0}}
 .rt{font-size:30px;font-weight:700;line-height:1.1;margin:10px 0 18px;color:var(--acc);text-align:center}
-#reacts{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;z-index:4;pointer-events:none}
-#reacts button{pointer-events:auto;width:52px;height:52px;padding:0;border-radius:50%;font-size:24px;background:#0a2627e6;box-shadow:0 4px 12px #0006}
+#reacts{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;align-items:center;gap:10px;z-index:4}
+#reacts button{width:52px;height:52px;min-height:0;padding:0;border-radius:50%;font-size:24px;background:#0a2627e6;box-shadow:0 4px 12px #0006}
+#reacts [data-a=react]{display:none}#reacts.open [data-a=react]{display:block;animation:pop .2s ease-out}
+#reacts.open [data-a=reacts]{background:var(--acc);color:#0f3d3e;font-size:20px}
 .fly{position:fixed;bottom:80px;font-size:44px;z-index:6;pointer-events:none;animation:fly 1.8s ease-out forwards}
 @keyframes fly{to{transform:translateY(-60vh) scale(1.4);opacity:0}}
-#toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:7;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-direction:column-reverse;gap:8px;align-items:center;pointer-events:none}
 .t{background:var(--dark);border:2px solid var(--acc);border-radius:16px;padding:12px 16px;font-weight:700;font-family:Fredoka,sans-serif;font-size:18px;max-width:480px;text-align:center;box-shadow:0 8px 24px #0008;animation:pop .3s ease-out}
 .t.bad{background:var(--hot);border-color:#fff;color:#fff;font-size:22px}
 .bar{height:12px;border-radius:99px;background:#ffffff22;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--acc);border-radius:99px;transition:width .25s linear}
@@ -104,6 +109,9 @@ input{font:16px Inter,sans-serif;border-radius:12px;border:0;padding:0 12px;min-
 .grid button{min-height:0;padding:0;border-radius:6px;background:#ffffff14;font-size:clamp(14px,4vw,22px);aspect-ratio:1}
 .grid .ship{background:#6fb1ff}.grid .h{background:var(--hot)}.grid .m{background:#ffffff08;color:var(--mut)}.grid .s{background:#7a1f15}
 .grid.small button{border-radius:4px;font-size:12px}
+.navtop{display:flex;gap:14px;align-items:flex-end}.navtop>div:first-child{flex:1;display:flex;flex-direction:column;gap:8px}
+.navtop .mini{flex:none;width:min(118px,32vw);text-align:center}.navtop .mini .grid{gap:2px}.navtop .mini .grid button{border-radius:2px;font-size:8px}
+.grid.sea{width:min(100%,calc(100svh - 350px));margin:0 auto}
 .code{font-family:Fredoka,sans-serif;font-size:46px;letter-spacing:.12em;color:var(--acc);text-align:center;font-weight:700}
 .words{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .words div{background:var(--card2);border-radius:12px;padding:10px;text-align:center;overflow-wrap:anywhere}
@@ -539,7 +547,8 @@ function render(){
   const sf=$("sndFix");sf.hidden=!!top||!!inv;sf.className="snd"+(muted?" off":"");sf.textContent=muted?"🔇":"🔊";sf.setAttribute("aria-label",muted?"Remettre le son":"Couper le son et les vibrations");
   setHTML($("viewTop"),vt);setHTML($("view"),v);
   $("wheelBox").hidden=!wheel;$("reacts").hidden=!reacts;
-  if(reacts&&!$("reacts").children.length)$("reacts").innerHTML=REACTS.map(e=>`<button data-a="react" data-v="${e}" aria-label="Envoyer ${e}">${e}</button>`).join("");
+  if(!reacts)$("reacts").classList.remove("open");
+  if(reacts&&!$("reacts").children.length)$("reacts").innerHTML=`<button data-a="reacts" aria-label="Réactions">😊</button>`+REACTS.map(e=>`<button data-a="react" data-v="${e}" aria-label="Envoyer ${e}">${e}</button>`).join("");
   if(wheel){
     const R=G.roue,n=node();
     $("q").textContent=n.q||("Quel "+n.l.toLowerCase()+" ?");
@@ -547,11 +556,16 @@ function render(){
     if(R.spinning&&(!R.spinAt||Date.now()-R.spinAt>7000))R.spinning=false;
     $("hub").disabled=R.spinning||R.turn!==me.id||R.pick!=null||!both();
     $("hub").innerHTML=R.turn===me.id||R.spinning||R.pick!=null?"Tourne":`<span style="font-size:34px">${esc(people(R.turn).av)}</span>`;
+    $("stage").classList.toggle("mini",R.pick!=null&&!R.spinning);
+    const rk=R.pick!=null&&!R.spinning?R.pid+":"+R.pick+":"+R.path.length:"";
+    if(rk&&rk!==resKey&&$("res"))setTimeout(()=>{const c=$("res");c&&c.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"end"})},350);
+    resKey=rk;
     draw();
   }
   if(fid&&$(fid)){const e=$(fid);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}
 }
 // met à jour l'écran sans recréer le champ où l'on écrit (garde le clavier ouvert)
+let resKey="";
 function setHTML(el,html){
   if(!window.morphdom){el.innerHTML=html;return}
   const t=el.cloneNode(false);t.innerHTML=html;
@@ -644,8 +658,8 @@ function vWaitBack(){
 }
 function vHome(){
   const ok=both(),R=G.roue,resume=G.screen!=="home"&&G.away&&G.away[me.id];
-  return`${resume?`<button class="tile main pop" data-a="backToGame"><span class="ic">↩️</span><span><b>Retourner à ${SCREEN_NAMES[G.screen]||"la partie"}</b>${FF_GAMES.includes(G.screen)&&gameLive()?`<div class="bar"><i id="ffBarMe" style="width:${ffLeft(me.id)/FF_MS*100}%"></i></div>`:""}</span></button>`:""}${ok?"":`<div class="card center"><p style="margin:0">En attente de l'autre joueur · <b class="f" style="color:var(--acc);font-size:22px">${esc(local.code)}</b></p></div>`}
-  <button class="tile ${resume?"":"main"}" data-a="go" data-v="roue" ${ok?"":"disabled"}><span class="ic">🎡</span><span><b>On fait quoi ?</b></span></button>
+  return`${resume?`<button class="tile main pop" data-a="backToGame"><span class="ic">↩️</span><span><b>Retourner à ${SCREEN_NAMES[G.screen]||"la partie"}</b>${FF_GAMES.includes(G.screen)&&gameLive()?`<div class="bar"><i id="ffBarMe" style="width:${ffLeft(me.id)/FF_MS*100}%"></i></div>`:""}</span></button>`:""}${ok?"":`<div class="card center stack"><p class="small" style="margin:0">${connected?'<span class="dot"></span>':'<span class="dot no"></span>'}En attente de l'autre joueur</p><div class="code">${esc(local.code)}</div><button class="go" data-a="copy" data-v="${esc(location.origin+location.pathname+"#"+local.code)}">Copier le lien</button></div>`}
+  <button class="tile ${resume||!ok?"":"main"}" data-a="go" data-v="roue" ${ok?"":"disabled"}><span class="ic">🎡</span><span><b>On fait quoi ?</b></span></button>
   <h3 style="margin-top:8px">Jeux</h3>
   <button class="tile" data-a="game" data-v="naval" ${ok?"":"disabled"}><span class="ic">🚢</span><span><b>Bataille navale</b></span></button>
   <button class="tile" data-a="game" data-v="esprit" ${ok?"":"disabled"}><span class="ic">🧠</span><span><b>Esprit commun</b></span></button>
@@ -670,12 +684,12 @@ function vRoue(){
   }
   if(x&&!x.defi){
     const more=x.c&&x.c.length,isGame=!!x.game;
-    v+=`<section class="card pop center"><p class="small" style="margin:0">${esc(name(R.spinner))} est tombé sur…</p><div class="rt">${esc(x.l)}</div>
+    v+=`<section id="res" class="card pop center"><p class="small" style="margin:0">${esc(name(R.spinner))} est tombé sur…</p><div class="rt">${esc(x.l)}</div>
       <div class="row">${G.players.map(i=>i===me.id?`<button class="hotb" data-a="veto" ${!R.vetos[i]||vis.length<2?"disabled":""}>✋ Mon veto${R.vetos[i]?"":" (utilisé)"}</button>`:"").join("")}</div>
       <button class="go" data-a="next" style="width:100%;margin-top:12px">${more?"Roue suivante →":isGame?"🎮 Lancer le jeu":"C'est validé, on y va !"}</button></section>`;
   }
   if(x&&x.defi){
-    v+=`<section class="card pop center" style="background:var(--dark);border:2px solid var(--acc)"><p class="f" style="color:var(--acc);font-weight:700;margin:0">★ DÉFI ★</p><div class="rt" style="color:var(--ink);font-size:23px">${esc(R.defi)}</div>
+    v+=`<section id="res" class="card pop center" style="background:var(--dark);border:2px solid var(--acc)"><p class="f" style="color:var(--acc);font-weight:700;margin:0">★ DÉFI ★</p><div class="rt" style="color:var(--ink);font-size:23px">${esc(R.defi)}</div>
       <button class="go" data-a="defiOk" style="width:100%">Accepté. ${R.turn===me.id?"À toi de tourner":"À "+esc(name(R.turn))+" de tourner"}</button></section>`;
   }
   if(R.path.length)v+=`<button class="ghost" data-a="restart" style="align-self:center">← Recommencer depuis le début</button>`;
@@ -694,12 +708,12 @@ function vNaval(){
   if(!both2)return h+`<div class="card center">En attente que <b>${esc(name(o))}</b> place sa flotte…</div>`;
   const myShots=N.shots[me.id],theirShots=N.shots[o],myTurn=N.turn===me.id;
   const mark=r=>r==="h"?"💥":r==="s"?"🔥":r==="m"?"•":"";
-  h+=N.winner?`<div class="card center pop"><div class="rt">${N.winner===me.id?"Tu as gagné ! 👑":esc(name(N.winner))+" a gagné"}</div><div class="row"><button class="go" data-a="game" data-v="naval">Revanche</button><button data-a="home">Accueil</button></div></div>`
-    :`<p id="turn" style="margin:0">${myTurn?"À toi de tirer : touche une case":"Au tour de "+esc(name(o))+"…"}</p>`;
-  h+=`<p class="small" style="margin:0">La flotte de ${esc(name(o))}</p>
-    <div class="grid" style="grid-template-columns:repeat(${NS},1fr)">${Array.from({length:NS*NS},(_,c)=>{const r=myShots[c];return`<button class="${r||""}" data-a="shoot" data-v="${c}" ${myTurn&&!r&&!N.winner?"":"disabled"} aria-label="Case ${c+1}">${mark(r)}</button>`}).join("")}</div>
-    <p class="small" style="margin:8px 0 0">Ta flotte</p>
-    <div class="grid small" style="grid-template-columns:repeat(${NS},1fr);width:60%;margin:0 auto">${Array.from({length:NS*NS},(_,c)=>{const r=theirShots[c];return`<button class="${r||(mine.has(c)?"ship":"")}" tabindex="-1" aria-hidden="true">${mark(r)}</button>`}).join("")}</div>`;
+  const turnTxt=`<p id="turn" style="margin:0;text-align:left">${myTurn?"À toi de tirer : touche une case":"Au tour de "+esc(name(o))+"…"}</p>`;
+  h+=N.winner?`<div class="card center pop"><div class="rt">${N.winner===me.id?"Tu as gagné ! 👑":esc(name(N.winner))+" a gagné"}</div><div class="row"><button class="go" data-a="game" data-v="naval">Revanche</button><button data-a="home">Accueil</button></div></div>`:"";
+  h+=`<div class="navtop"><div>${N.winner?"":turnTxt}<p class="small" style="margin:0">La flotte de ${esc(name(o))}</p></div>
+    <div class="mini"><p class="small" style="margin:0 0 6px">Ta flotte</p><div class="grid small" style="grid-template-columns:repeat(${NS},1fr)">${Array.from({length:NS*NS},(_,c)=>{const r=theirShots[c];return`<button class="${r||(mine.has(c)?"ship":"")}" tabindex="-1" aria-hidden="true">${mark(r)}</button>`}).join("")}</div></div></div>
+    <div class="grid sea" style="grid-template-columns:repeat(${NS},1fr)">${Array.from({length:NS*NS},(_,c)=>{const r=myShots[c];return`<button class="${r||""}" data-a="shoot" data-v="${c}" ${myTurn&&!r&&!N.winner?"":"disabled"} aria-label="Case ${c+1}">${mark(r)}</button>`}).join("")}</div>
+`;
   return h;
 }
 function vEsprit(){
@@ -711,12 +725,12 @@ function vEsprit(){
       `<div class="row"><button class="go" data-a="game" data-v="esprit">Rejouer</button><button data-a="home">Accueil</button></div>`;
   }
   const mine=E.words[me.id];
-  h+=`<div class="card stack"><h3>Manche ${E.round}</h3>
+  h+=`<div class="card grow"><div class="stack"><h3>Manche ${E.round}</h3>
     <div class="bar"><i id="espBar" style="width:${espLeft()/E_MS*100}%"></i></div>
-    <p style="margin:0">${last?`Quel mot relie <b style="color:var(--acc)">${esc(last[G.players[0]])}</b> et <b style="color:var(--acc)">${esc(last[G.players[1]])}</b> ?`:"Tape un mot au hasard."}</p>
-    ${mine!=null?`<p style="margin:0">Tu as tapé : <b>${esc(mine)}</b></p><p class="small" style="margin:0">${E.words[o]!=null?"":"En attente de "+esc(name(o))+"…"}</p>`
+    <p style="margin:0">${last?`Quel mot relie <b style="color:var(--acc)">${esc(last[G.players[0]])}</b> et <b style="color:var(--acc)">${esc(last[G.players[1]])}</b> ?`:"Tape un mot au hasard."}</p></div>
+    <div class="stack">${mine!=null?`<p style="margin:0">Tu as tapé : <b>${esc(mine)}</b></p><p class="small" style="margin:0">${E.words[o]!=null?"":"En attente de "+esc(name(o))+"…"}</p>`
       :`<form data-f="word" class="row" style="flex-wrap:nowrap"><input id="wordIn" placeholder="Ton mot" autocomplete="off" value="${esc(drafts.wordIn??"")}" aria-label="Ton mot"><button class="go" style="flex:none">Valider</button></form>
-        <p class="small" style="margin:0">${E.words[o]!=null?"✓ "+esc(name(o))+" a déjà validé":esc(name(o))+" réfléchit…"}</p>`}
+        <p class="small" style="margin:0">${E.words[o]!=null?"✓ "+esc(name(o))+" a déjà validé":esc(name(o))+" réfléchit…"}</p>`}</div>
   </div>`;
   if(E.round>=4)h+=`<button class="ghost" data-a="giveup">Abandonner</button>`;
   return h;
@@ -734,18 +748,18 @@ function vChrono(){
   if(C.phase==="set"){
     if(!iSet)return h+`<div class="card center">${esc(name(setter))} choisit ton temps…</div>`;
     const val=drafts.ctarget??"7.5";
-    return h+`<div class="card stack"><h3>Choisis le temps de ${esc(name(runner))}</h3>
+    return h+`<div class="card grow"><div class="stack"><h3>Choisis le temps de ${esc(name(runner))}</h3>
       <div id="cron" style="font-size:52px">${(+val).toFixed(1)} s</div>
       <input type="range" id="ctarget" min="3" max="15" step="0.1" value="${esc(val)}" aria-label="Temps cible">
       <label class="row" style="align-items:center;flex-wrap:nowrap;gap:10px"><input type="checkbox" id="chard" ${drafts.chard?"checked":""} style="width:24px;min-height:24px;flex:none"><span>Mode difficile (indice seulement)</span></label>
       ${drafts.chard?`<input id="chint" placeholder="Ton indice (ex. plus long qu'un éternuement)" value="${esc(drafts.chint??"")}" autocomplete="off" aria-label="Indice">`:""}
-      <button class="go" data-a="cSet">Envoyer</button></div>`;
+      </div><button class="go" data-a="cSet" style="min-height:60px">Envoyer</button></div>`;
   }
   const iRun=runner===me.id;
   const goal=C.hard?`Indice : « ${esc(C.hint||"aucun")} »`:`Cible : <b style="color:var(--acc)">${C.target.toFixed(1)} s</b>`;
-  if(C.phase==="ready")return h+`<div class="card center stack"><p style="margin:0;font-size:20px">${iRun?goal:`${esc(name(runner))} va tenter ${C.target.toFixed(1)} s`}</p>
+  if(C.phase==="ready")return h+`<div class="card center grow"><p style="margin:0;font-size:20px">${iRun?goal:`${esc(name(runner))} va tenter ${C.target.toFixed(1)} s`}</p>
     ${iRun?`<button class="go" data-a="cStart" style="min-height:70px;font-size:24px">Démarrer</button>`:``}</div>`;
-  if(C.phase==="run")return h+`<div class="card center stack"><p style="margin:0">${iRun?goal:`Cible : ${C.target.toFixed(1)} s`}</p><div id="cron">0.00 s</div>
+  if(C.phase==="run")return h+`<div class="card center grow"><p style="margin:0">${iRun?goal:`Cible : ${C.target.toFixed(1)} s`}</p><div id="cron">0.00 s</div>
     ${iRun?`<button class="go" data-a="cStop" style="min-height:90px;font-size:28px;background:var(--hot);color:#fff">STOP</button>`:``}</div>`;
   if(C.phase==="res"){const r=C.results[C.results.length-1],df=r.el-r.target;
     return h+`<div class="card center pop"><p class="small" style="margin:0">${esc(name(r.runner))} a arrêté à</p><div class="rt">${r.el.toFixed(2)} s</div>
@@ -805,7 +819,8 @@ document.addEventListener("click",e=>{
     case "quitToo":act("screen",{s:"home"});break;
     case "backToGame":act("back",{by:me.id});break;
     case "newNight":act("newNight",{first:G.players[rnd(2)]});break;
-    case "react":act("react",{e:v});break;
+    case "react":act("react",{e:v});$("reacts").classList.remove("open");break;
+    case "reacts":$("reacts").classList.toggle("open");break;
     case "bet":act("bet",{by:me.id,l:v});break;
     case "veto":act("veto",{by:me.id,t:rnd(TAUNTS.length)});break;
     case "next":{const x=visible()[G.roue.pick];if(!x)return;
@@ -849,13 +864,13 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-18.8";let updShown=false;
+const APP_V="2026-12-18.10";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
     const m=t.match(/APP_V="([^"]+)"/);
     if(m&&m[1]!==APP_V&&!updShown){updShown=true;const b=document.createElement("button");b.className="go";b.textContent="Nouvelle version · Mettre à jour";
-      b.style.cssText="position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:9;box-shadow:0 8px 24px #0008";
+      b.style.cssText="position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:9;box-shadow:0 8px 24px #0008";
       b.onclick=()=>location.reload();document.body.appendChild(b)}
   }).catch(()=>{});
 }
