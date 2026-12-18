@@ -302,7 +302,7 @@ function act(type,data){const m={type,data:data||{},from:me.id,mid:rid()};apply(
 const saveG=()=>{if(G&&local.code)LS.set("room-"+local.code,G)};
 
 function freshGame(){return{host:me.id,players:[me.id],screen:"home",tree:norm(DEF),roue:freshRoue([me.id])}}
-function freshRoue(players){const v={};(players||[]).forEach(i=>v[i]=1);return{path:[],excluded:[],turn:null,vetos:v,pick:null,spinner:null,defi:null,bets:{},spinning:false}}
+function freshRoue(players){const v={};(players||[]).forEach(i=>v[i]=1);return{path:[],excluded:[],turn:null,vetos:v,pick:null,spinner:null,defi:null,bets:{},betUsed:{},spinning:false}}
 
 /* ================= Logique partagée ================= */
 function apply(m){
@@ -329,7 +329,7 @@ function apply(m){
       break;
     case "screen":G.screen=d.s;G.away={};G.invite=d.inv?{by:d.by,g:d.s}:null;if(d.inv&&d.by!==me.id){sWin();buzz([80,60,80])}if(d.s==="roue")ensureRoue(d.turn);break;
     case "react":fly(d.e,from===me.id);if(from!==me.id)buzz(30);break;
-    case "tree":G.tree=d.tree;G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;rot=0;break;
+    case "tree":G.tree=d.tree;G.roue.bets={};G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;rot=0;break;
 
     /* ----- roue ----- */
     case "spin":{
@@ -339,14 +339,17 @@ function apply(m){
         const R=G.roue;R.spinning=false;R.spinner=d.spinner;R.pick=d.k;R.turn=other(d.spinner);
         const x=vis[d.k];
         if(x&&x.defi)R.defi=DEFIS[d.di%DEFIS.length].replaceAll("{joueur}",name(d.spinner)).replaceAll("{autre}",name(other(d.spinner)));
+        R.betUsed=R.betUsed||{};
         Object.entries(R.bets).forEach(([pid,l])=>{
+          R.betUsed[pid]=true;
           if(x&&l===x.l){addHist({id:m.mid+pid,kind:"pari",pts:{[pid]:1},text:`${name(pid)} a gagné son pari (${x.l})`});toast(`🎯 ${name(pid)} avait parié sur ${x.l} : +1 point`)}
+          else toast(`🎯 ${pid===me.id?"Ton pari":"Le pari de "+name(pid)} (${l}) : raté`,pid===me.id);
         });
         R.bets={};sWin();buzz([40,40,80]);confetti();saveG();render();
         setTimeout(()=>{const p=document.querySelector('#view .pop');p&&p.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'})},60);
       });
       break}
-    case "bet":G.roue.bets[d.by]=d.l;if(d.by!==me.id)toast(`🤫 ${name(d.by)} a parié`);break;
+    case "bet":{const R=G.roue;R.betUsed=R.betUsed||{};if(R.spinning||R.betUsed[d.by])return;R.bets[d.by]=d.l}if(d.by!==me.id)toast(`🤫 ${name(d.by)} a parié`);break;
     case "veto":{
       const R=G.roue,x=visible()[R.pick];if(!x||!R.vetos[d.by])return;
       R.vetos[d.by]--;R.excluded.push(x.l);R.pick=null;
@@ -363,7 +366,7 @@ function apply(m){
       G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;G.screen="home";break}
     case "defiOk":G.roue.pick=null;G.roue.defi=null;break;
     case "restart":G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;break;
-    case "newNight":G.roue=freshRoue(G.players);G.roue.turn=d.first;rot=0;toast("Nouvelle soirée : 1 veto chacun");break;
+    case "newNight":G.roue=freshRoue(G.players);G.roue.turn=d.first;rot=0;toast("Nouvelle soirée : 1 veto et 1 pari chacun");break;
 
     /* ----- jeux ----- */
     case "startGame":
@@ -637,7 +640,8 @@ function vRoue(){
   let v="";
   if(!R.spinning&&R.pick==null&&vis.length>1){
     const myBet=R.bets[me.id];
-    v+=`<details class="card"><summary class="f" style="font-weight:600;cursor:pointer">🎯 Parier ${myBet?`: <span style="color:var(--acc)">${esc(myBet)}</span>`:""}</summary>
+    if((R.betUsed||{})[me.id])v+=`<p class="small center" style="margin:0">🎯 Pari de la soirée utilisé</p>`;
+    else v+=`<details class="card"><summary class="f" style="font-weight:600;cursor:pointer">🎯 Parier ${myBet?`: <span style="color:var(--acc)">${esc(myBet)}</span>`:`<span class="small">· 1 par soirée</span>`}</summary>
       <div class="chips" style="margin-top:14px">${vis.map(o=>`<button data-a="bet" data-v="${esc(o.l)}" class="${myBet===o.l?"sel":""}">${esc(o.l)}</button>`).join("")}</div></details>`;
   }
   if(x&&!x.defi){
@@ -820,7 +824,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-18.6";let updShown=false;
+const APP_V="2026-12-18.7";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
