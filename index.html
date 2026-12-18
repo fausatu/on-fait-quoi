@@ -299,6 +299,13 @@ function netError(){
 }
 addEventListener("unhandledrejection",e=>{if(/WebSocket/i.test(String(e.reason)))e.preventDefault()});
 addEventListener("error",e=>{if(/WebSocket/i.test(String(e.message)))e.preventDefault()});
+// Tir en attente : le tireur le renvoie, la cible y répond (rien n'est perdu si un téléphone dormait).
+function resumeShot(){
+  if(!G||G.screen!=="naval"||!G.naval||G.naval.winner||!G.naval.pending)return;
+  const P=G.naval.pending;
+  if(P.by===me.id){if(online[other(me.id)])send({type:"shot",data:{by:P.by,c:P.c},from:me.id,mid:rid(),at:Date.now()})}
+  else setTimeout(()=>answerShot(P.by,P.c),250);
+}
 function onPresence(){
   const st=ch.presenceState(),now={};
   Object.values(st).forEach(a=>a.forEach(p=>{if(p.id)now[p.id]=p}));
@@ -312,10 +319,10 @@ function onPresence(){
     });
     saveG();
   }
-  render();
+  resumeShot();render();
 }
 function send(m){if(ch&&connected)ch.send({type:"broadcast",event:"m",payload:m})}
-function act(type,data){const m={type,data:data||{},from:me.id,mid:rid()};apply(m);send(m)}
+function act(type,data){const m={type,data:data||{},from:me.id,mid:rid(),at:Date.now()};apply(m);send(m)}
 const saveG=()=>{if(G&&local.code)LS.set("room-"+local.code,G)};
 
 function freshGame(){return{host:me.id,players:[me.id],screen:"home",tree:norm(DEF),roue:freshRoue([me.id])}}
@@ -323,23 +330,24 @@ function freshRoue(players){const v={};(players||[]).forEach(i=>v[i]=1);return{p
 
 /* ================= Logique partagée ================= */
 function apply(m){
-  const d=m.data||{},from=m.from;
+  const d=m.data||{},from=m.from,at=m.at||Date.now();
   switch(m.type){
     case "snap":
       if(from===me.id)break;
       if(G&&G.tree&&(G.v||0)>(d.G.v||0)){send({type:"snap",data:{G},from:me.id});return}
       G=d.G;if(!G.players.includes(me.id))G.players.push(me.id);
-      if(G.roue)G.roue.spinning=false;rot=0;break;
-    case "away":G.away=G.away||{};G.away[d.by]=true;awayT[d.by]=Date.now();if(d.by!==me.id){toast(`${name(d.by)} est sorti du jeu`);buzz(80)}break;
+      if(G.roue)G.roue.spinning=false;rot=0;setTimeout(resumeShot,0);break;
+    case "sync":if(from!==me.id&&G&&G.tree&&(G.v||0)>(d.v||0))send({type:"snap",data:{G},from:me.id});return;
+    case "away":G.away=G.away||{};if(!G.away[d.by])G.away[d.by]=at;if(d.by!==me.id){toast(`${name(d.by)} est sorti du jeu`);buzz(80)}break;
     case "forfeit":{
       const w=d.winner,l=other(w),gn={naval:"la bataille navale",chrono:"le chrono"}[d.g]||"la partie";
       addHist({id:d.gid+"-ff",kind:"game",game:d.g,pts:{[w]:3},text:`${name(w)} gagne ${gn} (${name(l)} a abandonné)`});
       if(w===me.id){toast("Tu remportes la partie par abandon 👑",false,4500);sWin();confetti()}else{toast("Tu as perdu par abandon",true,4500);sBad()}
-      G.screen="home";G.away={};awayT={};break}
-    case "accept":G.invite=null;espT=Date.now();if(d.by!==me.id)toast(`${name(d.by)} a rejoint 🎉`);break;
+      G.screen="home";G.away={};break}
+    case "accept":G.invite=null;if(G.esprit)G.esprit.t0=at;if(d.by!==me.id)toast(`${name(d.by)} a rejoint 🎉`);break;
     case "refuse":G.invite=null;G.screen="home";if(d.by!==me.id){toast(`${name(d.by)} passe son tour cette fois 🙃`);beep(520,0,.12,.12);beep(390,.12,.2,.12);buzz(60)}break;
     case "cancelInvite":G.invite=null;G.screen="home";break;
-    case "back":if(G.away)delete G.away[d.by];delete awayT[d.by];espT=Date.now();if(d.by!==me.id)toast(`${name(d.by)} est de retour !`);break;
+    case "back":if(G.away)delete G.away[d.by];if(G.esprit)G.esprit.t0=at;if(d.by!==me.id)toast(`${name(d.by)} est de retour !`);break;
     case "hist":
       mergeHist(d.hist,d.people);
       if(from!==me.id&&!d.back)send({type:"hist",data:{hist:db.hist,people:db.people,back:1},from:me.id});
@@ -392,10 +400,10 @@ function apply(m){
         // Appui simultané : les deux téléphones gardent la partie au plus petit id.
         // Si chacun a invité l'autre, c'est que les deux veulent jouer : pas d'invitation à accepter.
         const was=G.gby,mutual=was&&d.inv&&was!==d.by;
-        if(d.id<G.gid)startGame(d);
+        if(d.id<G.gid)startGame({...d,at});
         if(mutual)G.invite=null;
         break}
-      startGame(d);if(d.inv&&d.by!==me.id){sWin();buzz([80,60,80])}
+      startGame({...d,at});if(d.inv&&d.by!==me.id){sWin();buzz([80,60,80])}
       break}
 
     case "navReady":{
@@ -404,10 +412,12 @@ function apply(m){
       break}
     case "shot":{
       const N=G.naval;if(N.winner||N.turn!==d.by||N.shots[d.by][d.c])return;
+      if(N.pending&&N.pending.c!==d.c)return;
+      N.pending={by:d.by,c:d.c};   // gardé jusqu'à la réponse, même si l'autre téléphone dort
       if(d.by!==me.id)setTimeout(()=>answerShot(d.by,d.c),250);
       break}
     case "shotRes":{
-      const N=G.naval,S=N.shots[d.by];S[d.c]=d.res;
+      const N=G.naval,S=N.shots[d.by];if(S[d.c])return;S[d.c]=d.res;N.pending=null;
       if(d.sunk){d.sunk.forEach(c=>S[c]="s");toast(d.by===me.id?"💥 Coulé !":`💥 ${name(d.by)} a coulé un de tes bateaux`,d.by!==me.id)}
       if(d.res==="m"){N.turn=other(d.by);sSplash()}else{sHit();buzz(d.by===me.id?60:[120,60,120])}
       if(d.win){N.winner=d.by;N.turn=null;addHist({id:N.id,kind:"game",game:"naval",pts:{[d.by]:3},text:`${name(d.by)} gagne la bataille navale`});sWin();confetti()}
@@ -416,7 +426,7 @@ function apply(m){
     case "word":{
       const E=G.esprit;if(E.done)return;E.words[d.by]=d.w;
       if(G.players.every(i=>E.words[i]!=null)){
-        const w=G.players.map(i=>E.words[i]);E.past.push({...E.words});E.words={};espT=Date.now();
+        const w=G.players.map(i=>E.words[i]);E.past.push({...E.words});E.words={};E.t0=at;
         if(w.includes("…")){E.round++;toast("⏰ Temps écoulé, on recommence");beep(330,0,.2,.15)}
         else if(normWord(w[0])===normWord(w[1])){
           E.done=true;const p=E.round<=3?3:E.round<=6?2:1;
@@ -447,7 +457,7 @@ function startGame(d){
   G.gid=d.id;G.gprev=d.prev;G.gby=d.inv?d.by:null;
   G.screen=d.g;G.away={};G.invite=d.inv?{by:d.by,g:d.g}:null;G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;G.roue.defi=null;rot=0;
   if(d.g==="naval")G.naval={id:d.id,first:d.first,ready:{},turn:null,shots:Object.fromEntries(G.players.map(i=>[i,{}])),winner:null};
-  if(d.g==="esprit"){G.esprit={id:d.id,round:1,words:{},past:[],done:false};espT=Date.now()}
+  if(d.g==="esprit")G.esprit={id:d.id,round:1,words:{},past:[],done:false,t0:d.at||Date.now()};
   if(d.g==="chrono")G.chrono={id:d.id,n:0,setter:d.first,phase:"set",target:null,hard:false,hint:"",results:[],winner:null};
 }
 function ensureRoue(t){const R=G.roue;G.players.forEach(i=>{if(R.vetos[i]==null)R.vetos[i]=1});if(!R.turn||!G.players.includes(R.turn))R.turn=t||G.players[0]}
@@ -499,7 +509,8 @@ function genFleet(){
 }
 function myFleet(){const k="fleet-"+G.naval.id;let f=LS.get(k,null);if(!f){f=genFleet();LS.set(k,f)}return f}
 function answerShot(by,c){
-  const N=G.naval,f=myFleet(),S=N.shots[by],ship=f.find(s=>s.includes(c));
+  const N=G.naval;if(!N||N.winner||!N.pending||N.pending.by!==by||N.pending.c!==c||N.shots[by][c])return;
+  const f=myFleet(),S=N.shots[by],ship=f.find(s=>s.includes(c));
   const hit=x=>x===c||S[x]==="h"||S[x]==="s";
   const sunk=ship&&ship.every(hit),win=f.every(s=>s.every(hit));
   act("shotRes",{by,c,res:ship?"h":"m",sunk:sunk?ship:null,win});
@@ -628,9 +639,10 @@ function vWait(){
   </div>
   <button class="ghost" data-a="leave">← Quitter</button>`;
 }
-const E_MS=30000;let espT=0;function espLeft(){if(!espT)espT=Date.now();return Math.max(0,E_MS-(Date.now()-espT))}
-const FF_MS=60000,FF_GAMES=["naval","chrono"];let awayT={};
-function ffLeft(id){if(!awayT[id])awayT[id]=Date.now();return Math.max(0,FF_MS-(Date.now()-awayT[id]))}
+// Chronos rangés dans G (donc gardés après rechargement et partagés) : heure de départ donnée par le téléphone qui agit.
+const E_MS=30000;function espLeft(){const E=G.esprit;if(!E.t0)E.t0=Date.now();return Math.max(0,Math.min(E_MS,E_MS-(Date.now()-E.t0)))}
+const FF_MS=60000,FF_GAMES=["naval","chrono"];
+function ffLeft(id){if(G.away[id]===true)G.away[id]=Date.now();return Math.max(0,Math.min(FF_MS,FF_MS-(Date.now()-G.away[id])))}
 function gameLive(){if(!G)return false;if(G.screen==="naval")return!!(G.naval&&!G.naval.winner&&G.players.every(i=>G.naval.ready[i]));if(G.screen==="chrono")return!!(G.chrono&&G.chrono.phase!=="end");return false}
 setInterval(()=>{
   if(!G||G.screen!=="esprit"||!G.esprit||G.esprit.done||!both()||G.invite||(G.away&&Object.keys(G.away).length))return;
@@ -706,13 +718,13 @@ function vNaval(){
     return h;
   }
   if(!both2)return h+`<div class="card center">En attente que <b>${esc(name(o))}</b> place sa flotte…</div>`;
-  const myShots=N.shots[me.id],theirShots=N.shots[o],myTurn=N.turn===me.id;
+  const myShots=N.shots[me.id],theirShots=N.shots[o],P=N.pending,wait=P&&P.by===me.id,myTurn=N.turn===me.id&&!P;
   const mark=r=>r==="h"?"💥":r==="s"?"🔥":r==="m"?"•":"";
-  const turnTxt=`<p id="turn" style="margin:0;text-align:left">${myTurn?"À toi de tirer : touche une case":"Au tour de "+esc(name(o))+"…"}</p>`;
+  const turnTxt=`<p id="turn" style="margin:0;text-align:left">${wait?"Tir envoyé, réponse de "+esc(name(o))+"…":myTurn?"À toi de tirer : touche une case":"Au tour de "+esc(name(o))+"…"}</p>`;
   h+=N.winner?`<div class="card center pop"><div class="rt">${N.winner===me.id?"Tu as gagné ! 👑":esc(name(N.winner))+" a gagné"}</div><div class="row"><button class="go" data-a="game" data-v="naval">Revanche</button><button data-a="home">Accueil</button></div></div>`:"";
   h+=`<div class="navtop"><div>${N.winner?"":turnTxt}<p class="small" style="margin:0">La flotte de ${esc(name(o))}</p></div>
     <div class="mini"><p class="small" style="margin:0 0 6px">Ta flotte</p><div class="grid small" style="grid-template-columns:repeat(${NS},1fr)">${Array.from({length:NS*NS},(_,c)=>{const r=theirShots[c];return`<button class="${r||(mine.has(c)?"ship":"")}" tabindex="-1" aria-hidden="true">${mark(r)}</button>`}).join("")}</div></div></div>
-    <div class="grid sea" style="grid-template-columns:repeat(${NS},1fr)">${Array.from({length:NS*NS},(_,c)=>{const r=myShots[c];return`<button class="${r||""}" data-a="shoot" data-v="${c}" ${myTurn&&!r&&!N.winner?"":"disabled"} aria-label="Case ${c+1}">${mark(r)}</button>`}).join("")}</div>
+    <div class="grid sea" style="grid-template-columns:repeat(${NS},1fr)">${Array.from({length:NS*NS},(_,c)=>{const r=myShots[c];return`<button class="${r||""}" data-a="shoot" data-v="${c}" ${myTurn&&!r&&!N.winner?"":"disabled"} aria-label="Case ${c+1}">${wait&&P.c===c?"⏳":mark(r)}</button>`}).join("")}</div>
 `;
   return h;
 }
@@ -770,12 +782,12 @@ function vChrono(){
 function vClassement(){
   const ids=G?G.players:[...new Set(db.hist.flatMap(e=>Object.keys(e.pts||{})))].slice(0,2);
   if(!ids.includes(me.id))ids.unshift(me.id);
-  const t=totals(),L=leader(ids),wins=(id,g)=>db.hist.filter(e=>e.game===g&&(e.pts||{})[id]===3).length;
+  const t=totals(),L=leader(ids),wins=(id,g)=>db.hist.filter(e=>e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:(e.pts||{})[id]===3)).length;
   const fmt=ts=>new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
   return`<div class="row" style="flex-wrap:nowrap;align-items:center"><button class="ghost" data-a="closeClass" style="flex:none">← Retour</button><h2 style="font-size:24px">Classement</h2></div>
   <div class="lb">${ids.slice(0,2).map(i=>{const p=people(i);return`<div><div class="av" style="background:${esc(p.color)}">${L===i?'<span class="crown">👑</span>':""}${esc(p.av)}</div>
     <h3 style="margin-top:12px">${esc(p.name)}</h3><div class="pts">${t[i]||0}</div><p class="small" style="margin:0">points</p>
-    <p class="small" style="margin:12px 0 0">🚢 ${wins(i,"naval")} · ⏱️ ${wins(i,"chrono")}</p></div>`}).join("")}</div>
+    <p class="small" style="margin:12px 0 0">🚢 ${wins(i,"naval")} · 🧠 ${wins(i,"esprit")} · ⏱️ ${wins(i,"chrono")}</p></div>`}).join("")}</div>
     <h3>Historique</h3>
   ${db.hist.length?`<ul class="hist">${db.hist.slice(0,40).map(e=>`<li><span>${e.kind==="soiree"?"🎡":e.kind==="pari"?"🎯":e.game==="naval"?"🚢":e.game==="esprit"?"🧠":"⏱️"} ${esc(e.text)}</span><small>${fmt(e.ts)}</small></li>`).join("")}</ul>`:`<p class="small">Rien pour l'instant. Lancez une partie !</p>`}`;
 }
@@ -881,7 +893,10 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdat
 new ResizeObserver(draw).observe(cv);
 document.fonts&&document.fonts.ready.then(draw);
 addEventListener("hashchange",()=>{const h=location.hash.slice(1).toUpperCase();if(me.name&&/^[A-Z]{4}$/.test(h)&&h!==local.code)connect(h,false)});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&local.code&&!connected){const g=LS.get("room-"+local.code,null);connect(local.code,!!(g&&g.host===me.id))}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!local.code)return;
+  if(!connected){const g=LS.get("room-"+local.code,null);connect(local.code,!!(g&&g.host===me.id))}
+  else if(G){send({type:"sync",data:{v:G.v||0},from:me.id});resumeShot()}   // réveil : rattrape ce qui a été raté
+});
 {
   const h=location.hash.slice(1).toUpperCase();
   if(/^[A-Z]{4}$/.test(h)){
