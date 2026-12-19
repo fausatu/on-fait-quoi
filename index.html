@@ -1394,7 +1394,7 @@ function towTap(l,p){const Q=G.tow;if(!Q||Q.done||Q.turn!==me.id)return;const b=
   const pr=Math.min(1,towRiskOf(lv)*(.6+above)*T.m+Q.lean*Q.lean*.25+Math.abs(Q.wind)*.04+(1-towStab(Q))*.08);
   act("tow:pull",{by:me.id,l,p,k:Q.k,fall:Math.random()<pr,w:T.wind?(Math.random()<.5?-1:1)*(.2+Math.random()*.3):0})}
 // ----- rendu 3D sur canvas (projection, peintre, test de clic) -----
-const TOWH=.42;
+const TOWH=.55;
 function towCol(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function shade(hex,f){const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(x=>Math.max(0,Math.min(255,Math.round(x*f))));return`rgb(${c})`}
 function towBoxes(Q,sel,fall){const out=[],nL=Q.L.length;
@@ -1405,24 +1405,24 @@ function towBoxes(Q,sel,fall){const out=[],nL=Q.L.length;
     if(fall&&l>=fall.l){const t=fall.t,d=l-fall.l+1,j=((l*7+p*3)%5)/5;x+=fall.dir*(d*.22+j*.6)*Math.min(1,t*1.6)*3;z+=(j-.5)*t*1.2;y=Math.max(TOWH/2+(p+j)*.05,y-t*t*9*(.6+j*.4));rx=fall.dir*Math.min(1,t*2)*(.4+j)}
     out.push({l,p,b,sel:isSel,x,y,z,hx:alongX?1.5:.5,hz:alongX?.5:1.5,hy:TOWH/2*.94,rx})}));
   return out}
-function towProject(V,W,H,unit){const c=Math.cos(V.a),s=Math.sin(V.a),ph=.5,cp=Math.cos(ph),sp=Math.sin(ph);
+function towProject(V,W,H,unit){const c=Math.cos(V.a),s=Math.sin(V.a),ph=Math.PI/6,cp=Math.cos(ph),sp=Math.sin(ph);
   return(x,y,z)=>{const X=x*c-z*s,Z=x*s+z*c;return[W/2+V.px+X*unit,H*.86+V.py-(y*cp-Z*sp)*unit,Z*cp+y*sp]}}
 function towDrawTo(cv,Q,V,opts){const r=cv.getBoundingClientRect();if(!r.width)return[];const dpr=devicePixelRatio||1;
   cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
-  const W=r.width,H=r.height,unit=Math.min(W/5.2,H*.8/(Q.L.length*TOWH+1))*V.z,P=towProject(V,W,H,unit);
+  const W=r.width,H=r.height,unit=Math.min(W/5.6,H*.9/(Q.L.length*TOWH*Math.cos(Math.PI/6)+1.6))*V.z,P=towProject(V,W,H,unit);
   const wood=towCol("--color-block")||"#d9a066",yel=towCol("--color-primary")||"#ffd23f",stone="#8d9a9b";
   // ombre au sol
-  g.fillStyle="rgba(0,0,0,.28)";g.beginPath();const sc=P(0,0,0);g.ellipse(sc[0],sc[1]+unit*.25,unit*2.3,unit*.55,0,0,7);g.fill();
+  g.fillStyle=towCol("--color-surface-deep")||"#13292a";g.beginPath();const sc=P(0,0,0);g.ellipse(sc[0],sc[1]+unit*.2,unit*2.6,unit*.26,0,0,7);g.fill();
   const boxes=towBoxes(Q,opts.sel,opts.fall),faces=[];
   boxes.sort((a,b)=>(a.sel-b.sel)||a.l-b.l||P(a.x,a.y,a.z)[2]-P(b.x,b.y,b.z)[2]);
   for(const B of boxes){const v=(sx,sy,sz)=>P(B.x+sx*B.hx,B.y+sy*B.hy+B.rx*sx*.3,B.z+sz*B.hz);
     const fs=[[[0,1,0],[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]]],[[1,0,0],[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]],[[-1,0,0],[[-1,-1,-1],[-1,1,-1],[-1,1,1],[-1,-1,1]]],
       [[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[[0,0,-1],[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1]]]];
     for(const[n,q]of fs){const Zn=n[0]*Math.sin(V.a)+n[2]*Math.cos(V.a);if(n[1]===0&&Zn<=0)continue;
-      const pts=q.map(([a,b,c])=>v(a,b,c)),lit=n[1]?1.1:.72+.22*Math.abs(n[0]*Math.cos(V.a)-n[2]*Math.sin(V.a));
+      const pts=q.map(([a,b,c])=>v(a,b,c)),Xn=n[0]*Math.cos(V.a)-n[2]*Math.sin(V.a),lit=n[1]?1.06:Xn<0?.9:.76;
       g.beginPath();pts.forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.closePath();
       if(B.b==="g"){g.fillStyle=`rgba(190,235,240,${n[1]?.32:.2})`;g.fill();g.strokeStyle="rgba(220,250,255,.75)";g.lineWidth=1}
-      else{g.fillStyle=shade(B.sel?yel:B.b==="s"?stone:wood,lit);g.fill();g.strokeStyle="rgba(60,30,10,.28)";g.lineWidth=.8}
+      else{g.fillStyle=shade(B.sel?yel:B.b==="s"?stone:wood,lit);g.fill();g.strokeStyle=towCol("--color-surface-deep")||"#13292a";g.lineWidth=1.2;g.lineJoin="round"}
       g.stroke();if(B.b==="*"&&n[1]===0){const[cx,cy]=pts.reduce((m,p)=>[m[0]+p[0]/4,m[1]+p[1]/4],[0,0]);g.fillStyle=yel;g.font=`${Math.max(8,unit*.38)}px sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText("★",cx,cy)}
       faces.push({pts,l:B.l,p:B.p})}}
   // emplacement libre en haut (pointillés)
@@ -1430,8 +1430,8 @@ function towDrawTo(cv,Q,V,opts){const r=cv.getBoundingClientRect();if(!r.width)r
     const x=(alongX?0:off)+lean,z=alongX?off:0,y=l*TOWH+TOWH/2,hx=alongX?1.5:.5,hz=alongX?.5:1.5;
     const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>P(x+a*hx,y+TOWH/2,z+c*hz));g.setLineDash([4,3]);g.strokeStyle=yel;g.lineWidth=1.5;g.beginPath();q.forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.closePath();g.stroke();g.setLineDash([])}
   return faces}
-const towView=()=>local.towV||(local.towV={a:.62,z:1,px:0,py:0,va:0});
-function towPaint(){document.querySelectorAll("canvas.towpv").forEach(cv=>{const k=cv.dataset.k;const Q={L:towBuild("apercu",k),lean:TOWS[k].lean||0,wind:0};towDrawTo(cv,Q,{a:.62,z:1,px:0,py:0},{})});
+const towView=()=>local.towV||(local.towV={a:Math.PI/4,z:1,px:0,py:0,va:0});
+function towPaint(){document.querySelectorAll("canvas.towpv").forEach(cv=>{const k=cv.dataset.k;const Q={L:towBuild("apercu",k),lean:TOWS[k].lean||0,wind:0};towDrawTo(cv,Q,{a:Math.PI/4,z:1,px:0,py:0},{})});
   const cv=$("towc"),Q=G&&G.tow;if(!cv||!Q||!Q.key)return;const F=local.towFall&&local.towFall.id===Q.id&&Q.fell?{l:Q.fell.l,dir:Q.lean>=0?1:-1,t:Math.min(1.6,(performance.now()-local.towFall.t0)/1000)}:null;
   local.towFaces=towDrawTo(cv,Q,towView(),{sel:Q.turn===me.id?local.towSel:null,ghost:Q.turn===me.id&&!!local.towSel,fall:F})}
 function towAnim(){towPaint();if(local.towFall&&performance.now()-local.towFall.t0<1650)requestAnimationFrame(towAnim)}
