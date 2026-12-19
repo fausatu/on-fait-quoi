@@ -189,6 +189,9 @@ input:focus{border-color:var(--color-primary);outline:none}
 .ghs i::after{content:"";position:absolute;left:50%;bottom:calc(-1 * var(--space-2));transform:translateX(-50%);border-left:var(--size-p4-arrow) solid transparent;border-right:var(--size-p4-arrow) solid transparent;border-top:var(--size-p4-arrow) solid var(--color-primary)}
 .p4w.play:has(.p4 button[data-v="0"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(1){opacity:.35}.p4w.play:has(.p4 button[data-v="1"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(2){opacity:.35}.p4w.play:has(.p4 button[data-v="2"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(3){opacity:.35}.p4w.play:has(.p4 button[data-v="3"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(4){opacity:.35}.p4w.play:has(.p4 button[data-v="4"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(5){opacity:.35}.p4w.play:has(.p4 button[data-v="5"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(6){opacity:.35}.p4w.play:has(.p4 button[data-v="6"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(7){opacity:.35}
 .p4{padding:var(--space-2);background:var(--color-surface);border-radius:var(--radius-lg)}
+.rxc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);margin-top:calc(var(--space-8) + var(--space-1));border-radius:var(--radius-xl);background:var(--color-surface-deep);color:var(--color-text);touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:var(--space-4)}
+.rxc b{font-size:var(--font-size-4xl);font-weight:var(--font-weight-bold)}.rxc p{font-size:var(--font-size-sm);font-weight:var(--font-weight-regular);color:var(--color-text-muted)}
+.rxc.go{background:var(--color-success);color:var(--color-on-primary)}.rxc.go p{color:var(--color-on-primary)}.rxc .big{font-size:var(--font-size-6xl);font-weight:var(--font-weight-semibold)}
 .p4 button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--color-bg)}
 .p4 button:disabled{opacity:1;cursor:default}
 .p4 button.me,.p4leg i.me{background:var(--color-primary)}.p4 button.them,.p4leg i.them{background:var(--color-danger)}
@@ -318,6 +321,7 @@ const SB_KEY="sb_publishable_3k7q59-kE52DSKjUY3St_Q_jccbCTPx";
 const AV=["🦊","🐼","🐸","🐯","🐵","🐙","🐧","🦁","🐨","🐰","🐲","👽"];
 const PCOL=["#ffd23f","#ff6b57","#3ec1a6","#6fb1ff","#f78fb3","#c7a6ff"];
 const WCOL=["#ffd23f","#ff6b57","#3ec1a6","#6fb1ff","#ff9f1c","#f78fb3","#9be15d","#c7a6ff"];
+var XG={};// jeux ajoutés (voir « Jeux ajoutés »)
 const GAMES={naval:"Bataille navale",esprit:"Esprit commun",chrono:"Chrono à l'aveugle",p4:"4 à la suite"};
 const DEF={l:"Ce soir",q:"Qu'est-ce qu'on fait ce soir ?",c:[
  {l:"Film",q:"Quel genre de film ?",c:[
@@ -334,7 +338,7 @@ const DEF={l:"Ce soir",q:"Qu'est-ce qu'on fait ce soir ?",c:[
  {l:"Jeu vidéo",q:"En équipe ou l'un contre l'autre ?",c:[
   {l:"Coop",q:"Quel jeu coop ?",c:["It Takes Two","Split Fiction","Overcooked 2","Minecraft","Unravel Two","Portal 2"]},
   {l:"1 contre 1",q:"Quel jeu ?",c:["FC / FIFA","Mario Kart","Smash Bros","Rocket League","Street Fighter","Tekken"]}]},
- {l:"Jeu dans l'appli",q:"Quel jeu ?",c:[{l:"Bataille navale",game:"naval"},{l:"Esprit commun",game:"esprit"},{l:"Chrono à l'aveugle",game:"chrono"},{l:"4 à la suite",game:"p4"}]},
+ {l:"Jeu dans l'appli",q:"Quel jeu ?",c:[{l:"Bataille navale",game:"naval"},{l:"Esprit commun",game:"esprit"},{l:"Chrono à l'aveugle",game:"chrono"},{l:"4 à la suite",game:"p4"},{l:"Duel de réflexes",game:"rx"}]},
  {l:"Jeu de cartes",q:"Quel jeu à deux ?",c:["Speed","Rami","Uno","Bataille corse","Poker","Belote à 2","Skyjo"]},
  {l:"Commander",q:"On commande quoi ?",c:["Pizza","Sushi","Burger","Kebab","Thaï","Indien","Tacos"]},
  {l:"Défi !",defi:true}
@@ -470,6 +474,7 @@ function freshRoue(players){const v={};(players||[]).forEach(i=>v[i]=1);return{p
 /* ================= Logique partagée ================= */
 function apply(m){
   const d=m.data||{},from=m.from,at=m.at||Date.now();
+  if(m.type.includes(":")){const[g,t]=m.type.split(":"),X=XG[g];if(!G||!X||!X.on||!X.on[t]||!G[g])return;if(X.on[t](G[g],d,at,from)===false)return;G.v=(G.v||0)+1;saveG();render();return}
   switch(m.type){
     case "snap":
       if(from===me.id)break;
@@ -479,7 +484,7 @@ function apply(m){
     case "sync":if(from!==me.id&&G&&G.tree&&(G.v||0)>(d.v||0))send({type:"snap",data:{G},from:me.id});return;
     case "away":G.away=G.away||{};if(!G.away[d.by])G.away[d.by]=at;if(d.by!==me.id){toast(`${name(d.by)} est sorti du jeu`);buzz(80)}break;
     case "forfeit":{
-      const w=d.winner,l=other(w),gn={naval:"la bataille navale",chrono:"le chrono",p4:"4 à la suite"}[d.g]||"la partie";
+      const w=d.winner,l=other(w),gn={naval:"la bataille navale",chrono:"le chrono",p4:"4 à la suite"}[d.g]||SCREEN_NAMES[d.g]||"la partie";
       addHist({id:d.gid+"-ff",kind:"game",game:d.g,pts:{[w]:3},text:`${name(w)} gagne ${gn} (${name(l)} a abandonné)`});
       if(w===me.id){toast("Tu remportes la partie par abandon 👑",false,4500);sWin();confetti()}else{toast("Tu as perdu par abandon",true,4500);sBad()}
       G.screen="home";G.away={};break}
@@ -609,6 +614,7 @@ function startGame(d){
   if(d.g==="naval")G.naval={id:d.id,first:d.first,ready:{},turn:null,shots:Object.fromEntries(G.players.map(i=>[i,{}])),winner:null};
   if(d.g==="esprit")G.esprit={id:d.id,round:1,words:{},past:[],done:false,t0:d.at||Date.now()};
   if(d.g==="p4")G.p4={id:d.id,first:d.first,turn:d.first,b:Array(P4R*P4C).fill(null),n:0,last:null,done:false,winner:null,line:null};
+  if(XG[d.g])G[d.g]=XG[d.g].init(d);
   if(d.g==="chrono")G.chrono={id:d.id,n:0,setter:d.first,phase:"set",target:null,hard:false,hint:"",results:[],winner:null};
 }
 function ensureRoue(t){const R=G.roue;G.players.forEach(i=>{if(R.vetos[i]==null)R.vetos[i]=1});if(!R.turn||!G.players.includes(R.turn))R.turn=t||G.players[0]}
@@ -718,6 +724,7 @@ const ICONS={
   film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',wifi:'<path d="M2 8.5a15 15 0 0120 0M5 12a10 10 0 0114 0M8.5 15.5a5 5 0 017 0M12 19h.01"/>',
+  zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   grid4:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/>',
   duo:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19a5 5 0 0110 0M11 19a5 5 0 0110 0"/>'
 };
@@ -756,7 +763,10 @@ function wheelSVG(items,cls){
 }
 const GAME_TITLES={roue:"La roue",naval:"Bataille navale",esprit:"Esprit commun",chrono:"Chrono à l'aveugle",p4:"4 à la suite"};
 const HDR_TITLES={roue:"",naval:"Bataille navale",esprit:"Esprit commun",chrono:"Chrono",p4:"4 à la suite"};
-function gameOver(){return!!G&&((G.screen==="p4"&&G.p4&&G.p4.done&&local.p4seen===G.p4.id)||(G.screen==="naval"&&G.naval&&G.naval.winner)||(G.screen==="chrono"&&G.chrono&&G.chrono.phase==="end"))}
+const xOf=()=>G&&XG[G.screen]&&G[G.screen]?XG[G.screen]:null;
+const xFin=()=>{const X=xOf();return!!X&&X.done(G[G.screen])};
+const xOver=()=>{const X=xOf();return!!X&&(X.over||X.done)(G[G.screen])};
+function gameOver(){return!!G&&(xOver()||(G.screen==="p4"&&G.p4&&G.p4.done&&local.p4seen===G.p4.id)||(G.screen==="naval"&&G.naval&&G.naval.winner)||(G.screen==="chrono"&&G.chrono&&G.chrono.phase==="end"))}
 function render(){
   // garde le texte en cours de frappe
   const ae=document.activeElement,fid=ae&&ae.id&&ae.tagName==="INPUT"?ae.id:null;
@@ -771,8 +781,8 @@ function render(){
     else if(G.screen!=="home"&&((G.away&&G.away[me.id])||G.invite)){top=homeHdr();v=vHome()}
     else if(G.screen!=="home"&&(!both()||(G.away&&G.away[other(me.id)]))){top=hdr({back:"quitToo",title:HDR_TITLES[G.screen]||GAME_TITLES[G.screen]});v=vWaitBack()}
     else{
-      const R0=G.roue;reacts=G.screen!=="home"&&!gameOver()&&!(G.screen==="esprit"&&G.esprit&&G.esprit.done)&&!(G.screen==="p4"&&G.p4&&G.p4.done)&&!(G.screen==="roue"&&R0&&(R0.pick!=null||local.betOpen));
-      const R=G.roue,turn=G.screen==="roue"&&R&&!R.spinning&&R.pick==null?R.turn:G.screen==="naval"&&G.naval?G.naval.turn:G.screen==="chrono"&&G.chrono?other(G.chrono.setter):G.screen==="p4"&&G.p4?G.p4.turn:null;
+      const R0=G.roue;reacts=G.screen!=="home"&&!gameOver()&&!(G.screen==="esprit"&&G.esprit&&G.esprit.done)&&!(G.screen==="p4"&&G.p4&&G.p4.done)&&!xFin()&&!(xOf()&&xOf().noReacts)&&!(G.screen==="roue"&&R0&&(R0.pick!=null||local.betOpen));
+      const R=G.roue,turn=G.screen==="roue"&&R&&!R.spinning&&R.pick==null?R.turn:G.screen==="naval"&&G.naval?G.naval.turn:G.screen==="chrono"&&G.chrono?other(G.chrono.setter):G.screen==="p4"&&G.p4?G.p4.turn:xOf()&&xOf().turn?xOf().turn(G[G.screen]):null;
       if(G.screen==="home")top=homeHdr();
       else if(gameOver())top=hdr({title:GAME_TITLES[G.screen],noav:true});
       else if(G.screen==="esprit"&&G.esprit&&G.esprit.done)top=hdr({back:"home",title:"Esprit commun"});
@@ -783,6 +793,7 @@ function render(){
       if(G.screen==="esprit")v=vEsprit();
       if(G.screen==="chrono")v=vChrono();
       if(G.screen==="p4")v=vP4();
+      if(xOf())v=xOf().view(G[G.screen]);
     }
   }
   const inv=G&&G.invite&&local.screen==="room"&&both()?G.invite:null,M=$("modal");
@@ -890,7 +901,7 @@ function vWait(){
 const E_MS=30000;function espLeft(){const E=G.esprit;if(!E.t0)E.t0=Date.now();return Math.max(0,Math.min(E_MS,E_MS-(Date.now()-E.t0)))}
 const FF_MS=60000,FF_GAMES=["naval","chrono","p4"];
 function ffLeft(id){if(G.away[id]===true)G.away[id]=Date.now();return Math.max(0,Math.min(FF_MS,FF_MS-(Date.now()-G.away[id])))}
-function gameLive(){if(!G)return false;if(G.screen==="naval")return!!(G.naval&&!G.naval.winner&&G.players.every(i=>G.naval.ready[i]));if(G.screen==="chrono")return!!(G.chrono&&G.chrono.phase!=="end");if(G.screen==="p4")return!!(G.p4&&!G.p4.done);return false}
+function gameLive(){if(!G)return false;if(xOf())return!xFin();if(G.screen==="naval")return!!(G.naval&&!G.naval.winner&&G.players.every(i=>G.naval.ready[i]));if(G.screen==="chrono")return!!(G.chrono&&G.chrono.phase!=="end");if(G.screen==="p4")return!!(G.p4&&!G.p4.done);return false}
 setInterval(()=>{
   if(!G||G.screen!=="esprit"||!G.esprit||G.esprit.done||!both()||G.invite||(G.away&&Object.keys(G.away).length))return;
   const b=$("espBar"),left=espLeft();
@@ -920,6 +931,40 @@ function vWaitBack(){
 const MENU=[{ic:"game",l:"Jeux",sub:"4 jeux à deux",a:"menu",v:"jeux"},{ic:"crown",l:"Classement",sub:"",a:"classement",v:"",free:true}];
 const GAME_LIST=[["naval","ship","Tour par tour","var(--color-wheel-4)"],["esprit","brain","Trouvez le même mot","var(--color-wheel-6)"],["chrono","timer","4 manches","var(--color-primary)"],["p4","grid4","Aligne 4 jetons","var(--color-wheel-4)"]];
 const SOON=[["duo","Qui de nous deux ?","var(--color-success)"]];
+
+/* ================= Jeux ajoutés ================= */
+// Chaque jeu se déclare ici : titre, icône, état de départ, messages partagés (on), actions locales (act), vue.
+// Messages : act("<jeu>:<type>",data) → XG[jeu].on[type](état,data,at,from). Actions : data-a="<jeu>:<nom>".
+const xEnd=(id,game,winner,text)=>{addHist({id,kind:"game",game,pts:winner?{[winner]:3}:Object.fromEntries(G.players.map(p=>[p,1])),text});
+  if(!winner||winner===me.id){sWin();confetti();buzz([40,40,80])}else sBad()};
+const fmtS=ms=>(ms/1000).toFixed(3).replace(".",",")+" s";
+
+/* ----- Duel de réflexes : une manche, chacun mesure son temps sur son téléphone ----- */
+XG.rx={title:"Duel de réflexes",short:"Réflexes",sname:"le duel de réflexes",icon:"zap",col:"var(--color-success)",sub:"Le plus rapide gagne",ff:true,noReacts:true,
+  init:d=>({id:d.id,delay:2000+Math.round(((parseInt(d.id.slice(-4),36)||0)%3000)),t:{},early:null,done:false,winner:null}),
+  done:Q=>Q.done,
+  on:{tap(Q,d){if(Q.done||Q.t[d.by]!=null)return false;
+    if(d.early){Q.early=d.by;Q.done=true;Q.winner=other(d.by);xEnd(Q.id,"rx",Q.winner,`${name(Q.winner)} gagne le duel de réflexes (${name(d.by)} a tapé trop tôt)`);return}
+    Q.t[d.by]=d.ms;
+    if(G.players.every(p=>Q.t[p]!=null)){const[a,b]=G.players;Q.done=true;Q.winner=Q.t[a]===Q.t[b]?null:(Q.t[a]<Q.t[b]?a:b);
+      xEnd(Q.id,"rx",Q.winner,Q.winner?`${name(Q.winner)} gagne le duel de réflexes`:"Égalité au duel de réflexes")}}},
+  view(Q){const o=other(me.id);
+    if(Q.done){const sub=Q.early?(Q.early===me.id?"Trop tôt ! Tu as tapé avant le vert":`${esc(name(o))} a tapé trop tôt`):`${fmtS(Q.t[me.id])} contre ${fmtS(Q.t[o])}`;
+      return endView(Q.winner,Q.winner?(Q.winner===me.id?3:0):1,"rx",sub)}
+    const L=rxLocal(Q),now=performance.now(),mine=Q.t[me.id];
+    if(mine!=null)return`<div class="rxc go"><b>${fmtS(mine)}</b><p>${esc(name(o))} tape…</p></div>`;
+    if(now<L.go)return`<button class="rxc" data-pd="rx" aria-label="Attends le vert"><b>Attends…</b><p>Tape quand l'écran devient vert</p></button>`;
+    return`<button class="rxc go" data-pd="rx" aria-label="Tape"><b class="big">Tape !</b></button>`}};
+// le départ est local : chacun mesure son propre temps de réaction, rien ne dépend des horloges
+function rxLocal(Q){if(!local.rx||local.rx.id!==Q.id){local.rx={id:Q.id,go:performance.now()+Q.delay};
+  clearTimeout(local.rxT);local.rxT=setTimeout(()=>{if(G&&G.screen==="rx"&&G.rx&&G.rx.id===Q.id&&!G.rx.done){render();beep(880,0,.12,.14);buzz(60)}},Q.delay+5)}return local.rx}
+// appui au toucher (pas au relâché) pour un temps de réaction juste
+document.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-pd="rx"]');if(!b||!G||!G.rx||G.rx.done||G.rx.t[me.id]!=null)return;
+  e.preventDefault();const L=rxLocal(G.rx),now=performance.now();
+  if(now<L.go)act("rx:tap",{by:me.id,early:true});else act("rx:tap",{by:me.id,ms:Math.round(now-L.go)})});
+
+Object.entries(XG).forEach(([k,g])=>{GAMES[k]=g.title;GAME_TITLES[k]=g.title;HDR_TITLES[k]=g.hdr||g.title;SCREEN_NAMES[k]=g.sname;if(g.ff)FF_GAMES.push(k);GAME_LIST.push([k,g.icon,g.sub,g.col])});
+MENU[0].sub=`${GAME_LIST.length} jeux à deux`;
 const rowBtn=(a,v,icn,l,sub,dis,bg)=>`<button class="rowi" data-a="${a}" data-v="${esc(v)}" ${dis?"disabled":""}><span class="ico${bg?" col":""}"${bg?` style="background:${bg}"`:""}>${ic(icn)}</span><span><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="end-r">${ic("next","s")}</span></button>`;
 function leadTxt(){const ids=G?G.players:[me.id],t=totals(),L=leader(ids);if(!L||ids.length<2)return"Qui mène ?";const o=ids.find(i=>i!==L);return`${name(L)} mène ${t[L]||0} à ${t[o]||0}`}
 function vHome(){
@@ -1083,8 +1128,8 @@ function vChrono(){
 
 /* ----- classement + historique ----- */
 const fmtDay=ts=>new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
-const histIc=e=>e.kind==="soiree"?"wheel":e.kind==="pari"?"target":e.game==="naval"?"ship":e.game==="esprit"?"brain":e.game==="p4"?"grid4":"timer";
-const histCol=e=>e.kind==="soiree"?"var(--color-primary)":e.kind==="pari"?"var(--color-success)":e.game==="naval"||e.game==="p4"?"var(--color-wheel-4)":e.game==="esprit"?"var(--color-wheel-6)":"var(--color-primary)";
+const histIc=e=>XG[e.game]?XG[e.game].icon:e.kind==="soiree"?"wheel":e.kind==="pari"?"target":e.game==="naval"?"ship":e.game==="esprit"?"brain":e.game==="p4"?"grid4":"timer";
+const histCol=e=>XG[e.game]?XG[e.game].col:e.kind==="soiree"?"var(--color-primary)":e.kind==="pari"?"var(--color-success)":e.game==="naval"||e.game==="p4"?"var(--color-wheel-4)":e.game==="esprit"?"var(--color-wheel-6)":"var(--color-primary)";
 // titre + sous-titre lisibles à partir d'une entrée d'historique
 function histParts(e){
   const pts=e.pts||{},ids=Object.keys(pts);
@@ -1102,7 +1147,7 @@ function vClassement(){
   const recent=db.hist.slice(0,2);
   return`<div class="duel">${ids.map((i,k)=>`${k?'<span class="vs">vs</span>':""}<div class="p${L===i?" lead":""}"><div class="cr">${L===i?ic("crown"):""}</div>${avEl(i)}<span>${esc(name(i))}</span><div class="pts">${t[i]||0}</div></div>`).join("")}${ids.length<2?'<span class="vs">vs</span><div class="p"><div class="cr"></div><div class="av empty">?</div><span>…</span><div class="pts">0</div></div>':""}</div>
   <p class="label">Par jeu</p>
-  <div class="rows">${[["naval","ship","Bataille navale","var(--color-wheel-4)"],["esprit","brain","Esprit commun","var(--color-wheel-6)"],["chrono","timer","Chrono","var(--color-primary)"],["p4","grid4","4 à la suite","var(--color-wheel-4)"],["pari","target","Paris gagnés","var(--color-success)"]].map(([g,icn,l,c])=>{
+  <div class="rows">${[["naval","ship","Bataille navale","var(--color-wheel-4)"],["esprit","brain","Esprit commun","var(--color-wheel-6)"],["chrono","timer","Chrono","var(--color-primary)"],["p4","grid4","4 à la suite","var(--color-wheel-4)"],...Object.entries(XG).filter(([k])=>db.hist.some(e=>e.game===k)).map(([k,g])=>[k,g.icon,g.short||g.title,g.col]),["pari","target","Paris gagnés","var(--color-success)"]].map(([g,icn,l,c])=>{
     const a=wins(ids[0],g),b=ids[1]?wins(ids[1],g):0;
     return`<div class="score"><span class="sic" style="color:${c}">${ic(icn)}</span><span>${l}</span><span class="end-r"><b class="${a>b?"w":a<b?"l":""}">${a}</b><i>–</i><b class="${b>a?"w":b<a?"l":""}">${b}</b></span></div>`}).join("")}</div>
   <div class="sec"><p class="label">Dernières soirées</p>${db.hist.length?`<button data-a="histAll">Tout voir</button>`:""}</div>
@@ -1135,6 +1180,7 @@ document.addEventListener("submit",e=>{
 });
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;audio();
+  if(a.includes(":")){const[g,t]=a.split(":"),X=XG[g];if(X&&X.act&&X.act[t]&&G&&G[g])X.act[t](G[g],v,b);return}
   switch(a){
     case "av":me.av=v;saveMe();render();break;
     case "col":me.color=v;saveMe();render();break;
@@ -1163,7 +1209,7 @@ document.addEventListener("click",e=>{
     case "menu":local.menu=v;render();break;
     case "go":act("screen",{s:"roue",turn:G.players[rnd(G.players.length)],inv:true,by:me.id});break;
     case "home":{
-      const o=other(me.id),over=(G.screen==="naval"&&G.naval&&G.naval.winner)||(G.screen==="esprit"&&G.esprit&&G.esprit.done)||(G.screen==="chrono"&&G.chrono&&G.chrono.phase==="end")||(G.screen==="p4"&&G.p4&&G.p4.done);
+      const o=other(me.id),over=(G.screen==="naval"&&G.naval&&G.naval.winner)||(G.screen==="esprit"&&G.esprit&&G.esprit.done)||(G.screen==="chrono"&&G.chrono&&G.chrono.phase==="end")||(G.screen==="p4"&&G.p4&&G.p4.done)||xFin();
       if(over||!both()||(G.away&&G.away[o]))act("screen",{s:"home"});else act("away",{by:me.id});break}
     case "quitToo":act("screen",{s:"home"});break;
     case "backToGame":act("back",{by:me.id});break;
@@ -1219,7 +1265,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-19.1";let updShown=false;
+const APP_V="2026-12-19.2";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
