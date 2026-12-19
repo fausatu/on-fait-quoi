@@ -224,6 +224,7 @@ input:focus{border-color:var(--color-primary);outline:none}
 .towst{display:flex;flex-direction:column;align-items:flex-end;gap:var(--space-1-5);padding-top:var(--space-0-5)}.towst small{font-size:var(--font-size-xs);color:var(--color-text-muted)}
 .towst span{width:var(--size-tow-bar);height:var(--size-tow-bar-h);border-radius:var(--radius-full);background:var(--color-surface);overflow:hidden}.towst i{display:block;height:100%;border-radius:inherit}
 .towwind{position:absolute;left:var(--space-5);top:var(--space-4);background:var(--color-surface);color:var(--color-text);gap:var(--space-1);z-index:1}.towwind svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+.ppsc{display:flex;justify-content:center;align-items:baseline;gap:var(--space-2);font-size:var(--font-size-xl);font-weight:600;margin-top:var(--space-1)}.ppsc i{font-style:normal;color:var(--color-text-muted)}.ppbox{flex:1;position:relative;min-height:0;margin:0 calc(-1 * var(--space-5))}.ppbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .towbox{flex:1;position:relative;min-height:0;margin:var(--space-2) calc(-1 * var(--space-5)) 0}.towbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .towhint{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:var(--space-3)}
 .towhint svg{width:var(--size-tow-hint);height:var(--size-tow-hint-h);fill:none;stroke:var(--color-text-muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -415,7 +416,7 @@ const DEF={l:"Ce soir",q:"Qu'est-ce qu'on fait ce soir ?",c:[
  {l:"Jeu vidéo",q:"En équipe ou l'un contre l'autre ?",c:[
   {l:"Coop",q:"Quel jeu coop ?",c:["It Takes Two","Split Fiction","Overcooked 2","Minecraft","Unravel Two","Portal 2"]},
   {l:"1 contre 1",q:"Quel jeu ?",c:["FC / FIFA","Mario Kart","Smash Bros","Rocket League","Street Fighter","Tekken"]}]},
- {l:"Jeu dans l'appli",q:"Quel jeu ?",c:[{l:"Bataille navale",game:"naval"},{l:"Esprit commun",game:"esprit"},{l:"Chrono à l'aveugle",game:"chrono"},{l:"4 à la suite",game:"p4"},{l:"Duel de réflexes",game:"rx"},{l:"Morpion géant",game:"mg"},{l:"Mémoire musicale",game:"mm"},{l:"Petits chevaux",game:"pc"},{l:"Mots croisés",game:"cw"},{l:"Labyrinthe aveugle",game:"lab"},{l:"La tour",game:"tow"}]},
+ {l:"Jeu dans l'appli",q:"Quel jeu ?",c:[{l:"Bataille navale",game:"naval"},{l:"Esprit commun",game:"esprit"},{l:"Chrono à l'aveugle",game:"chrono"},{l:"4 à la suite",game:"p4"},{l:"Duel de réflexes",game:"rx"},{l:"Morpion géant",game:"mg"},{l:"Mémoire musicale",game:"mm"},{l:"Petits chevaux",game:"pc"},{l:"Mots croisés",game:"cw"},{l:"Labyrinthe aveugle",game:"lab"},{l:"La tour",game:"tow"},{l:"Ping-pong",game:"pp"}]},
  {l:"Jeu de cartes",q:"Quel jeu à deux ?",c:["Speed","Rami","Uno","Bataille corse","Poker","Belote à 2","Skyjo"]},
  {l:"Commander",q:"On commande quoi ?",c:["Pizza","Sushi","Burger","Kebab","Thaï","Indien","Tacos"]},
  {l:"Défi !",defi:true}
@@ -481,7 +482,7 @@ function confetti(){
 // Les deux téléphones calculent la fin chacun de leur côté. Si deux messages se croisent (deux appuis en même temps),
 // ils peuvent conclure différemment : le premier joueur de la partie fait foi et envoie son résultat, l'autre le reprend.
 // Points d'une victoire, selon la durée et la difficulté du jeu (égalité : la moitié chacun, au moins 1)
-const WIN_PTS={rx:1,mm:2,p4:2,chrono:2,mg:3,naval:5,pc:5,cw:{f:2,m:3,d:4,g:6},tow:{facile:2,moyen:3,difficile:4,expert:5,penchee:3,cristal:4}};
+const WIN_PTS={rx:1,pp:3,mm:2,p4:2,chrono:2,mg:3,naval:5,pc:5,cw:{f:2,m:3,d:4,g:6},tow:{facile:2,moyen:3,difficile:4,expert:5,penchee:3,cristal:4}};
 function winPts(game){const v=WIN_PTS[game];if(typeof v==="number")return v;const Q=G&&G[game],k=Q&&Q.key;if(v&&k)return v[k]||v[k.split("-").pop()]||3;return 3}
 const tiePts=game=>Math.max(1,Math.floor(winPts(game)/2));
 const endPts=(game,winner)=>winner?(winner===me.id?winPts(game):0):tiePts(game);
@@ -845,6 +846,7 @@ const ICONS={
   rocket:'<path d="M12 2c3 2.5 4.5 6 4.5 10v4h-9v-4C7.5 8 9 4.5 12 2zM7.5 13 5 16v3l2.5-1.5M16.5 13l2.5 3v3l-2.5-1.5M10 19.5l2 2 2-2"/><circle cx="12" cy="9" r="1.6"/>',
   crossword:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h12V3M9 9v12M15 9v6h6"/>',
   zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  paddle:'<circle cx="10" cy="10" r="6.5"/><path d="m14.6 14.6 5.4 5.4"/><circle cx="19" cy="5" r="1.6"/>',
   grid4:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><circle cx="16" cy="8" r="1.5"/><circle cx="8" cy="16" r="1.5"/><circle cx="16" cy="16" r="1.5"/>',
   duo:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19a5 5 0 0110 0M11 19a5 5 0 0110 0"/>'
 };
@@ -1497,6 +1499,69 @@ function towSpin(){const V=towView();if(Math.abs(V.va)<.0005)return;V.a+=V.va;V.
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
   document.addEventListener("wheel",e=>{if(e.target.id!=="towc")return;e.preventDefault();const V=towView();V.z=Math.max(.7,Math.min(3,V.z*(e.deltaY<0?1.1:.9)));towPaint()},{passive:false});
   addEventListener("resize",()=>towPaint())})();
+/* ----- Ping-pong : chaque téléphone tient sa moitié de table, la balle passe par le filet ----- */
+// repère d'une moitié : u = de gauche à droite (0..1), v = du filet (0) à mon bord (1)
+const PP_WIN=5,PP_PAD=.14;
+XG.pp={title:"Ping-pong",short:"Ping-pong",sname:"le ping-pong",icon:"paddle",col:"var(--color-danger)",sub:"Chacun sa moitié de table",ff:true,noReacts:true,
+  init:d=>({id:d.id,at:d.first,serve:d.first,n:0,inb:null,sc:{},done:false,winner:null}),
+  done:Q=>Q.done,
+  on:{pass(Q,d){if(Q.done||d.by!==Q.at||d.n!==Q.n)return false;Q.at=other(d.by);Q.n++;Q.inb={u:1-d.u,vu:-d.vu,vv:-d.vv}},
+    point(Q,d){if(Q.done||d.by!==Q.at||d.n!==Q.n)return false;const w=other(d.by);Q.sc[w]=(Q.sc[w]||0)+1;Q.n++;Q.inb=null;Q.at=Q.serve=d.by;
+      if(Q.sc[w]>=PP_WIN){Q.done=true;Q.winner=w;const[a,b]=G.players;xEnd(Q.id,"pp",w,`${name(w)} gagne au ping-pong (${Q.sc[a]||0} – ${Q.sc[b]||0})`)}}},
+  view(Q){const o=other(me.id),a=Q.sc[me.id]||0,b=Q.sc[o]||0;
+    if(Q.done)return endView(Q.winner,endPts("pp",Q.winner),"pp",`${a} – ${b}`);
+    requestAnimationFrame(ppStart);
+    return`<div class="ppsc"><b>${a}</b><i>–</i><b>${b}</b></div>
+      <div class="ppbox"><canvas id="ppc" aria-label="Ta moitié de table, glisse le doigt pour bouger la raquette"></canvas></div>`}};
+function ppL(){const Q=G&&G.pp;if(!Q)return null;if(!local.pp||local.pp.id!==Q.id)local.pp={id:Q.id,n:-1,ball:null,pad:{u:.5,v:.86},pu:.5,pt:0,vel:0};return local.pp}
+function ppGeo(cv){const W=cv.clientWidth,H=cv.clientHeight,top=H*.13,bot=H*.92,far=W*.31,near=W*.48;
+  const Y=v=>top+(bot-top)*v,HW=v=>far+(near-far)*Math.max(0,Math.min(1.15,v)),X=(u,v)=>W/2+(u-.5)*2*HW(v);return{W,H,top,bot,Y,HW,X}}
+function ppZ(b){return b.vv>0?(b.v<.55?.55*(1-(b.v/.55)**2):.75*Math.sin(Math.PI*Math.min(1,(b.v-.55)/.9))):.35+.35*Math.max(0,b.v)}
+let ppRaf=0,ppLast=0;
+function ppStart(){if(ppRaf)return;ppLast=performance.now();ppRaf=requestAnimationFrame(ppTick)}
+function ppTick(now){ppRaf=0;const Q=G&&G.pp,cv=$("ppc");if(!Q||Q.done||!cv||G.screen!=="pp")return;
+  const L=ppL(),dt=Math.min(.05,(now-ppLast)/1000);ppLast=now;
+  // la balle arrive chez moi (ou c'est mon service)
+  if(Q.at===me.id&&L.n!==Q.n){L.n=Q.n;L.ball=Q.inb?{u:Q.inb.u,v:0,vu:Q.inb.vu,vv:Math.max(.5,Q.inb.vv)}:{u:L.pad.u,v:L.pad.v-.16,vu:0,vv:0,wait:now+900}}
+  if(Q.at!==me.id)L.ball=null;
+  const b=L.ball;
+  if(b&&b.wait){b.u=L.pad.u;b.v=L.pad.v-.16;if(now>b.wait){delete b.wait;b.vv=-.8;b.vu=Math.max(-.5,Math.min(.5,L.vel*.25));beep(700,0,.05,.12)}}
+  else if(b){const pv=b.v;b.u+=b.vu*dt;b.v+=b.vv*dt;
+    if(b.u<.03){b.u=.03;b.vu=Math.abs(b.vu)}if(b.u>.97){b.u=.97;b.vu=-Math.abs(b.vu)}
+    if(b.vv>0&&pv<L.pad.v&&b.v>=L.pad.v&&Math.abs(b.u-L.pad.u)<PP_PAD){b.vv=-Math.min(1.9,b.vv*1.07);b.vu=Math.max(-.9,Math.min(.9,(b.u-L.pad.u)*4+L.vel*.25));b.v=L.pad.v-.01;beep(620,0,.05,.14);buzz(15)}
+    if(b.vv<0&&b.v<0){L.ball=null;act("pp:pass",{by:me.id,n:Q.n,u:b.u,vu:b.vu,vv:b.vv})}
+    else if(b.v>1.15){L.ball=null;beep(220,0,.18,.12);act("pp:point",{by:me.id,n:Q.n})}}
+  L.vel*=.85;ppDraw(cv,L);ppRaf=requestAnimationFrame(ppTick)}
+function ppDraw(cv,L){const dpr=devicePixelRatio||1,g=ppGeo(cv);if(cv.width!==Math.round(g.W*dpr)||cv.height!==Math.round(g.H*dpr)){cv.width=Math.round(g.W*dpr);cv.height=Math.round(g.H*dpr)}
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,g.W,g.H);const S=getComputedStyle(document.documentElement),K=n=>S.getPropertyValue(n).trim();
+  const blue=K("--color-wheel-4"),white=K("--color-text"),deep=K("--color-surface-deep"),red=K("--color-danger"),wood=K("--color-block");
+  const{X,Y,W}=g,t0=Y(0),t1=Y(1);
+  // table
+  c.fillStyle=deep;c.beginPath();c.moveTo(X(0,1),t1);c.lineTo(X(1,1),t1);c.lineTo(X(1,1),t1+g.H*.03);c.lineTo(X(0,1),t1+g.H*.03);c.fill();
+  c.fillStyle=blue;c.beginPath();c.moveTo(X(0,0),t0);c.lineTo(X(1,0),t0);c.lineTo(X(1,1),t1);c.lineTo(X(0,1),t1);c.closePath();c.fill();
+  c.strokeStyle=white;c.lineWidth=W*.012;c.lineJoin="round";c.stroke();
+  c.globalAlpha=.8;c.lineWidth=W*.006;c.beginPath();c.moveTo(W/2,t0);c.lineTo(W/2,t1);c.stroke();c.globalAlpha=1;
+  // filet
+  const nl=X(-.05,0),nr=X(1.05,0),nh=g.H*.075;c.fillStyle=deep;c.globalAlpha=.55;c.fillRect(nl,t0-nh,nr-nl,nh);c.globalAlpha=.35;c.strokeStyle=white;c.lineWidth=1;c.beginPath();
+  for(let x=nl+8;x<nr;x+=11){c.moveTo(x,t0-nh);c.lineTo(x,t0)}for(let y=t0-nh+10;y<t0;y+=11){c.moveTo(nl,y);c.lineTo(nr,y)}c.stroke();c.globalAlpha=1;
+  c.lineWidth=W*.012;c.lineCap="round";c.beginPath();c.moveTo(nl,t0-nh);c.lineTo(nr,t0-nh);c.moveTo(nl,t0-nh-4);c.lineTo(nl,t0+4);c.moveTo(nr,t0-nh-4);c.lineTo(nr,t0+4);c.stroke();
+  // balle et son ombre
+  const b=L.ball;if(b){const v=Math.max(0,b.v),x=X(b.u,v),y=Y(v),r=W*(.022+.02*v),z=ppZ(b)*g.H*.11*(.6+.4*v);
+    c.fillStyle=deep;c.globalAlpha=.45;c.beginPath();c.ellipse(x,y,r*1.1,r*.4,0,0,7);c.fill();c.globalAlpha=1;
+    c.fillStyle=white;c.beginPath();c.arc(x,y-z,r,0,7);c.fill()}
+  // raquette : tête rouge cerclée de bois, manche vers le bas
+  const px=X(L.pad.u,L.pad.v),py=Y(L.pad.v),R=W*.12,ang=(L.pad.u-.5)*.7;c.save();c.translate(px,py);c.rotate(ang);
+  c.fillStyle=wood;c.beginPath();c.roundRect(-R*.2,R*.75,R*.4,R*1.25,R*.14);c.fill();
+  c.fillStyle=deep;c.globalAlpha=.5;c.beginPath();c.ellipse(R*.06,R*.08,R*1.04,R*.98,0,0,7);c.fill();c.globalAlpha=1;
+  c.fillStyle=red;c.strokeStyle=wood;c.lineWidth=R*.08;c.beginPath();c.ellipse(0,0,R,R*.94,0,0,7);c.fill();c.stroke();
+  c.fillStyle=white;c.globalAlpha=.18;c.beginPath();c.ellipse(-R*.28,-R*.28,R*.34,R*.2,0,0,7);c.fill();c.restore()}
+// la raquette suit le doigt (un peu au-dessus, pour qu'on la voie)
+(()=>{const mv=e=>{if(e.target.id!=="ppc")return;e.preventDefault();const cv=e.target,L=ppL();if(!L)return;const r=cv.getBoundingClientRect(),g=ppGeo(cv),y=e.clientY-r.top-g.W*.1;
+    const v=Math.max(.6,Math.min(1,(y-g.top)/(g.bot-g.top))),u=Math.max(0,Math.min(1,.5+(e.clientX-r.left-g.W/2)/(2*g.HW(v)))),now=performance.now();
+    if(L.pt)L.vel=L.vel*.5+((u-L.pad.u)/Math.max(.008,(now-L.pt)/1000))*.5;L.pt=now;L.pad={u,v}};
+  document.addEventListener("pointerdown",e=>{if(e.target.id==="ppc"){e.target.setPointerCapture(e.pointerId);mv(e)}});
+  document.addEventListener("pointermove",mv,{passive:false})})();
+
 Object.entries(XG).forEach(([k,g])=>{GAMES[k]=g.title;GAME_TITLES[k]=g.title;HDR_TITLES[k]=g.hdr||g.title;SCREEN_NAMES[k]=g.sname;if(g.ff)FF_GAMES.push(k);GAME_LIST.push([k,g.icon,g.sub,g.col])});
 MENU[0].sub=`${GAME_LIST.length} jeux à deux`;
 const rowBtn=(a,v,icn,l,sub,dis,bg)=>`<button class="rowi" data-a="${a}" data-v="${esc(v)}" ${dis?"disabled":""}><span class="ico${bg?" col":""}"${bg?` style="background:${bg}"`:""}>${ic(icn)}</span><span><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="end-r">${ic("next","s")}</span></button>`;
@@ -1797,7 +1862,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-19.11";let updShown=false;
+const APP_V="2026-12-20.1";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
