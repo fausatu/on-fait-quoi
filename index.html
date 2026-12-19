@@ -480,7 +480,13 @@ function confetti(){
 /* ================= Historique & classement ================= */
 // Les deux téléphones calculent la fin chacun de leur côté. Si deux messages se croisent (deux appuis en même temps),
 // ils peuvent conclure différemment : le premier joueur de la partie fait foi et envoie son résultat, l'autre le reprend.
-function histFix(id,game,winner,text){const e=db.hist.find(x=>x.id===id);if(!e)return;e.pts=winner?{[winner]:3}:Object.fromEntries(G.players.map(p=>[p,1]));e.text=text;saveDb()}
+// Points d'une victoire, selon la durée et la difficulté du jeu (égalité : la moitié chacun, au moins 1)
+const WIN_PTS={rx:1,mm:2,p4:2,chrono:2,mg:3,naval:5,pc:5,cw:{f:2,m:3,d:4,g:6},tow:{facile:2,moyen:3,difficile:4,expert:5,penchee:3,cristal:4}};
+function winPts(game){const v=WIN_PTS[game];if(typeof v==="number")return v;const Q=G&&G[game],k=Q&&Q.key;if(v&&k)return v[k]||v[k.split("-").pop()]||3;return 3}
+const tiePts=game=>Math.max(1,Math.floor(winPts(game)/2));
+const endPts=(game,winner)=>winner?(winner===me.id?winPts(game):0):tiePts(game);
+function histWinner(e){const pts=e.pts||{},ids=Object.keys(pts);if(ids.length<2)return ids.length&&e.kind==="game"?ids[0]:null;const[a,b]=ids;return pts[a]===pts[b]?null:pts[a]>pts[b]?a:b}
+function histFix(id,game,winner,text){const e=db.hist.find(x=>x.id===id);if(!e)return;e.pts=winner?{[winner]:winPts(game)}:Object.fromEntries(G.players.map(p=>[p,tiePts(game)]));e.text=text;saveDb()}
 function hostSync(g,id){if(!G||G.players[0]!==me.id)return;clearTimeout(local.hsT);local.hsT=setTimeout(()=>{if(!G||!G[g]||G[g].id!==id)return;
   const e=db.hist.find(x=>x.id===id);if(e)send({type:"histSet",data:{g,e,st:G[g]},from:me.id,mid:rid(),at:Date.now()})},1500)}
 function addHist(e){if(db.hist.some(x=>x.id===e.id))return;e.ts=e.ts||Date.now();db.hist.unshift(e);db.hist.sort((a,b)=>b.ts-a.ts);db.hist=db.hist.slice(0,300);saveDb()}
@@ -589,7 +595,7 @@ function apply(m){
     case "away":G.away=G.away||{};if(!G.away[d.by])G.away[d.by]=at;if(d.by!==me.id){toast(`${name(d.by)} est sorti du jeu`);buzz(80)}break;
     case "forfeit":{
       const w=d.winner,l=other(w),gn={naval:"la bataille navale",chrono:"le chrono",p4:"4 à la suite"}[d.g]||SCREEN_NAMES[d.g]||"la partie";
-      addHist({id:d.gid+"-ff",kind:"game",game:d.g,pts:{[w]:3},text:`${name(w)} gagne ${gn} (${name(l)} a abandonné)`});
+      addHist({id:d.gid+"-ff",kind:"game",game:d.g,pts:{[w]:winPts(d.g)},text:`${name(w)} gagne ${gn} (${name(l)} a abandonné)`});
       if(w===me.id){toast("Tu remportes la partie par abandon 👑",false,4500);sWin();confetti()}else{toast("Tu as perdu par abandon",true,4500);sBad()}
       G.screen="home";G.away={};break}
     case "accept":G.invite=null;if(G.esprit)G.esprit.t0=at;if(d.by!==me.id)toast(`${name(d.by)} a rejoint 🎉`);break;
@@ -668,7 +674,7 @@ function apply(m){
       const N=G.naval,S=N.shots[d.by];if(S[d.c])return;S[d.c]=d.res;N.pending=null;
       if(d.sunk){d.sunk.forEach(c=>S[c]="s");toast(d.by===me.id?"💥 Coulé !":`💥 ${name(d.by)} a coulé un de tes bateaux`,d.by!==me.id)}
       if(d.res==="m"){N.turn=other(d.by);sSplash()}else{sHit();buzz(d.by===me.id?60:[120,60,120])}
-      if(d.win){N.winner=d.by;N.turn=null;addHist({id:N.id,kind:"game",game:"naval",pts:{[d.by]:3},text:`${name(d.by)} gagne la bataille navale`});sWin();confetti()}
+      if(d.win){N.winner=d.by;N.turn=null;addHist({id:N.id,kind:"game",game:"naval",pts:{[d.by]:winPts("naval")},text:`${name(d.by)} gagne la bataille navale`});sWin();confetti()}
       break}
 
     case "drop":{
@@ -677,7 +683,7 @@ function apply(m){
       const i=r*P4C+d.col;Q.b[i]=d.by;Q.n++;Q.last=i;
       const line=p4Line(Q.b,i);
       if(line){Q.done=true;Q.winner=d.by;Q.line=line;Q.turn=null;
-        addHist({id:Q.id,kind:"game",game:"p4",pts:{[d.by]:3},text:`${name(d.by)} gagne à 4 à la suite`});sWin();confetti();buzz([40,40,80])}
+        addHist({id:Q.id,kind:"game",game:"p4",pts:{[d.by]:winPts("p4")},text:`${name(d.by)} gagne à 4 à la suite`});sWin();confetti();buzz([40,40,80])}
       else if(Q.n>=P4R*P4C){Q.done=true;Q.winner=null;Q.turn=null;
         addHist({id:Q.id,kind:"game",game:"p4",pts:Object.fromEntries(G.players.map(p=>[p,1])),text:"Égalité à 4 à la suite"});beep(440,0,.15,.15)}
       else{Q.turn=other(d.by);d.by===me.id?beep(520,0,.06,.08):(beep(390,0,.06,.08),buzz(30))}
@@ -704,7 +710,7 @@ function apply(m){
       if(C.n>=4){
         C.phase="end";const t={};G.players.forEach(i=>t[i]=0);C.results.forEach(r=>t[r.runner]+=Math.abs(r.el-r.target));
         const [a,b]=G.players;C.winner=t[a]===t[b]?null:(t[a]<t[b]?a:b);
-        addHist({id:C.id,kind:"game",game:"chrono",pts:C.winner?{[C.winner]:3}:Object.fromEntries(G.players.map(i=>[i,1])),text:C.winner?`${name(C.winner)} gagne le chrono à l'aveugle`:"Égalité au chrono à l'aveugle"});
+        addHist({id:C.id,kind:"game",game:"chrono",pts:C.winner?{[C.winner]:winPts("chrono")}:Object.fromEntries(G.players.map(i=>[i,tiePts("chrono")])),text:C.winner?`${name(C.winner)} gagne le chrono à l'aveugle`:"Égalité au chrono à l'aveugle"});
         sWin();confetti();
       }else{C.setter=other(C.setter);C.phase="set";C.target=null;C.hint="";C.hard=false}
       break}
@@ -1049,7 +1055,7 @@ const SOON=[["duo","Qui de nous deux ?","var(--color-wheel-3)"]];
 /* ================= Jeux ajoutés ================= */
 // Chaque jeu se déclare ici : titre, icône, état de départ, messages partagés (on), actions locales (act), vue.
 // Messages : act("<jeu>:<type>",data) → XG[jeu].on[type](état,data,at,from). Actions : data-a="<jeu>:<nom>".
-const xEnd=(id,game,winner,text)=>{hostSync(game,id);addHist({id,kind:"game",game,pts:winner?{[winner]:3}:Object.fromEntries(G.players.map(p=>[p,1])),text});
+const xEnd=(id,game,winner,text)=>{hostSync(game,id);addHist({id,kind:"game",game,pts:winner?{[winner]:winPts(game)}:Object.fromEntries(G.players.map(p=>[p,tiePts(game)])),text});
   if(!winner||winner===me.id){sWin();confetti();buzz([40,40,80])}else sBad()};
 const fmtS=ms=>(ms/1000).toFixed(3).replace(".",",")+" s";
 
@@ -1065,7 +1071,7 @@ XG.rx={title:"Duel de réflexes",short:"Réflexes",sname:"le duel de réflexes",
       xEnd(Q.id,"rx",Q.winner,Q.winner?`${name(Q.winner)} gagne le duel de réflexes`:"Égalité au duel de réflexes")}}},
   view(Q){const o=other(me.id);
     if(Q.done){const sub=Q.early?(Q.early===me.id?"Trop tôt ! Tu as tapé avant le vert":`${esc(name(o))} a tapé trop tôt`):`${fmtS(Q.t[me.id])} contre ${fmtS(Q.t[o])}`;
-      return endView(Q.winner,Q.winner?(Q.winner===me.id?3:0):1,"rx",sub)}
+      return endView(Q.winner,endPts("rx",Q.winner),"rx",sub)}
     const L=rxLocal(Q),now=performance.now(),mine=Q.t[me.id];
     if(mine!=null)return`<div class="rxc go"><b>${fmtS(mine)}</b><p>${esc(name(o))} tape…</p></div>`;
     if(now<L.go)return`<button class="rxc" data-pd="rx" aria-label="Attends le vert"><b>Attends…</b><p>Tape quand l'écran devient vert</p></button>`;
@@ -1096,7 +1102,7 @@ XG.mg={title:"Morpion géant",short:"Morpion géant",sname:"le morpion géant",i
   act:{play(Q,v){if(Q.turn===me.id&&!Q.done)act("mg:play",{by:me.id,i:+v,n:Q.n})}},
   view(Q){const o=other(me.id),mine=Q.turn===me.id&&!Q.done;
     if(Q.done&&local.mgEnd===Q.id){const k=Q.w.filter(x=>x===Q.winner).length;
-      return endView(Q.winner,Q.winner?(Q.winner===me.id?3:0):1,"mg",Q.winner?(Q.line?`3 grilles alignées en ${Math.ceil(Q.n/2)} coups`:`${k} grilles contre ${Q.w.filter(x=>x&&x!=="d"&&x!==Q.winner).length}`):"Autant de grilles chacun")}
+      return endView(Q.winner,endPts("mg",Q.winner),"mg",Q.winner?(Q.line?`3 grilles alignées en ${Math.ceil(Q.n/2)} coups`:`${k} grilles contre ${Q.w.filter(x=>x&&x!=="d"&&x!==Q.winner).length}`):"Autant de grilles chacun")}
     if(Q.done&&local.mgWait!==Q.id){local.mgWait=Q.id;setTimeout(()=>{local.mgEnd=Q.id;render()},1400)}
     const mk=p=>p===me.id?`<i class="x">${mgX}</i>`:p?`<i class="o">${mgO}</i>`:"";
     const open=sg=>!Q.done&&!Q.w[sg]&&(Q.next==null||Q.next===sg);
@@ -1128,7 +1134,7 @@ XG.mm={title:"Mémoire musicale",short:"Mémoire musicale",sname:"la mémoire mu
     Q.done=true;Q.miss={by:d.by,n:Q.seq.length};Q.winner=other(d.by);xEnd(Q.id,"mm",Q.winner,`${name(Q.winner)} gagne à la mémoire musicale (${Q.seq.length} notes)`)}},
   act:{tap(Q,v){const key=Q.id+":"+Q.seq.length;if(Q.turn!==me.id||Q.done||(Q.phase==="play"&&local.mmHeard!==key))return;mmFlash(+v);act("mm:tap",{by:me.id,p:+v,k:Q.k})}},
   view(Q){const o=other(me.id),mine=Q.turn===me.id&&!Q.done,n=Q.seq.length,key=Q.id+":"+n;
-    if(Q.done)return endView(Q.winner,Q.winner===me.id?3:0,"mm",Q.miss.by===me.id?`Tu t'es trompé à ${n} notes`:`${esc(name(o))} s'est trompé à ${n} notes`);
+    if(Q.done)return endView(Q.winner,endPts("mm",Q.winner),"mm",Q.miss.by===me.id?`Tu t'es trompé à ${n} notes`:`${esc(name(o))} s'est trompé à ${n} notes`);
     if(mine&&Q.phase==="play")mmListen(Q);
     const listening=mine&&Q.phase==="play"&&local.mmHeard!==key,can=mine&&!listening;
     const title=!mine?"Au tour de "+esc(name(o)):Q.phase==="add"?(n?"Ajoute une note":"À toi de commencer"):"À toi de rejouer";
@@ -1171,7 +1177,7 @@ XG.pc={title:"Petits chevaux",short:"Petits chevaux",sname:"les petits chevaux",
     roll(Q){if(Q.turn===me.id&&!Q.rolled&&!Q.done)act("pc:roll",{by:me.id,r:1+rnd(6),k:Q.k})},
     move(Q,v){if(Q.turn===me.id&&Q.rolled)act("pc:move",{by:me.id,i:+v,k:Q.k})}},
   view(Q){const o=other(me.id);
-    if(Q.done)return endView(Q.winner,Q.winner===me.id?3:0,"pc",Q.winner===me.id?"Tes 4 pions sont arrivés":`Les 4 pions de ${esc(name(o))} sont arrivés`);
+    if(Q.done)return endView(Q.winner,endPts("pc",Q.winner),"pc",Q.winner===me.id?"Tes 4 pions sont arrivés":`Les 4 pions de ${esc(name(o))} sont arrivés`);
     if(Q.phase==="setup")return pcSetup(Q,o);
     const mine=Q.turn===me.id,legal=mine&&Q.rolled?pcLegal(Q,me.id,Q.die):[];
     const title=mine?(Q.rolled?"À toi · touche un pion":"À toi · touche le dé"):(Q.rolled?esc(name(o))+" choisit un pion":esc(name(o))+" lance le dé…");
@@ -1265,7 +1271,7 @@ XG.cw={title:"Mots croisés",short:"Mots croisés",sname:"les mots croisés",ico
   view(Q){const o=other(me.id);
     if(!Q.key)return cwPick();
     const g=cwGrid(Q.key);
-    if(Q.done){const a=g.words.filter((_,i)=>Q.own[i].by===me.id).length;return endView(Q.winner,Q.winner?(Q.winner===me.id?3:0):1,"cw",`${a} mot${a>1?"s":""} contre ${g.words.length-a} · ${esc(g.name)}`)}
+    if(Q.done){const a=g.words.filter((_,i)=>Q.own[i].by===me.id).length;return endView(Q.winner,endPts("cw",Q.winner),"cw",`${a} mot${a>1?"s":""} contre ${g.words.length-a} · ${esc(g.name)}`)}
     if(local.cwSel==null||!g.words[local.cwSel]||local.cwKey!==Q.key){local.cwKey=Q.key;local.cwSel=g.words.findIndex((_,i)=>!Q.own[i]);if(local.cwSel<0)local.cwSel=0}
     const sel=g.words[local.cwSel],selC=new Set(cwCells(sel)),cm=g.words.filter((_,i)=>Q.own[i]&&Q.own[i].by===me.id).length,co=g.words.filter((_,i)=>Q.own[i]&&Q.own[i].by===o).length;
     const big=g.N>13,cz=local.cwZ||24;if(big)setTimeout(cwVp,0);
@@ -1404,7 +1410,7 @@ XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--
     if(!Q.key){requestAnimationFrame(towPaint);const dn=G.towDone||{};
       return`<h2 class="towpick">Choisis ta tour</h2><div class="cwcards towcards">${Object.entries(TOWS).map(([k,T])=>`<button class="cwcard towcard" data-a="tow:pick" data-v="${k}"><canvas class="towpv" data-k="${k}" aria-hidden="true"></canvas>${dn[k]?'<span class="tagc done">Gagnée</span>':""}<b>${T.n}</b><small>${T.info}</small></button>`).join("")}</div>`}
     if(Q.done&&local.towEnd===Q.id){const st=Q.stars[me.id]||0;
-      return endView(Q.winner,(Q.winner===me.id?3:0)+st,"tow",Q.fell.by===me.id?"La tour est tombée quand tu as retiré ton bloc":`La tour est tombée sur ${esc(name(o))}`)}
+      return endView(Q.winner,endPts("tow",Q.winner)+st,"tow",Q.fell.by===me.id?"La tour est tombée quand tu as retiré ton bloc":`La tour est tombée sur ${esc(name(o))}`)}
     if(Q.done&&local.towWait!==Q.id){local.towWait=Q.id;local.towFall={id:Q.id,t0:performance.now()};towAnim();setTimeout(()=>{local.towEnd=Q.id;render()},1700)}
     requestAnimationFrame(towPaint);const T=TOWS[Q.key],mine=Q.turn===me.id&&!Q.done,sel=mine&&local.towSel&&Q.L[local.towSel.l]&&Q.L[local.towSel.l][local.towSel.p]?local.towSel:null,fp=sel?towFallP(Q,sel.l,sel.p):0,s=sel?Math.max(0,towStab(Q)-fp*.6):towStab(Q),left=T.t?towLeft(Q):0;
     const title=Q.done?"La tour tombe !":sel?(fp>=1?"Ça va tomber !":fp>.3?"Risqué…":"Touche encore pour retirer"):mine?"À toi · retire un bloc":"Au tour de "+esc(name(o));
@@ -1412,7 +1418,7 @@ XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--
       <div class="towst"><small>Équilibre</small><span><i style="width:${Math.round(s*100)}%;background:var(--color-${s>.6?"success":s>.35?"primary":"danger"})"></i></span></div></div>
       <div class="towbox"><canvas id="towc" aria-label="La tour, glisse pour la tourner, touche un bloc pour le retirer"></canvas>${T.wind&&!Q.done?`<span class="pill towwind">${ic("wind")}Vent ${Q.wind>0?"→":"←"}</span>`:""}</div>
       <p class="towhint"><svg viewBox="0 0 120 22" aria-hidden="true"><path d="M14 6C30 1 90 1 106 6M14 16c16 5 76 5 92 0"/><path d="M18 2l-5 4 5 3M102 13l5 3-5 4"/></svg>Glisse pour tourner la tour</p>`}};
-function towEnd(Q){hostSync("tow",Q.id);const[a,b]=G.players,pts={[Q.winner]:3};G.players.forEach(p=>{if(Q.stars[p])pts[p]=(pts[p]||0)+Q.stars[p]});
+function towEnd(Q){hostSync("tow",Q.id);const[a,b]=G.players,pts={[Q.winner]:winPts("tow")};G.players.forEach(p=>{if(Q.stars[p])pts[p]=(pts[p]||0)+Q.stars[p]});
   (G.towDone=G.towDone||{})[Q.key]=true;
   addHist({id:Q.id,kind:"game",game:"tow",pts,text:`${name(Q.winner)} gagne à la tour (${TOWS[Q.key].n})`});if(Q.winner===me.id){sWin();confetti()}}
 function towLeft(Q){const key=Q.id+":"+Q.k;if(!local.towClock||local.towClock.key!==key)local.towClock={key,t0:performance.now()};return Math.max(0,TOWS[Q.key].t*1000-(performance.now()-local.towClock.t0))}
@@ -1564,7 +1570,7 @@ function endView(winner,mine,again,sub,co){
 /* ----- jeux ----- */
 function vNaval(){
   const N=G.naval,o=other(me.id),f=myFleet(),mine=new Set(f.flat()),ready=N.ready[me.id],both2=G.players.every(i=>N.ready[i]);
-  if(N.winner){const n=Object.keys(N.shots[N.winner]).length;return endView(N.winner,N.winner===me.id?3:0,"naval",N.winner===me.id?`Flotte de ${esc(name(o))} coulée en ${n} tirs`:"Ta flotte est coulée. La revanche ?")}
+  if(N.winner){const n=Object.keys(N.shots[N.winner]).length;return endView(N.winner,endPts("naval",N.winner),"naval",N.winner===me.id?`Flotte de ${esc(name(o))} coulée en ${n} tirs`:"Ta flotte est coulée. La revanche ?")}
   if(!ready)return`<div class="gtop"><h2>Place ta flotte</h2><p class="small">Mélange jusqu'à ce qu'elle te plaise</p></div>
       <div class="grid fit" style="grid-template-columns:repeat(${NS},1fr)">${Array.from({length:NS*NS},(_,c)=>`<button class="${mine.has(c)?"ship":""}" tabindex="-1" aria-hidden="true"></button>`).join("")}</div>
       <p class="small center">${SHIPS.length} bateaux · ${SHIPS.reduce((a,b)=>a+b,0)} cases</p>
@@ -1582,7 +1588,7 @@ function vNaval(){
 }
 function vP4(){
   const Q=G.p4,o=other(me.id),mine=Q.turn===me.id;
-  if(Q.done&&local.p4seen===Q.id)return endView(Q.winner,Q.winner?(Q.winner===me.id?3:0):1,"p4",Q.winner?(Q.winner===me.id?`4 jetons alignés en ${Math.ceil(Q.n/2)} coups`:`${esc(name(o))} a aligné 4 jetons`):"Grille pleine, personne n'aligne 4 jetons");
+  if(Q.done&&local.p4seen===Q.id)return endView(Q.winner,endPts("p4",Q.winner),"p4",Q.winner?(Q.winner===me.id?`4 jetons alignés en ${Math.ceil(Q.n/2)} coups`:`${esc(name(o))} a aligné 4 jetons`):"Grille pleine, personne n'aligne 4 jetons");
   const win=new Set(Q.line||[]);
   const tok=p=>p===me.id?"me":p?"them":"";
   const cells=Q.b.map((p,i)=>{const c=i%P4C,full=!!Q.b[c];return`<button class="${tok(p)}${win.has(i)?" w":""}${Q.done&&p&&!win.has(i)?" dim":""}" data-a="drop" data-v="${c}" ${mine&&!full&&!Q.done?"":"disabled"} aria-label="Colonne ${c+1}"></button>`}).join("");
@@ -1623,7 +1629,7 @@ function vChrono(){
   const C=G.chrono,setter=C.setter,runner=other(setter),iSet=setter===me.id,iRun=runner===me.id,round=`<p class="label">Manche ${Math.min(C.n+1,4)} / 4</p>`;
   if(C.phase==="end"){
     const t={};G.players.forEach(i=>t[i]=0);C.results.forEach(r=>t[r.runner]+=Math.abs(r.el-r.target));
-    return endView(C.winner,C.winner?(C.winner===me.id?3:0):1,"chrono",G.players.map(i=>`${esc(name(i))} : ${dec(t[i],2)} s d'écart`).join(" · "));
+    return endView(C.winner,endPts("chrono",C.winner),"chrono",G.players.map(i=>`${esc(name(i))} : ${dec(t[i],2)} s d'écart`).join(" · "));
   }
   if(C.phase==="set"){
     if(!iSet)return round+`<div class="away">${avEl(setter,"xl")}<h2>${esc(name(setter))} choisit ton temps…</h2></div>`;
@@ -1663,13 +1669,13 @@ function histParts(e){
   if(e.kind==="pari"){const m=e.text.match(/\(([^)]+)\)/);return{t:"Pari gagné par "+name(ids[0]),s:m?m[1]:"",pts:"+1"}}
   const g=GAMES[e.game]||"Jeu",ff=/abandon/.test(e.text);
   if(e.game==="esprit"){const m=e.text.match(/« (.+) »/);return{t:"Même mot"+(m?" : "+m[1]:""),s:g,pts:ids.map(i=>"+"+pts[i]).join(" / ")}}
-  const w=ids.find(i=>pts[i]===3);
-  return w?{t:name(w)+" gagne",s:e.game==="chrono"?"Chrono":g+(ff?" · abandon":""),pts:"+3"}:{t:"Égalité",s:e.game==="chrono"?"Chrono":g,pts:ids.map(i=>"+"+pts[i]).join(" / ")};
+  const w=histWinner(e);
+  return w?{t:name(w)+" gagne",s:e.game==="chrono"?"Chrono":g+(ff?" · abandon":""),pts:"+"+pts[w]}:{t:"Égalité",s:e.game==="chrono"?"Chrono":g,pts:ids.map(i=>"+"+pts[i]).join(" / ")};
 }
 function duoIds(){const ids=G?[...G.players]:[...new Set(db.hist.flatMap(e=>Object.keys(e.pts||{})))].slice(0,2);if(!ids.includes(me.id))ids.unshift(me.id);return ids.slice(0,2)}
 function vClassement(){
   const ids=duoIds(),t=totals(),L=leader(ids);
-  const wins=(id,g)=>db.hist.filter(e=>g==="pari"?e.kind==="pari"&&(e.pts||{})[id]:e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:(e.pts||{})[id]===3)).length;
+  const wins=(id,g)=>db.hist.filter(e=>g==="pari"?e.kind==="pari"&&(e.pts||{})[id]:e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:histWinner(e)===id)).length;
   const recent=db.hist.slice(0,2);
   return`<div class="duel">${ids.map((i,k)=>`${k?'<span class="vs">vs</span>':""}<div class="p${L===i?" lead":""}"><div class="cr">${L===i?ic("crown"):""}</div>${avEl(i)}<span>${esc(name(i))}</span><div class="pts">${t[i]||0}</div></div>`).join("")}${ids.length<2?'<span class="vs">vs</span><div class="p"><div class="cr"></div><div class="av empty">?</div><span>…</span><div class="pts">0</div></div>':""}</div>
   <p class="label">Par jeu</p>
@@ -1791,7 +1797,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-19.10";let updShown=false;
+const APP_V="2026-12-19.11";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
