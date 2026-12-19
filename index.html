@@ -763,8 +763,9 @@ function render(){
   let top="",vt="",v="",wheel=false,reacts=false;
   if(local.screen==="welcome"){top=hdr({logo:true,noav:true});v=vWelcome()}
   else if(local.screen==="profile"){top=hdr({back:"profileBack",title:"Ton perso",noav:true,nosnd:true});v=vProfile()}
-  else if(local.screen==="lobby"){top=hdr({me:true,noav:true});v=vLobby()}
+  // le classement passe avant le salon : il s'ouvre aussi depuis l'écran d'accueil
   else if(local.classement){top=local.hist?hdr({back:"histClose",title:"Historique",noav:true,nosnd:true}):hdr({back:"closeClass",title:"Classement"});v=local.hist?vHist():vClassement()}
+  else if(local.screen==="lobby"){top=hdr({me:true,noav:true});v=vLobby()}
   else if(G){
     if(G.screen==="wait"||!G.tree||G.players.length<2){top=hdr({back:"leave",title:"Nouvelle partie",noav:true,nosnd:true});v=vWait()}
     else if(G.screen!=="home"&&((G.away&&G.away[me.id])||G.invite)){top=homeHdr();v=vHome()}
@@ -1218,7 +1219,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-18.13";let updShown=false;
+const APP_V="2026-12-19.1";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
