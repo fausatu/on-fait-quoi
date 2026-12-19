@@ -537,7 +537,9 @@ function onPresence(){
   const st=ch.presenceState(),now={};
   Object.values(st).forEach(a=>a.forEach(p=>{if(p.id)now[p.id]=p}));
   online=now;Object.values(now).forEach(remember);
-  if(G.host===me.id){
+  adoptCheck(now);
+  // le créateur de la partie envoie l'état ; s'il n'est pas là, l'autre joueur le fait à sa place
+  if(G.host===me.id||(G.host&&!now[G.host]&&G.players.includes(me.id)&&G.tree)){
     const ids=Object.keys(now).filter(i=>i!==me.id);
     if(ids.length&&!G.players.includes(ids[0])&&G.players.length<2)G.players.push(ids[0]);
     G.players.filter(i=>i!==me.id).forEach(i=>{
@@ -548,6 +550,16 @@ function onPresence(){
   }
   resumeShot();render();
 }
+// Même personne, nouveau téléphone (ou appli installée depuis le navigateur) : elle arrive avec un nouvel identifiant.
+// Si son pseudo est celui d'un joueur de la partie qui n'est pas connecté, on lui rend son ancien profil.
+const sameName=(a,b)=>!!a&&!!b&&a.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase()===b.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+const adoptSent={},adopted={};
+function adoptCheck(now){if(!G||!G.players.includes(me.id))return;
+  // il revient avec son ancien profil : on lui renvoie la partie et l'historique
+  Object.keys(adopted).forEach(i=>{if(now[i]){delete adopted[i];send({type:"snap",data:{G},from:me.id});send({type:"hist",data:{hist:db.hist,people:db.people},from:me.id})}});
+  Object.values(now).forEach(p=>{if(!p.id||p.id===me.id||G.players.includes(p.id)||adoptSent[p.id])return;
+    const c=G.players.filter(i=>i!==me.id&&!now[i]&&sameName(people(i).name,p.name));
+    if(c.length===1){adoptSent[p.id]=1;adopted[c[0]]=1;send({type:"adopt",data:{from:p.id,to:c[0],person:db.people[c[0]]||null},from:me.id,mid:rid(),at:Date.now()})}})}
 function send(m){if(ch&&connected)ch.send({type:"broadcast",event:"m",payload:m})}
 function act(type,data){const m={type,data:data||{},from:me.id,mid:rid(),at:Date.now()};apply(m);send(m)}
 const saveG=()=>{if(G&&local.code)LS.set("room-"+local.code,G)};
@@ -560,6 +572,9 @@ function apply(m){
   const d=m.data||{},from=m.from,at=m.at||Date.now();
   if(m.type.includes(":")){const[g,t]=m.type.split(":"),X=XG[g];if(!G||!X||!X.on||!X.on[t]||!G[g])return;if(X.on[t](G[g],d,at,from)===false)return;G.v=(G.v||0)+1;saveG();render();return}
   switch(m.type){
+    case "adopt":{
+      if(d.from!==me.id||!d.to)break;me.id=d.to;if(d.person){me.name=d.person.name||me.name;me.av=d.person.av||me.av;me.color=d.person.color||me.color}
+      saveMe();remember(me);toast("Content de te revoir, "+me.name+" ! Profil retrouvé");const code=local.code;LS.set("room-"+code,null);setTimeout(()=>connect(code,false),50);return}
     case "histSet":{
       if(from===me.id||!G||!d.e)break;const i=db.hist.findIndex(x=>x.id===d.e.id);
       if(i>=0)db.hist[i]=d.e;else db.hist.unshift(d.e);db.hist.sort((a,b)=>b.ts-a.ts);saveDb();
@@ -568,7 +583,7 @@ function apply(m){
     case "snap":
       if(from===me.id)break;
       if(G&&G.tree&&(G.v||0)>(d.G.v||0)){send({type:"snap",data:{G},from:me.id});return}
-      G=d.G;if(!G.players.includes(me.id))G.players.push(me.id);
+      G=d.G;if(!G.players.includes(me.id)&&G.players.length<2)G.players.push(me.id);
       if(G.roue)G.roue.spinning=false;rot=0;setTimeout(resumeShot,0);break;
     case "sync":if(from!==me.id&&G&&G.tree&&(G.v||0)>(d.v||0))send({type:"snap",data:{G},from:me.id});return;
     case "away":G.away=G.away||{};if(!G.away[d.by])G.away[d.by]=at;if(d.by!==me.id){toast(`${name(d.by)} est sorti du jeu`);buzz(80)}break;
@@ -1776,7 +1791,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-19.9";let updShown=false;
+const APP_V="2026-12-19.10";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
