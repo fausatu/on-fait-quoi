@@ -478,8 +478,14 @@ function confetti(){
 }
 
 /* ================= Historique & classement ================= */
+// Les deux téléphones calculent la fin chacun de leur côté. Si deux messages se croisent (deux appuis en même temps),
+// ils peuvent conclure différemment : le premier joueur de la partie fait foi et envoie son résultat, l'autre le reprend.
+function histFix(id,game,winner,text){const e=db.hist.find(x=>x.id===id);if(!e)return;e.pts=winner?{[winner]:3}:Object.fromEntries(G.players.map(p=>[p,1]));e.text=text;saveDb()}
+function hostSync(g,id){if(!G||G.players[0]!==me.id)return;clearTimeout(local.hsT);local.hsT=setTimeout(()=>{if(!G||!G[g]||G[g].id!==id)return;
+  const e=db.hist.find(x=>x.id===id);if(e)send({type:"histSet",data:{g,e,st:G[g]},from:me.id,mid:rid(),at:Date.now()})},1500)}
 function addHist(e){if(db.hist.some(x=>x.id===e.id))return;e.ts=e.ts||Date.now();db.hist.unshift(e);db.hist.sort((a,b)=>b.ts-a.ts);db.hist=db.hist.slice(0,300);saveDb()}
-function mergeHist(h,p){(h||[]).forEach(e=>{if(!db.hist.some(x=>x.id===e.id))db.hist.push(e)});db.hist.sort((a,b)=>b.ts-a.ts);Object.assign(db.people,p||{});saveDb()}
+// une entrée présente des deux côtés mais différente : celle du premier joueur fait foi (rattrape les scores qui divergeaient)
+function mergeHist(h,p,from){const host=G&&G.players&&G.players[0]===from;(h||[]).forEach(e=>{const i=db.hist.findIndex(x=>x.id===e.id);if(i<0)db.hist.push(e);else if(host&&JSON.stringify(db.hist[i].pts)!==JSON.stringify(e.pts))db.hist[i]=e});db.hist.sort((a,b)=>b.ts-a.ts);Object.assign(db.people,p||{});saveDb()}
 function totals(){const t={};db.hist.forEach(e=>Object.entries(e.pts||{}).forEach(([k,v])=>t[k]=(t[k]||0)+v));return t}
 function leader(ids){const t=totals(),v=ids.map(i=>t[i]||0),m=Math.max(0,...v);if(!m||v.filter(x=>x===m).length>1)return null;return ids[v.indexOf(m)]}
 function remember(p){if(p&&p.id){db.people[p.id]={name:p.name,av:p.av,color:p.color};saveDb()}}
@@ -554,6 +560,11 @@ function apply(m){
   const d=m.data||{},from=m.from,at=m.at||Date.now();
   if(m.type.includes(":")){const[g,t]=m.type.split(":"),X=XG[g];if(!G||!X||!X.on||!X.on[t]||!G[g])return;if(X.on[t](G[g],d,at,from)===false)return;G.v=(G.v||0)+1;saveG();render();return}
   switch(m.type){
+    case "histSet":{
+      if(from===me.id||!G||!d.e)break;const i=db.hist.findIndex(x=>x.id===d.e.id);
+      if(i>=0)db.hist[i]=d.e;else db.hist.unshift(d.e);db.hist.sort((a,b)=>b.ts-a.ts);saveDb();
+      if(d.g&&G[d.g]&&d.st&&G[d.g].id===d.st.id){G[d.g]=d.st;G.v=(G.v||0)+1;saveG()}
+      render();break}
     case "snap":
       if(from===me.id)break;
       if(G&&G.tree&&(G.v||0)>(d.G.v||0)){send({type:"snap",data:{G},from:me.id});return}
@@ -571,7 +582,7 @@ function apply(m){
     case "cancelInvite":G.invite=null;G.screen="home";break;
     case "back":if(G.away)delete G.away[d.by];if(G.esprit)G.esprit.t0=at;if(d.by!==me.id)toast(`${name(d.by)} est de retour !`);break;
     case "hist":
-      mergeHist(d.hist,d.people);
+      mergeHist(d.hist,d.people,from);
       if(from!==me.id&&!d.back)send({type:"hist",data:{hist:db.hist,people:db.people,back:1},from:me.id});
       break;
     case "screen":G.screen=d.s;G.away={};G.invite=d.inv?{by:d.by,g:d.s}:null;if(d.inv&&d.by!==me.id){sWin();buzz([80,60,80])}if(d.s==="roue")ensureRoue(d.turn);break;
@@ -1023,7 +1034,7 @@ const SOON=[["duo","Qui de nous deux ?","var(--color-wheel-3)"]];
 /* ================= Jeux ajoutés ================= */
 // Chaque jeu se déclare ici : titre, icône, état de départ, messages partagés (on), actions locales (act), vue.
 // Messages : act("<jeu>:<type>",data) → XG[jeu].on[type](état,data,at,from). Actions : data-a="<jeu>:<nom>".
-const xEnd=(id,game,winner,text)=>{addHist({id,kind:"game",game,pts:winner?{[winner]:3}:Object.fromEntries(G.players.map(p=>[p,1])),text});
+const xEnd=(id,game,winner,text)=>{hostSync(game,id);addHist({id,kind:"game",game,pts:winner?{[winner]:3}:Object.fromEntries(G.players.map(p=>[p,1])),text});
   if(!winner||winner===me.id){sWin();confetti();buzz([40,40,80])}else sBad()};
 const fmtS=ms=>(ms/1000).toFixed(3).replace(".",",")+" s";
 
@@ -1031,8 +1042,9 @@ const fmtS=ms=>(ms/1000).toFixed(3).replace(".",",")+" s";
 XG.rx={title:"Duel de réflexes",short:"Réflexes",sname:"le duel de réflexes",icon:"zap",col:"var(--color-wheel-3)",sub:"Le plus rapide gagne",ff:true,noReacts:true,
   init:d=>({id:d.id,delay:2000+Math.round(((parseInt(d.id.slice(-4),36)||0)%3000)),t:{},early:null,done:false,winner:null}),
   done:Q=>Q.done,
-  on:{tap(Q,d){if(Q.done||Q.t[d.by]!=null)return false;
-    if(d.early){Q.early=d.by;Q.done=true;Q.winner=other(d.by);xEnd(Q.id,"rx",Q.winner,`${name(Q.winner)} gagne le duel de réflexes (${name(d.by)} a tapé trop tôt)`);return}
+  on:{tap(Q,d,at){if(Q.done&&d.early&&Q.early&&Q.early!==d.by&&(at<Q.earlyAt||(at===Q.earlyAt&&d.by<Q.early))){Q.early=d.by;Q.earlyAt=at;Q.winner=other(d.by);histFix(Q.id,"rx",Q.winner,`${name(Q.winner)} gagne le duel de réflexes (${name(d.by)} a tapé trop tôt)`);hostSync("rx",Q.id);return}
+    if(Q.done||Q.t[d.by]!=null)return false;
+    if(d.early){Q.early=d.by;Q.earlyAt=at;Q.done=true;Q.winner=other(d.by);xEnd(Q.id,"rx",Q.winner,`${name(Q.winner)} gagne le duel de réflexes (${name(d.by)} a tapé trop tôt)`);return}
     Q.t[d.by]=d.ms;
     if(G.players.every(p=>Q.t[p]!=null)){const[a,b]=G.players;Q.done=true;Q.winner=Q.t[a]===Q.t[b]?null:(Q.t[a]<Q.t[b]?a:b);
       xEnd(Q.id,"rx",Q.winner,Q.winner?`${name(Q.winner)} gagne le duel de réflexes`:"Égalité au duel de réflexes")}}},
@@ -1120,7 +1132,7 @@ const PCL=(()=>{const L=[];for(let c=1;c<=5;c++)L.push([6,c]);for(let r=5;r>=0;r
   for(let c=9;c<=14;c++)L.push([6,c]);L.push([7,14]);for(let c=14;c>=9;c--)L.push([8,c]);for(let r=9;r<=14;r++)L.push([r,8]);L.push([14,7]);
   for(let r=14;r>=9;r--)L.push([r,6]);for(let c=5;c>=0;c--)L.push([8,c]);L.push([7,0]);L.push([6,0]);return L})();
 const PCH=[[1,2,3,4,5].map(c=>[7,c]),[13,12,11,10,9].map(c=>[7,c])],PCS=[0,26];
-const PCB=[[[2.05,2.05],[2.05,3.95],[3.95,2.05],[3.95,3.95]],[[11.05,11.05],[11.05,12.95],[12.95,11.05],[12.95,12.95]]];
+const PCB=[[[1.55,1.55],[1.55,3.45],[3.45,1.55],[3.45,3.45]],[[10.55,10.55],[10.55,12.45],[12.45,10.55],[12.45,12.45]]];
 const PCF=[[[6.75,6.55],[7.25,6.55],[6.75,7.05],[7.25,7.05]].map(([r,c])=>[r-.3,c-.2]),[[6.75,8.45],[7.25,8.45],[6.75,7.95],[7.25,7.95]].map(([r,c])=>[r-.3,c-.8])];
 const PCC=["primary","danger","success","wheel-4","wheel-5","wheel-6","wheel-7","wheel-8"],PCK=["perso","horse","rocket"];
 const pcSeat=id=>G.players.indexOf(id);
@@ -1219,8 +1231,9 @@ XG.cw={title:"Mots croisés",short:"Mots croisés",sname:"les mots croisés",ico
   init:d=>({id:d.id,key:null,own:{},rev:{},done:false,winner:null}),
   done:Q=>Q.done,
   on:{pick(Q,d){if(Q.key)return false;Q.key=d.key;const S=(G.cwSave||{})[d.key];Q.own=S?S.own:{};Q.rev=S?S.rev:{}},
-    claim(Q,d,at){if(!Q.key||Q.done)return false;const cur=Q.own[d.i];if(cur&&(cur.at<at||(cur.at===at&&cur.by<d.by)))return false;
-      Q.own[d.i]={by:d.by,at};if(d.by!==me.id){beep(520,0,.1,.1);buzz(30)}else{sWin()}
+    claim(Q,d,at){if(!Q.key||(Q.done&&!Q.own[d.i]))return false;const cur=Q.own[d.i];if(cur&&(cur.at<at||(cur.at===at&&cur.by<d.by)))return false;
+      const was=Q.done;Q.own[d.i]={by:d.by,at};if(was){const g=cwGrid(Q.key),[a]=G.players,na=g.words.filter((_,i)=>Q.own[i].by===a).length,nb=g.words.length-na;Q.winner=na===nb?null:(na>nb?a:G.players[1]);histFix(Q.id,"cw",Q.winner,Q.winner?`${name(Q.winner)} gagne aux mots croisés (${g.name})`:`Égalité aux mots croisés (${g.name})`);hostSync("cw",Q.id);return}
+      if(d.by!==me.id){beep(520,0,.1,.1);buzz(30)}else{sWin()}
       const g=cwGrid(Q.key);G.cwSave=G.cwSave||{};G.cwSave[Q.key]={own:Q.own,rev:Q.rev};
       if(g.words.every((_,i)=>Q.own[i])){Q.done=true;const[a,b]=G.players,na=g.words.filter((_,i)=>Q.own[i].by===a).length,nb=g.words.length-na;
         Q.winner=na===nb?null:(na>nb?a:b);G.cwDone=G.cwDone||{};G.cwDone[Q.key]=1;delete G.cwSave[Q.key];
@@ -1314,7 +1327,7 @@ XG.lab={title:"Labyrinthe aveugle",hdr:"Labyrinthe",short:"Labyrinthe",sname:"le
     const arrow=(d,lbl)=>`<button class="soft" data-a="lab:move" data-v="${d}" aria-label="${lbl}">${ic("up")}</button>`;
     return`${top}<div class="spacer"></div><div class="labb deep fit"><div class="labin"><svg viewBox="0 0 ${LABN} ${LABN}" aria-hidden="true"><g class="vc">${cells}</g>${bump}</svg>${at(pr,pc,avEl(me.id))}</div></div>
       <div class="spacer"></div><div class="labpad">${arrow("u","Haut")}${arrow("l","Gauche")}${arrow("d","Bas")}${arrow("r","Droite")}</div>`}};
-function labEnd(Q,ok){Q.done=true;Q.ok=ok;const[a,b]=G.players;
+function labEnd(Q,ok){hostSync("lab",Q.id);Q.done=true;Q.ok=ok;const[a,b]=G.players;
   addHist({id:Q.id,kind:"game",game:"lab",pts:ok?{[a]:2,[b]:2}:{},text:ok?`${name(a)} et ${name(b)} sortent du labyrinthe en ${Q.steps} pas`:"Temps écoulé au labyrinthe"});
   if(ok){sWin();confetti();buzz([40,40,80])}else sBad();if(local.labVoice)labVoiceOff()}
 setInterval(()=>{if(!G)return;if(local.labVoice&&G.screen!=="lab")labVoiceOff();
@@ -1341,7 +1354,7 @@ function rtcIn(p){if(!p||p.from===me.id)return;
 const TOWS={facile:{n:"Facile",lv:12,t:0,info:"12 étages · sans chrono",m:.5,jit:.05,miss:0},moyen:{n:"Moyen",lv:16,t:15,info:"16 étages · 15 s",m:.8,star:2,jit:.12,miss:.15},
   difficile:{n:"Difficile",lv:20,t:10,info:"20 étages · 10 s · verre",m:1,glass:.14,star:2,jit:.2,miss:.25},expert:{n:"Expert",lv:24,t:6,info:"24 étages · 6 s · vent",m:1.2,glass:.12,stone:.1,wind:1,star:3,jit:.32,miss:.35},
   penchee:{n:"Penchée",lv:14,t:12,info:"14 étages · déjà penchée",m:1,lean:.55,star:1,jit:.12,miss:.15},cristal:{n:"Cristal",lv:16,t:12,info:"16 étages · tout en verre",m:.9,glass:1,jit:.06,miss:0}};
-const TOW_RISK={"0,2":.01,"0,1":.05,"1,2":.05,"1":.1};
+const TOW_RISK={"0,2":0,"0,1":.04,"1,2":.04,"1":.12};
 function towBuild(id,key){const T=TOWS[key];let s=0;for(const ch of id+key)s=(s*31+ch.charCodeAt(0))>>>0;const rnd=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
   const L=[];for(let l=0;l<T.lv;l++)L.push([0,1,2].map(()=>{const r=rnd();return l===0&&T.glass===1?"w":r<(T.glass||0)?"g":r<(T.glass||0)+(T.stone||0)?"s":"w"}));
   for(let l=1;l<T.lv-2;l++)if(rnd()<(T.miss||0)){const p=rnd()<.6?1:rnd()<.5?0:2;if(L[l][p]!=="s")L[l][p]=null}
@@ -1351,8 +1364,13 @@ function towJit(Q,l,p,k){let h=2166136261;for(const c of (Q.id||"")+(Q.key||"")+
 const towTop=Q=>Q.L.length-1,towFull=lv=>lv.every(Boolean);
 function towCan(Q,l,p){const t=towTop(Q),lv=Q.L[l];if(!lv||!lv[p]||lv[p]==="s")return false;if(l>=t)return false;if(l===t-1&&!towFull(Q.L[t]))return false;return true}
 function towRiskOf(lv){const k=[0,1,2].filter(p=>lv[p]).join(",");return k==="0,1,2"?0:k in TOW_RISK?TOW_RISK[k]:1}
+// chance de chute si on retire ce bloc : sûre si l'étage ne garde qu'un bloc de côté, nulle si les deux côtés restent,
+// et elle ne monte qu'une fois la tour déjà fragile (jauge sous la moitié)
+function towFallP(Q,l,p){const T=TOWS[Q.key],lv=Q.L[l].slice();lv[p]=null;const r=towRiskOf(lv);if(r>=1)return 1;
+  const above=(Q.L.length-l)/Q.L.length,Q2={...Q,L:Q.L.map((x,i)=>i===l?lv:x)};
+  return Math.min(1,r*(.5+above)*T.m+Math.max(0,.5-towStab(Q2))*.7+Math.abs(Q.wind)*.01)}
 function towStab(Q){const T=TOWS[Q.key];let r=0;Q.L.slice(0,-1).forEach((lv,l)=>{r+=towRiskOf(lv)*(.5+(Q.L.length-l)/Q.L.length)});
-  return Math.max(0,Math.min(1,1-(r*T.m*.9+Q.lean*Q.lean*.5+Math.abs(Q.wind)*.15)))}
+  return Math.max(0,Math.min(1,1-(r*T.m*.9+Q.lean*Q.lean*.35+Math.abs(Q.wind)*.1)))}
 XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--color-wheel-5)",sub:"Retire sans tout faire tomber",ff:true,noReacts:true,
   init:d=>({id:d.id,key:null,turn:d.first,L:[],lean:0,wind:0,k:0,stars:{},done:false,winner:null,fell:null}),
   done:Q=>Q.done,over:Q=>Q.done&&local.towEnd===Q.id,turn:Q=>Q.key&&!Q.done?Q.turn:null,
@@ -1373,13 +1391,13 @@ XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--
     if(Q.done&&local.towEnd===Q.id){const st=Q.stars[me.id]||0;
       return endView(Q.winner,(Q.winner===me.id?3:0)+st,"tow",Q.fell.by===me.id?"La tour est tombée quand tu as retiré ton bloc":`La tour est tombée sur ${esc(name(o))}`)}
     if(Q.done&&local.towWait!==Q.id){local.towWait=Q.id;local.towFall={id:Q.id,t0:performance.now()};towAnim();setTimeout(()=>{local.towEnd=Q.id;render()},1700)}
-    requestAnimationFrame(towPaint);const T=TOWS[Q.key],mine=Q.turn===me.id&&!Q.done,s=towStab(Q),left=T.t?towLeft(Q):0;
-    const title=Q.done?"La tour tombe !":mine?"À toi · retire un bloc":"Au tour de "+esc(name(o));
+    requestAnimationFrame(towPaint);const T=TOWS[Q.key],mine=Q.turn===me.id&&!Q.done,sel=mine&&local.towSel&&Q.L[local.towSel.l]&&Q.L[local.towSel.l][local.towSel.p]?local.towSel:null,fp=sel?towFallP(Q,sel.l,sel.p):0,s=sel?Math.max(0,towStab(Q)-fp*.6):towStab(Q),left=T.t?towLeft(Q):0;
+    const title=Q.done?"La tour tombe !":sel?(fp>=1?"Ça va tomber !":fp>.3?"Risqué…":"Touche encore pour retirer"):mine?"À toi · retire un bloc":"Au tour de "+esc(name(o));
     return`<div class="towtop"><h2>${title}</h2>${T.t&&!Q.done?`<span class="pill towt${left<4000?" low":""}" id="towT">${Math.ceil(left/1000)} s</span>`:""}
       <div class="towst"><small>Équilibre</small><span><i style="width:${Math.round(s*100)}%;background:var(--color-${s>.6?"success":s>.35?"primary":"danger"})"></i></span></div></div>
       <div class="towbox"><canvas id="towc" aria-label="La tour, glisse pour la tourner, touche un bloc pour le retirer"></canvas>${T.wind&&!Q.done?`<span class="pill towwind">${ic("wind")}Vent ${Q.wind>0?"→":"←"}</span>`:""}</div>
       <p class="towhint"><svg viewBox="0 0 120 22" aria-hidden="true"><path d="M14 6C30 1 90 1 106 6M14 16c16 5 76 5 92 0"/><path d="M18 2l-5 4 5 3M102 13l5 3-5 4"/></svg>Glisse pour tourner la tour</p>`}};
-function towEnd(Q){const[a,b]=G.players,pts={[Q.winner]:3};G.players.forEach(p=>{if(Q.stars[p])pts[p]=(pts[p]||0)+Q.stars[p]});
+function towEnd(Q){hostSync("tow",Q.id);const[a,b]=G.players,pts={[Q.winner]:3};G.players.forEach(p=>{if(Q.stars[p])pts[p]=(pts[p]||0)+Q.stars[p]});
   (G.towDone=G.towDone||{})[Q.key]=true;
   addHist({id:Q.id,kind:"game",game:"tow",pts,text:`${name(Q.winner)} gagne à la tour (${TOWS[Q.key].n})`});if(Q.winner===me.id){sWin();confetti()}}
 function towLeft(Q){const key=Q.id+":"+Q.k;if(!local.towClock||local.towClock.key!==key)local.towClock={key,t0:performance.now()};return Math.max(0,TOWS[Q.key].t*1000-(performance.now()-local.towClock.t0))}
@@ -1390,10 +1408,10 @@ setInterval(()=>{if(!G||G.screen!=="tow"||!G.tow||!G.tow.key||G.tow.done||!TOWS[
 function towTap(l,p){const Q=G.tow;if(!Q||Q.done||Q.turn!==me.id)return;const b=Q.L[l]&&Q.L[l][p];
   if(b==="s"){toast("Trop lourd : la pierre ne sort pas",true);buzz(40);return}
   if(!towCan(Q,l,p)){toast("Pas dans les étages du haut",true);return}
-  const sel=local.towSel;if(!sel||sel.l!==l||sel.p!==p){local.towSel={l,p};beep(260,0,.05,.08);towPaint();return}
+  const sel=local.towSel;if(!sel||sel.l!==l||sel.p!==p){local.towSel={l,p};beep(260,0,.05,.08);render();return}
   // la chute se décide sur le téléphone de celui qui joue, puis tout le monde reçoit le même résultat
   const T=TOWS[Q.key],lv=Q.L[l].slice();lv[p]=null;const above=(Q.L.length-l)/Q.L.length;
-  const pr=Math.min(1,towRiskOf(lv)*(.6+above)*T.m+Q.lean*Q.lean*.25+Math.abs(Q.wind)*.04+(1-towStab(Q))*.08);
+  const pr=towFallP(Q,l,p);
   act("tow:pull",{by:me.id,l,p,k:Q.k,fall:Math.random()<pr,w:T.wind?(Math.random()<.5?-1:1)*(.2+Math.random()*.3):0})}
 // ----- rendu 3D sur canvas (projection, peintre, test de clic) -----
 const TOWH=.55;
@@ -1408,7 +1426,7 @@ function towBoxes(Q,sel,fall){const out=[],nL=Q.L.length;
     if(fall&&l>=fall.l){const t=fall.t,d=l-fall.l+1,j=((l*7+p*3)%5)/5;x+=fall.dir*(d*.22+j*.6)*Math.min(1,t*1.6)*3;z+=(j-.5)*t*1.2;y=Math.max(TOWH/2+(p+j)*.05,y-t*t*9*(.6+j*.4));rx=fall.dir*Math.min(1,t*2)*(.4+j)}
     out.push({l,p,b,sel:isSel,x,y,z,hx:alongX?1.5:.5,hz:alongX?.5:1.5,hy:TOWH/2*.94,rx})}));
   return out}
-function towProject(V,W,H,unit){const c=Math.cos(V.a),s=Math.sin(V.a),ph=Math.PI/6,cp=Math.cos(ph),sp=Math.sin(ph);
+function towProject(V,W,H,unit){const c=Math.cos(V.a),s=Math.sin(V.a),ph=V.p==null?Math.PI/6:V.p,cp=Math.cos(ph),sp=Math.sin(ph);
   return(x,y,z)=>{const X=x*c-z*s,Z=x*s+z*c;return[W/2+V.px+X*unit,H*.86+V.py-(y*cp-Z*sp)*unit,Z*cp+y*sp]}}
 function towDrawTo(cv,Q,V,opts){const r=cv.getBoundingClientRect();if(!r.width)return[];const dpr=devicePixelRatio||1;
   cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
@@ -1433,7 +1451,7 @@ function towDrawTo(cv,Q,V,opts){const r=cv.getBoundingClientRect();if(!r.width)r
     const x=(alongX?0:off)+lean,z=alongX?off:0,y=l*TOWH+TOWH/2,hx=alongX?1.5:.5,hz=alongX?.5:1.5;
     const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>P(x+a*hx,y+TOWH/2,z+c*hz));g.setLineDash([4,3]);g.strokeStyle=yel;g.lineWidth=1.5;g.beginPath();q.forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.closePath();g.stroke();g.setLineDash([])}
   return faces}
-const towView=()=>local.towV||(local.towV={a:Math.PI/4,z:1,px:0,py:0,va:0});
+const towView=()=>local.towV||(local.towV={p:Math.PI/6,a:Math.PI/4,z:1,px:0,py:0,va:0});
 function towPaint(){document.querySelectorAll("canvas.towpv").forEach(cv=>{const k=cv.dataset.k;const Q={id:"apercu",key:k,jit:TOWS[k].jit||0,L:towBuild("apercu",k),lean:TOWS[k].lean||0,wind:0};towDrawTo(cv,Q,{a:Math.PI/4,z:1,px:0,py:0},{})});
   const cv=$("towc"),Q=G&&G.tow;if(!cv||!Q||!Q.key)return;const F=local.towFall&&local.towFall.id===Q.id&&Q.fell?{l:Q.fell.l,dir:Q.lean>=0?1:-1,t:Math.min(1.6,(performance.now()-local.towFall.t0)/1000)}:null;
   local.towFaces=towDrawTo(cv,Q,towView(),{sel:Q.turn===me.id?local.towSel:null,ghost:Q.turn===me.id&&!!local.towSel,fall:F})}
@@ -1444,17 +1462,17 @@ function towSpin(){const V=towView();if(Math.abs(V.va)<.0005)return;V.a+=V.va;V.
   const inPoly=(x,y,q)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const[xi,yi]=q[i],[xj,yj]=q[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
   const two=()=>{const[a,b]=[...pts.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2}};
   document.addEventListener("pointerdown",e=>{if(e.target.id!=="towc")return;e.target.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const V=towView();V.va=0;
-    st=pts.size===1?{x:e.clientX,y:e.clientY,t:performance.now(),a:V.a,moved:0,lx:e.clientX,lt:performance.now()}:{...two(),z:V.z,px:V.px,py:V.py,multi:1}});
+    st=pts.size===1?{x:e.clientX,y:e.clientY,t:performance.now(),a:V.a,p:V.p,moved:0,lx:e.clientX,lt:performance.now()}:{...two(),z:V.z,px:V.px,py:V.py,multi:1}});
   document.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId)||!st)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const V=towView();
     if(pts.size===2&&st.multi){const t=two();V.z=Math.max(.7,Math.min(3,st.z*t.d/st.d));V.px=st.px+t.mx-st.mx;V.py=st.py+t.my-st.my}
-    else if(pts.size===1&&!st.multi){const dx=e.clientX-st.x;st.moved=Math.max(st.moved,Math.abs(dx),Math.abs(e.clientY-st.y));V.a=st.a-dx*.012;
+    else if(pts.size===1&&!st.multi){const dx=e.clientX-st.x;st.moved=Math.max(st.moved,Math.abs(dx),Math.abs(e.clientY-st.y));V.a=st.a-dx*.012;V.p=Math.max(.12,Math.min(1.2,st.p+(e.clientY-st.y)*.006));
       const now=performance.now();V.va=-(e.clientX-st.lx)*.012*Math.min(1,16/Math.max(1,now-st.lt));st.lx=e.clientX;st.lt=now}
     towPaint()});
   const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
     if(st&&!st.multi&&st.moved<8&&performance.now()-st.t<500){const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-      const f=(local.towFaces||[]).slice().reverse().find(f=>inPoly(x,y,f.pts));if(f)towTap(f.l,f.p);else if(local.towSel){local.towSel=null;towPaint()}}
+      const f=(local.towFaces||[]).slice().reverse().find(f=>inPoly(x,y,f.pts));if(f)towTap(f.l,f.p);else if(local.towSel){local.towSel=null;render()}}
     else if(st&&!st.multi)requestAnimationFrame(towSpin);
-    if(!pts.size)st=null;else if(st&&st.multi&&pts.size===1){const[p]=pts.values();st={x:p.x,y:p.y,t:0,a:towView().a,moved:99,lx:p.x,lt:performance.now()}}};
+    if(!pts.size)st=null;else if(st&&st.multi&&pts.size===1){const[p]=pts.values();st={x:p.x,y:p.y,t:0,a:towView().a,p:towView().p,moved:99,lx:p.x,lt:performance.now()}}};
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
   document.addEventListener("wheel",e=>{if(e.target.id!=="towc")return;e.preventDefault();const V=towView();V.z=Math.max(.7,Math.min(3,V.z*(e.deltaY<0?1.1:.9)));towPaint()},{passive:false});
   addEventListener("resize",()=>towPaint())})();
@@ -1758,7 +1776,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-19.8";let updShown=false;
+const APP_V="2026-12-19.9";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
