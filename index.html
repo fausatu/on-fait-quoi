@@ -1594,26 +1594,28 @@ XG.pp={title:"Ping-pong",short:"Ping-pong",sname:"le ping-pong",icon:"paddle",co
     requestAnimationFrame(ppStart);
     return`<div class="ppsc"><b>${a}</b><i>–</i><b>${b}</b></div>
       <div class="ppbox"><canvas id="ppc" aria-label="Ta moitié de table, glisse le doigt pour bouger la raquette"></canvas></div>`}};
-function ppL(){const Q=G&&G.pp;if(!Q)return null;if(!local.pp||local.pp.id!==Q.id)local.pp={id:Q.id,n:-1,ball:null,pad:{u:.5,v:.86},pu:.5,pt:0,vel:0};return local.pp}
+function ppL(){const Q=G&&G.pp;if(!Q)return null;if(!local.pp||local.pp.id!==Q.id)local.pp={id:Q.id,n:-1,ball:null,pad:{u:.5,v:.86},pu:.5,pt:0,vel:0,vv:0,hit:0};return local.pp}
 function ppGeo(cv){const W=cv.clientWidth,H=cv.clientHeight,top=H*.13,bot=H*.92,far=W*.31,near=W*.48;
   const Y=v=>top+(bot-top)*v,HW=v=>far+(near-far)*Math.max(0,Math.min(1.15,v)),X=(u,v)=>W/2+(u-.5)*2*HW(v);return{W,H,top,bot,Y,HW,X}}
-function ppZ(b){return b.vv>0?(b.v<.55?.55*(1-(b.v/.55)**2):.75*Math.sin(Math.PI*Math.min(1,(b.v-.55)/.9))):.35+.35*Math.max(0,b.v)}
+function ppZ(b){return b.vv>0?(b.v<.5?.5*(1-(b.v/.5)**2):.3*Math.sin(Math.PI*Math.min(1,(b.v-.5)/.9))):.3+.25*Math.max(0,b.v)}
 let ppRaf=0,ppLast=0;
+// bruit de balle : un « toc » court et sec
+function ppPock(){audio();beep(1400,0,.025,.35,"triangle");beep(520,0,.06,.3,"sine")}
 function ppStart(){if(ppRaf)return;ppLast=performance.now();ppRaf=requestAnimationFrame(ppTick)}
-function ppTick(now){ppRaf=0;const Q=G&&G.pp,cv=$("ppc");if(!Q||Q.done||!cv||G.screen!=="pp")return;
+function ppTick(now){ppRaf=0;now=now||performance.now();const Q=G&&G.pp,cv=$("ppc");if(!Q||Q.done||!cv||G.screen!=="pp")return;
   const L=ppL(),dt=Math.min(.05,(now-ppLast)/1000);ppLast=now;
   // la balle arrive chez moi (ou c'est mon service)
-  if(Q.at===me.id&&L.n!==Q.n){L.n=Q.n;L.ball=Q.inb?{u:Q.inb.u,v:0,vu:Q.inb.vu,vv:Math.max(.5,Q.inb.vv)}:{u:L.pad.u,v:L.pad.v-.16,vu:0,vv:0,wait:now+900}}
+  if(Q.at===me.id&&L.n!==Q.n){L.n=Q.n;if(Q.inb)beep(900,0,.02,.12,"triangle");L.ball=Q.inb?{u:Q.inb.u,v:0,vu:Q.inb.vu,vv:Math.max(.5,Q.inb.vv)}:{u:L.pad.u,v:L.pad.v-.16,vu:0,vv:0,wait:now+900}}
   if(Q.at!==me.id)L.ball=null;
   const b=L.ball;
-  if(b&&b.wait){b.u=L.pad.u;b.v=L.pad.v-.16;if(now>b.wait){delete b.wait;b.vv=-.8;b.vu=Math.max(-.5,Math.min(.5,L.vel*.25));beep(700,0,.05,.12)}}
+  if(b&&b.wait){b.u=L.pad.u;b.v=L.pad.v-.16;if(now>b.wait){delete b.wait;b.vv=-.8;b.vu=Math.max(-.5,Math.min(.5,L.vel*.25));L.hit=now;ppPock()}}
   else if(b){const pv=b.v;b.u+=b.vu*dt;b.v+=b.vv*dt;
     if(b.u<.03){b.u=.03;b.vu=Math.abs(b.vu)}if(b.u>.97){b.u=.97;b.vu=-Math.abs(b.vu)}
-    if(b.vv>0&&pv<L.pad.v&&b.v>=L.pad.v&&Math.abs(b.u-L.pad.u)<PP_PAD){b.vv=-Math.min(1.9,b.vv*1.07);b.vu=Math.max(-.9,Math.min(.9,(b.u-L.pad.u)*4+L.vel*.25));b.v=L.pad.v-.01;beep(620,0,.05,.14);buzz(15)}
+    if(b.vv>0&&b.v>=L.pad.v-.07&&pv<L.pad.v+.05&&Math.abs(b.u-L.pad.u)<PP_PAD){const smash=Math.max(0,-L.vv);b.vv=-Math.min(2.1,Math.max(.75,b.vv*1.06+smash*.15));b.vu=Math.max(-.9,Math.min(.9,(b.u-L.pad.u)*4+L.vel*.25));b.v=L.pad.v-.08;L.hit=now;ppPock();buzz(25)}
     if(b.vv<0&&b.v<0){L.ball=null;act("pp:pass",{by:me.id,n:Q.n,u:b.u,vu:b.vu,vv:b.vv})}
     else if(b.v>1.15){L.ball=null;beep(220,0,.18,.12);act("pp:point",{by:me.id,n:Q.n})}}
-  L.vel*=.85;ppDraw(cv,L);ppRaf=requestAnimationFrame(ppTick)}
-function ppDraw(cv,L){const dpr=devicePixelRatio||1,g=ppGeo(cv);if(cv.width!==Math.round(g.W*dpr)||cv.height!==Math.round(g.H*dpr)){cv.width=Math.round(g.W*dpr);cv.height=Math.round(g.H*dpr)}
+  L.vel*=.85;L.vv*=.85;ppRaf=requestAnimationFrame(ppTick);try{ppDraw(cv,L,now)}catch(e){}}
+function ppDraw(cv,L,now){now=now||performance.now();const dpr=devicePixelRatio||1,g=ppGeo(cv);if(cv.width!==Math.round(g.W*dpr)||cv.height!==Math.round(g.H*dpr)){cv.width=Math.round(g.W*dpr);cv.height=Math.round(g.H*dpr)}
   const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,g.W,g.H);const S=getComputedStyle(document.documentElement),K=n=>S.getPropertyValue(n).trim();
   const blue=K("--color-wheel-4"),white=K("--color-text"),deep=K("--color-surface-deep"),red=K("--color-danger"),wood=K("--color-block");
   const{X,Y,W}=g,t0=Y(0),t1=Y(1);
@@ -1631,16 +1633,18 @@ function ppDraw(cv,L){const dpr=devicePixelRatio||1,g=ppGeo(cv);if(cv.width!==Ma
     c.fillStyle=deep;c.globalAlpha=.45;c.beginPath();c.ellipse(x,y,r*1.1,r*.4,0,0,7);c.fill();c.globalAlpha=1;
     c.fillStyle=white;c.beginPath();c.arc(x,y-z,r,0,7);c.fill()}
   // raquette : tête rouge cerclée de bois, manche vers le bas
-  const px=X(L.pad.u,L.pad.v),py=Y(L.pad.v),R=W*.12,ang=(L.pad.u-.5)*.7;c.save();c.translate(px,py);c.rotate(ang);
-  c.fillStyle=wood;c.beginPath();c.roundRect(-R*.2,R*.75,R*.4,R*1.25,R*.14);c.fill();
+  const hf=Math.max(0,1-(now-(L.hit||0))/180),px=X(L.pad.u,L.pad.v),py=Y(L.pad.v),R=W*(.085+.045*L.pad.v)*(1+hf*.12),ang=Math.max(-.9,Math.min(.9,(L.pad.u-.5)*.7+L.vel*.12));c.save();c.translate(px,py);c.rotate(ang);
+  c.fillStyle=wood;c.beginPath();c.moveTo(-R*.2,R*.8);c.lineTo(R*.2,R*.8);c.lineTo(R*.2,R*1.9);c.quadraticCurveTo(R*.2,R*2,0,R*2);c.quadraticCurveTo(-R*.2,R*2,-R*.2,R*1.9);c.closePath();c.fill();
   c.fillStyle=deep;c.globalAlpha=.5;c.beginPath();c.ellipse(R*.06,R*.08,R*1.04,R*.98,0,0,7);c.fill();c.globalAlpha=1;
   c.fillStyle=red;c.strokeStyle=wood;c.lineWidth=R*.08;c.beginPath();c.ellipse(0,0,R,R*.94,0,0,7);c.fill();c.stroke();
-  c.fillStyle=white;c.globalAlpha=.18;c.beginPath();c.ellipse(-R*.28,-R*.28,R*.34,R*.2,0,0,7);c.fill();c.restore()}
+  c.fillStyle=white;c.globalAlpha=.18;c.beginPath();c.ellipse(-R*.28,-R*.28,R*.34,R*.2,0,0,7);c.fill();
+  if(hf>0){c.globalAlpha=hf;c.strokeStyle=white;c.lineWidth=R*.1;c.beginPath();c.ellipse(0,0,R*(1.15+(1-hf)*.4),R*(1.1+(1-hf)*.4),0,0,7);c.stroke()}c.restore()}
 // la raquette suit le doigt (un peu au-dessus, pour qu'on la voie)
-(()=>{const mv=e=>{if(e.target.id!=="ppc")return;e.preventDefault();const cv=e.target,L=ppL();if(!L)return;const r=cv.getBoundingClientRect(),g=ppGeo(cv),y=e.clientY-r.top-g.W*.1;
+(()=>{const mv=e=>{if(e.target.id!=="ppc")return;e.preventDefault();const cv=e.target,L=ppL();if(!L)return;const r=cv.getBoundingClientRect(),g=ppGeo(cv),y=e.clientY-r.top-g.W*.07;
     const v=Math.max(.6,Math.min(1,(y-g.top)/(g.bot-g.top))),u=Math.max(0,Math.min(1,.5+(e.clientX-r.left-g.W/2)/(2*g.HW(v)))),now=performance.now();
-    if(L.pt)L.vel=L.vel*.5+((u-L.pad.u)/Math.max(.008,(now-L.pt)/1000))*.5;L.pt=now;L.pad={u,v}};
-  document.addEventListener("pointerdown",e=>{if(e.target.id==="ppc"){e.target.setPointerCapture(e.pointerId);mv(e)}});
+    if(L.pt){const dt=Math.max(.008,(now-L.pt)/1000);L.vel=L.vel*.5+((u-L.pad.u)/dt)*.5;L.vv=L.vv*.5+((v-L.pad.v)/dt)*.5}L.pt=now;L.pad={u,v};if(!ppRaf)ppStart()};
+  document.addEventListener("pointerdown",e=>{if(e.target.id==="ppc"){audio();try{e.target.setPointerCapture(e.pointerId)}catch(x){}mv(e)}});
+  document.addEventListener("touchmove",e=>{if(e.target.id==="ppc")e.preventDefault()},{passive:false});
   document.addEventListener("pointermove",mv,{passive:false})})();
 
 /* ----- Dessine, je devine : l'un dessine en direct, l'autre devine ; deux manches, chacun dessine une fois ----- */
@@ -2059,7 +2063,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-21.5";let updShown=false;
+const APP_V="2026-12-21.7";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
