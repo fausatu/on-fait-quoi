@@ -168,6 +168,31 @@ input:focus{border-color:var(--color-primary);outline:none}
 .score .end-r{margin-left:auto;display:flex;gap:var(--space-1-5);font-size:var(--font-size-lg);font-weight:var(--font-weight-semibold)}.score i{font-style:normal;color:var(--color-text-muted)}.score .w{color:var(--color-primary)}.score .l{color:var(--color-text-muted)}
 .label+.rows,.sec+.rows{margin-top:calc(-1 * var(--space-1-5))}.sec{display:flex;align-items:baseline;margin-top:var(--space-1)}.sec button{margin-left:auto;background:none;min-height:0;padding:0;font-size:var(--font-size-sm);font-weight:var(--font-weight-regular);color:var(--color-primary)}
 .rc{display:flex;align-items:center;gap:var(--space-6);min-height:var(--size-row-sm);font-size:var(--font-size-sm);border-bottom:var(--border-1) solid var(--color-line)}.rc:last-child{border-bottom:0}.rc>span:nth-child(2){flex:1}.rc small{color:var(--color-text-muted);font-size:var(--font-size-xs)}.rc .sic svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+/* historique par adversaire (cartes) + fiche du duo */
+.dstack{position:relative;height:526px;margin:var(--space-1) calc(var(--space-5) * -1) 0;touch-action:pan-y;user-select:none}
+.dback{position:absolute;width:285px;height:429px;border-radius:28px;background:var(--color-surface-2);border:var(--border-1) solid var(--color-line-strong);display:flex;align-items:flex-start;gap:var(--space-1-5);padding:15px 20px;font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-text-muted)}
+.dback .e{font-size:22px;line-height:27px}.dback b{line-height:27px;font-weight:inherit}
+.dback.b1{left:13px;top:0;transform:rotate(-2deg)}.dback.b2{left:36px;top:29px;transform:rotate(2deg)}
+.dcard{position:absolute;left:20px;top:86px;width:295px;height:440px;border-radius:28px;background:var(--color-surface);border:var(--border-2) solid var(--color-primary);box-shadow:var(--shadow-lg);padding:0;color:var(--color-text);display:block;text-align:center;transition:transform .2s}
+.dcard .n{position:absolute;left:16px;top:10px;text-align:left;font-size:18px;font-weight:var(--font-weight-semibold);color:var(--color-primary);line-height:22px}.dcard .n small{display:block;font-size:13px;font-weight:var(--font-weight-regular);color:var(--color-text-muted);line-height:16px;margin-top:2px}
+.dcard .n2{position:absolute;right:16px;bottom:14px;font-size:18px;font-weight:var(--font-weight-semibold);color:var(--color-primary)}
+.dcard .vsr{position:absolute;left:34px;top:108px;width:228px;height:104px}
+.dcard .vsr .av{position:absolute;top:0;width:104px;height:104px;font-size:60px;border:0}.dcard .vsr .av:first-child{left:0;background:var(--color-primary)!important}.dcard .vsr .av.o{right:0;background:var(--color-danger)!important}
+.dcard .vsb{position:absolute;left:78px;top:30px;width:73px;height:49px;border-radius:14px;background:var(--color-bg);border:var(--border-2) solid var(--color-primary);transform:rotate(-8deg);z-index:1;display:grid;place-items:center;font-size:24px;font-weight:var(--font-weight-semibold);color:var(--color-primary)}
+.dcard .nm{position:absolute;top:222px;width:104px;font-size:16px;font-weight:var(--font-weight-semibold)}.dcard .nm.a{left:34px}.dcard .nm.b{left:158px}
+.dcard .sc{position:absolute;left:0;right:0;top:270px;display:flex;justify-content:center;align-items:center;gap:11px;font-size:44px;font-weight:var(--font-weight-semibold);line-height:53px}
+.dsc .y,.dcard .y{color:var(--color-primary)}.dsc .c,.dcard .c{color:var(--color-danger)}.dcard .sc i,.dsc i{font-style:normal;color:var(--color-text-muted);font-size:24px}
+.dcard .t1{position:absolute;left:0;right:0;top:342px;font-size:14px;font-weight:var(--font-weight-regular)}.dcard .t2{position:absolute;left:0;right:0;top:366px;font-size:13px;font-weight:var(--font-weight-regular);color:var(--color-text-muted)}
+.dhint{text-align:center;font-size:13px;color:var(--color-text-muted);margin-top:24px}
+.dtop{position:relative;height:96px;border-radius:20px;background:var(--color-surface);border:var(--border-2) solid var(--color-primary);margin-top:var(--space-2)}
+.dtop .av{position:absolute;top:18px;width:56px;height:56px;font-size:32px;border:0}.dtop .av:first-child{left:12px;background:var(--color-primary)!important}.dtop .av.o{right:12px;background:var(--color-danger)!important}
+.dsc{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:36px;font-weight:var(--font-weight-bold);line-height:44px}.dsc i{font-size:20px}
+.dtop small{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:13px;color:var(--color-text-muted)}
+.dgame{margin-top:6px}.dgame>div{display:flex;justify-content:space-between;font-size:14px;font-weight:var(--font-weight-semibold);line-height:17px}.dgame>div span{color:var(--color-text-muted)}
+.dbar{display:flex;gap:4px;height:6px;margin:5px 0 12px}.dbar i{border-radius:999px;background:var(--color-primary)}.dbar i.c{background:var(--color-danger)}
+.dnight{display:flex;align-items:center;min-height:58px;border-radius:14px;background:var(--color-surface);padding:0 16px;margin-top:6px}.dnight span{flex:1;min-width:0}.dnight b{display:block;font-size:14px;line-height:17px}.dnight small{display:block;font-size:13px;color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
+.dnight em{font-style:normal;font-size:16px;font-weight:var(--font-weight-semibold);color:var(--color-text-muted);margin-left:12px}.dnight em.y{color:var(--color-primary)}.dnight em.c{color:var(--color-danger)}
+.dfiche .label{margin:18px 0 6px}
 .hist{flex:1;overflow:auto;min-height:var(--size-row-xl);display:flex;flex-direction:column}.hist .label{margin:var(--space-4) 0 var(--space-2)}.hist .label:first-child{margin-top:var(--space-1)}
 .hi{display:flex;align-items:center;gap:var(--space-4);min-height:var(--size-btn);position:relative}.hi::after{content:"";position:absolute;left:var(--space-hist-indent);right:0;bottom:0;height:var(--size-line);background:var(--color-line)}
 .hi>span:nth-child(2){flex:1}.hi b{display:block;font-weight:var(--font-weight-regular)}.hi small{display:block;font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:var(--space-0-5)}.hi em{font-style:normal;font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-primary)}
@@ -903,6 +928,7 @@ function render(){
   if(local.screen==="welcome"){top=hdr({logo:true,noav:true});v=vWelcome()}
   else if(local.screen==="profile"){top=hdr({back:"profileBack",title:"Ton perso",noav:true,nosnd:true});v=vProfile()}
   // le classement passe avant le salon : il s'ouvre aussi depuis l'écran d'accueil
+  else if(local.classement&&local.histAll){top=local.duoOpen?hdr({back:"duoClose",title:"Toi VS "+name(local.duoOpen),noav:true,nosnd:true}):hdr({back:"histClose",title:"Historique",noav:true,nosnd:true});v=local.duoOpen?vDuoFiche(local.duoOpen):vDuoCards()}
   else if(local.classement){top=local.hist?hdr({back:"histClose",title:"Historique",noav:true,nosnd:true}):hdr({back:"closeClass",title:"Classement"});v=local.hist?vHist():vClassement()}
   else if(local.screen==="lobby"){top=hdr({me:true,noav:true});v=vLobby()}
   else if(G){
@@ -1089,6 +1115,9 @@ XG.rx={title:"Duel de réflexes",short:"Réflexes",sname:"le duel de réflexes",
 function rxLocal(Q){if(!local.rx||local.rx.id!==Q.id){local.rx={id:Q.id,go:performance.now()+Q.delay};
   clearTimeout(local.rxT);local.rxT=setTimeout(()=>{if(G&&G.screen==="rx"&&G.rx&&G.rx.id===Q.id&&!G.rx.done){render();beep(880,0,.12,.14);buzz(60)}},Q.delay+5)}return local.rx}
 // appui au toucher (pas au relâché) pour un temps de réaction juste
+// glisser sur les cartes de l'historique pour changer d'adversaire
+{let sx=null;document.addEventListener("pointerdown",e=>{sx=e.target.closest("#dstack")?e.clientX:null},{passive:true});
+ document.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)<40)return;local.duoSwiped=true;setTimeout(()=>local.duoSwiped=false,350);local.duoI=(local.duoI||0)+(dx<0?1:-1);render()},{passive:true})}
 document.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-pd="rx"]');if(!b||!G||!G.rx||G.rx.done||G.rx.t[me.id]!=null)return;
   e.preventDefault();const L=rxLocal(G.rx),now=performance.now();
   if(now<L.go)act("rx:tap",{by:me.id,early:true});else act("rx:tap",{by:me.id,ms:Math.round(now-L.go)})});
@@ -1694,15 +1723,48 @@ function vClassement(){
   <div class="sec"><p class="label">Dernières soirées</p>${H.length?`<button data-a="histAll">Tout voir</button>`:""}</div>
   ${recent.length?`<div class="rows recent">${recent.map(e=>{const p=histParts(e);return`<div class="rc"><span class="sic" style="color:${histCol(e)}">${ic(histIc(e),"s")}</span><span>${esc(e.kind==="soiree"?(p.s||p.t):p.t)}</span><small>${fmtDay(e.ts)}</small></div>`}).join("")}</div>`:`<p class="small">Rien pour l'instant. Lancez la roue !</p>`}`;
 }
+/* ----- historique par adversaire : une carte par personne avec qui j'ai joué ----- */
+const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+function duoStats(o){
+  const H=myHist([me.id,o]),pts=id=>H.reduce((s,e)=>s+((e.pts||{})[id]||0),0);
+  const days=[];H.forEach(e=>{if(!days.some(d=>sameDay(d[0].ts,e.ts)))days.push([e]);else days.find(d=>sameDay(d[0].ts,e.ts)).push(e)});
+  return{H,a:pts(me.id),b:pts(o),days,last:H.length?H[0].ts:0};
+}
+const lastLbl=ts=>{const d=dayLbl(ts);return d==="hier soir"?"hier":d};
+function vDuoCards(){
+  const ps=partnerIds();if(!ps.length)return`<p class="small">Rien pour l'instant. Joue une partie !</p>`;
+  const i=((local.duoI||0)%ps.length+ps.length)%ps.length,o=ps[i],S=duoStats(o),diff=S.a-S.b,nb=S.days.length;
+  const back=[1,2].map(k=>ps.length>k?ps[(i+k)%ps.length]:null).filter(Boolean).reverse();
+  return`<div class="dstack" id="dstack">${back.map((b,k)=>`<div class="dback b${back.length-k}"><span class="e">${esc(people(b).av)}</span><b>Toi VS ${esc(name(b))}</b></div>`).join("")}
+  <button class="dcard" data-a="duoOpen" data-v="${esc(o)}"><div class="n">${nb}<small>soirée${nb>1?"s":""}</small></div>
+    <div class="vsr">${avEl(me.id)}<div class="vsb">VS</div>${avEl(o,"o")}</div>
+    <span class="nm a">Toi</span><span class="nm b">${esc(name(o))}</span>
+    <div class="sc"><b class="y">${S.a}</b><i>–</i><b class="c">${S.b}</b></div>
+    <div class="t1">${diff>0?`Tu mènes de ${diff} point${diff>1?"s":""}`:diff<0?`${esc(name(o))} mène de ${-diff} point${diff<-1?"s":""}`:"Égalité"}</div>
+    <div class="t2">${S.last?"Dernière soirée : "+lastLbl(S.last):""}</div><div class="n2">${nb}</div></button></div>
+  <p class="dhint">Touche la carte pour l'ouvrir${ps.length>1?" · glisse pour changer":""}</p>`;
+}
+function vDuoFiche(o){
+  const S=duoStats(o),H=S.H,nb=S.days.length;
+  const won=(id,g)=>H.filter(e=>g==="pari"?e.kind==="pari"&&(e.pts||{})[id]:e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:histWinner(e)===id)).length;
+  const gs=[...new Set(H.filter(e=>e.kind==="game").map(e=>e.game))].map(g=>[g,GAMES[g]||(XG[g]&&XG[g].title)||"Jeu"]);
+  if(H.some(e=>e.kind==="pari"))gs.push(["pari","Paris de la roue"]);
+  const rows=gs.map(([g,l])=>[l,won(me.id,g),won(o,g)]).sort((x,y)=>(y[1]+y[2])-(x[1]+x[2])).slice(0,5);
+  const dl=ts=>{const d=new Date(ts),t=new Date();if(sameDay(ts,t))return"Aujourd'hui";if(sameDay(ts,Date.now()-864e5))return"Hier";if(Date.now()-ts<6*864e5){const w=d.toLocaleDateString("fr-FR",{weekday:"long"});return w[0].toUpperCase()+w.slice(1)}return fmtDay(ts)};
+  const nights=S.days.slice(0,3).map(d=>{const a=d.reduce((s,e)=>s+((e.pts||{})[me.id]||0),0),b=d.reduce((s,e)=>s+((e.pts||{})[o]||0),0);
+    const what=[...new Set([...d.filter(e=>e.kind==="soiree"),...d.filter(e=>e.kind!=="soiree").reverse()].map(e=>e.kind==="soiree"?(x=>x.slice(-2+(x.length<3)).join(" "))(e.text.replace(/^Soirée : /,"").split(" → ")):e.kind==="pari"?"Paris":GAMES[e.game]||(XG[e.game]&&XG[e.game].title)||"Jeu"))].join(" · ");
+    return`<div class="dnight"><span><b>${esc(dl(d[0].ts))}</b><small>${esc(what)}</small></span><em class="${a>b?"y":a<b?"c":""}">${a} – ${b}</em></div>`}).join("");
+  return`<div class="dfiche"><div class="dtop">${avEl(me.id)}<div class="dsc"><b class="y">${S.a}</b><i>–</i><b class="c">${S.b}</b></div>${avEl(o,"o")}<small>${nb} soirée${nb>1?"s":""} ensemble</small></div>
+  ${rows.length?`<p class="label">Par jeu</p>${rows.map(([l,a,b])=>`<div class="dgame"><div>${esc(l)}<span>${a} – ${b}</span></div><div class="dbar">${a||!b?`<i style="flex:${a||1}"></i>`:""}${b||!a?`<i class="c" style="flex:${b||1}"></i>`:""}</div></div>`).join("")}`:""}
+  ${nights?`<p class="label">Dernières soirées</p>${nights}`:""}</div>`;
+}
 const HF=[["","Tout"],["soiree","Soirées"],["game","Jeux"],["pari","Paris"]];
 function vHist(){
-  // dans une partie : seulement le duo ; depuis l'écran Créer / Rejoindre : tous mes adversaires
-  const all=local.histAll,ds=all?histDuos():null,vs=e=>{const d=ds[db.hist.indexOf(e)],o=d&&d.find(i=>i!==me.id);return o?"avec "+name(o):""};
-  const f=local.hf||"",items=myHist(all?null:duoIds()).filter(e=>!f||e.kind===f).slice(0,60);
+  const f=local.hf||"",items=myHist(duoIds()).filter(e=>!f||e.kind===f).slice(0,60);
   const day=ts=>{const d=new Date(ts),t=new Date();if(d.toDateString()===t.toDateString())return"Aujourd'hui";if(d.toDateString()===new Date(Date.now()-864e5).toDateString())return"Hier";return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"})};
   let last="",h="";
   for(const e of items){const d=day(e.ts);if(d!==last){h+=`<p class="label">${esc(d)}</p>`;last=d}
-    const p=histParts(e);h+=`<div class="hi"><span class="sic" style="color:${histCol(e)}">${ic(histIc(e))}</span><span><b>${esc(p.t)}</b><small>${esc(all&&!p.t.includes(vs(e).slice(5)||"\u0000")?[vs(e),p.s].filter(Boolean).join(" · "):p.s)}</small></span>${p.pts?`<em>${esc(p.pts)}</em>`:""}</div>`}
+    const p=histParts(e);h+=`<div class="hi"><span class="sic" style="color:${histCol(e)}">${ic(histIc(e))}</span><span><b>${esc(p.t)}</b><small>${esc(p.s)}</small></span>${p.pts?`<em>${esc(p.pts)}</em>`:""}</div>`}
   return`<div class="chips start">${HF.map(([k,l])=>`<button class="chip${f===k?" on":""}" data-a="hf" data-v="${k}">${l}</button>`).join("")}</div>
   ${items.length?`<div class="hist">${h}</div>`:`<p class="small">Rien ici pour l'instant.</p>`}`;
 }
@@ -1744,8 +1806,10 @@ document.addEventListener("click",e=>{
     case "snd":muted=!muted;LS.set("muet",muted);if(!muted){audio();beep(880,0,.1,.12);buzz(30)}toast(muted?"🔇 Son et vibrations coupés":"🔊 Son et vibrations remis",false,1600);render();break;
     case "closeClass":local.classement=false;local.hist=false;render();break;
     case "histAll":local.hist=true;local.histAll=false;local.hf="";render();break;
-    case "histClose":if(local.histAll){local.classement=false;local.histAll=false}local.hist=false;render();break;
-    case "histLobby":local.classement=true;local.hist=true;local.histAll=true;local.hf="";render();scrollTo(0,0);break;
+    case "histClose":if(local.histAll){local.classement=false;local.histAll=false;local.duoOpen=null}local.hist=false;render();break;
+    case "histLobby":local.classement=true;local.histAll=true;local.duoOpen=null;local.duoI=0;render();scrollTo(0,0);break;
+    case "duoOpen":if(local.duoSwiped){local.duoSwiped=false;break}local.duoOpen=v;render();scrollTo(0,0);break;
+    case "duoClose":local.duoOpen=null;render();break;
     case "hf":local.hf=v||"";render();break;
     case "profileBack":local.screen=local.code&&G?"room":me.name?"lobby":"welcome";render();break;
     case "betOpen":local.betOpen=true;render();break;
