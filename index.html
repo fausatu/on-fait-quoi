@@ -1401,8 +1401,8 @@ XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--
     skip(Q,d){if(Q.done||Q.turn!==d.by||d.k!==Q.k)return false;Q.k++;Q.turn=other(d.by);if(d.by===me.id)toast("Temps écoulé")}},
   act:{pick(Q,v){act("tow:pick",{key:v})}},
   view(Q){const o=other(me.id);
-    if(!Q.key){requestAnimationFrame(towPaint);const dn=G.towDone||{};
-      return`<h2 class="towpick">Choisis ta tour</h2><div class="cwcards towcards">${Object.entries(TOWS).map(([k,T])=>`<button class="cwcard towcard" data-a="tow:pick" data-v="${k}"><canvas class="towpv" data-k="${k}" aria-hidden="true"></canvas>${dn[k]?'<span class="tagc done">Gagnée</span>':""}<b>${T.n}</b><small>${T.info}</small></button>`).join("")}</div>`}
+    if(!Q.key){requestAnimationFrame(towPaint);
+      return`<h2 class="towpick">Choisis ta tour</h2><div class="cwcards towcards">${Object.entries(TOWS).map(([k,T])=>`<button class="cwcard towcard" data-a="tow:pick" data-v="${k}"><canvas class="towpv" data-k="${k}" aria-hidden="true"></canvas><b>${T.n}</b><small>${T.info}</small></button>`).join("")}</div>`}
     if(Q.done&&local.towEnd===Q.id){const st=Q.stars[me.id]||0;
       return endView(Q.winner,(Q.winner===me.id?3:0)+st,"tow",Q.fell.by===me.id?"La tour est tombée quand tu as retiré ton bloc":`La tour est tombée sur ${esc(name(o))}`)}
     if(Q.done&&local.towWait!==Q.id){local.towWait=Q.id;local.towFall={id:Q.id,t0:performance.now()};towAnim();setTimeout(()=>{local.towEnd=Q.id;render()},1700)}
