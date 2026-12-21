@@ -193,6 +193,17 @@ input:focus{border-color:var(--color-primary);outline:none}
 .dnight{display:flex;align-items:center;min-height:58px;border-radius:14px;background:var(--color-surface);padding:0 16px;margin-top:6px}.dnight span{flex:1;min-width:0}.dnight b{display:block;font-size:14px;line-height:17px}.dnight small{display:block;font-size:13px;color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
 .dnight em{font-style:normal;font-size:16px;font-weight:var(--font-weight-semibold);color:var(--color-text-muted);margin-left:12px}.dnight em.y{color:var(--color-primary)}.dnight em.c{color:var(--color-danger)}
 .dfiche .label{margin:18px 0 6px}
+/* classement général : tous les joueurs, moi compris, par points total */
+.rkTop{display:flex;flex-direction:column;align-items:center;margin-top:var(--space-1)}
+.rkTop .cr{color:var(--color-primary);height:34px}.rkTop .cr svg{width:34px;height:34px}
+.rkTop .av{width:104px;height:104px;font-size:60px;margin-top:0}.rkTop b{font-size:18px;font-weight:var(--font-weight-semibold);margin-top:8px}.rkTop strong{font-size:26px;font-weight:var(--font-weight-bold);color:var(--color-primary);line-height:30px}
+.rkList{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.rk{display:flex;align-items:center;min-height:58px;border-radius:16px;background:var(--color-surface);padding:0 16px;flex:none}.rk.me{border:var(--border-2) solid var(--color-primary)}
+.rk>i{font-style:normal;width:26px;font-size:18px;font-weight:var(--font-weight-semibold);color:var(--color-text-muted)}.rk.first>i{color:var(--color-primary)}
+.rk .aw{position:relative}.rk .av{width:40px;height:40px;font-size:24px}.rk .aw .cr{position:absolute;left:12px;top:-12px;color:var(--color-primary)}.rk .aw .cr svg{width:16px;height:16px}
+.rk span{flex:1;margin-left:12px;font-size:16px;font-weight:var(--font-weight-semibold)}.rk em{font-style:normal;font-size:18px;font-weight:var(--font-weight-semibold)}.rk.me em{color:var(--color-primary)}
+.av.mey{background:var(--color-primary)!important}
+.rkHint{text-align:center;font-size:13px;color:var(--color-text-muted);margin-top:12px}
 .hist{flex:1;overflow:auto;min-height:var(--size-row-xl);display:flex;flex-direction:column}.hist .label{margin:var(--space-4) 0 var(--space-2)}.hist .label:first-child{margin-top:var(--space-1)}
 .hi{display:flex;align-items:center;gap:var(--space-4);min-height:var(--size-btn);position:relative}.hi::after{content:"";position:absolute;left:var(--space-hist-indent);right:0;bottom:0;height:var(--size-line);background:var(--color-line)}
 .hi>span:nth-child(2){flex:1}.hi b{display:block;font-weight:var(--font-weight-regular)}.hi small{display:block;font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:var(--space-0-5)}.hi em{font-style:normal;font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-primary)}
@@ -354,7 +365,7 @@ input[type=range]::-moz-range-thumb{width:var(--size-icon);height:var(--size-ico
 .rbtn{width:var(--size-react);height:var(--size-react);min-height:0;padding:0;border-radius:50%;background:var(--color-surface-deep);color:var(--color-primary);box-shadow:var(--shadow-sm)}.rbtn svg{width:var(--size-icon-xl);height:var(--size-icon-xl)}
 .rpanel{display:none;background:var(--color-surface);border-radius:var(--radius-full);height:var(--size-react);padding:0 var(--space-4);gap:var(--space-5);align-items:center;box-shadow:var(--shadow-sm)}
 #reacts.open .rpanel{display:flex}
-.rpanel button{background:none;width:var(--size-avatar-sm);height:var(--size-avatar-sm);min-height:0;padding:0}.rpanel svg{width:var(--size-chip);height:var(--size-chip)}.fly svg{width:var(--size-icon-2xl);height:var(--size-icon-2xl)}
+.rpanel button{background:none;font-size:26px;line-height:1;touch-action:manipulation;width:var(--size-avatar-sm);height:var(--size-avatar-sm);min-height:0;padding:0}.rpanel svg{width:var(--size-chip);height:var(--size-chip)}.fly svg{width:var(--size-icon-2xl);height:var(--size-icon-2xl)}
 .fly{position:fixed;bottom:var(--space-fly-bottom);font-size:var(--font-size-5xl);z-index:6;pointer-events:none;animation:fly 1.8s ease-out forwards}to{transform:translateY(-60vh) scale(1.4);opacity:0}
 #toast{position:fixed;left:var(--space-5);right:var(--space-5);top:calc(var(--space-3) + env(safe-area-inset-top));z-index:7;display:flex;flex-direction:column;gap:var(--space-2-5);align-items:center;pointer-events:none}
 .t{display:flex;align-items:center;gap:var(--space-3);width:100%;max-width:var(--size-sheet-max);min-height:var(--size-btn-sm);background:var(--color-surface-2);border-radius:var(--radius-full);padding:0 var(--space-5) 0 18px;font-weight:var(--font-weight-medium);font-size:var(--font-size-sm);box-shadow:var(--shadow-lg)}
@@ -492,7 +503,7 @@ addEventListener("pointerdown",audio,{once:false,passive:true});
 /* ================= Toasts, émojis, confettis ================= */
 function toast(txt,bad,ms){const d=document.createElement("div");d.className="t"+(bad?" bad":"");const clean=String(txt).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/\s+/g," ").trim();
   d.innerHTML=ic(bad?"alert":/pari/i.test(clean)?"target":"check")+`<span>${esc(clean)}</span>`;const T=$("toast");T.appendChild(d);while(T.children.length>2)T.firstChild.remove();setTimeout(()=>d.remove(),ms||3200)}
-function fly(e,mine){const d=document.createElement("div");d.className="fly";const k=REACT_IC[e];if(k){d.innerHTML=ic(k[0]);d.style.color=k[1]}else d.textContent=e;d.style.left=(15+Math.random()*70)+"vw";if(mine)d.style.fontSize="30px";document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
+function fly(e,mine){const d=document.createElement("div");d.className="fly";d.textContent=e;d.style.left=(15+Math.random()*70)+"vw";if(mine)d.style.fontSize="30px";document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
 const cc=$("confetti"),cx=cc.getContext("2d");let craf=0;
 function confetti(){
   if(reduced())return;const w=innerWidth,h=innerHeight,d=devicePixelRatio||1;cc.width=w*d;cc.height=h*d;cx.setTransform(d,0,0,d,0,0);
@@ -942,6 +953,7 @@ function render(){
   if(local.screen==="welcome"){top=hdr({logo:true,noav:true});v=vWelcome()}
   else if(local.screen==="profile"){top=hdr({back:"profileBack",title:"Ton perso",noav:true,nosnd:true});v=vProfile()}
   // le classement passe avant le salon : il s'ouvre aussi depuis l'écran d'accueil
+  else if(local.classement&&local.rankAll){top=hdr({back:"closeClass",title:"Classement",noav:true,nosnd:true});v=vRankAll()}
   else if(local.classement&&local.histAll){top=local.duoOpen?hdr({back:"duoClose",title:"Toi VS "+name(local.duoOpen),noav:true,nosnd:true}):hdr({back:"histClose",title:"Historique",noav:true,nosnd:true});v=local.duoOpen?vDuoFiche(local.duoOpen):vDuoCards()}
   else if(local.classement){top=local.hist?hdr({back:"histClose",title:"Historique",noav:true,nosnd:true}):hdr({back:"closeClass",title:"Classement"});v=local.hist?vHist():vClassement()}
   else if(local.screen==="lobby"){top=hdr({me:true,noav:true});v=vLobby()}
@@ -979,7 +991,7 @@ function render(){
   setHTML($("viewTop"),vt);setHTML($("view"),v);
   $("wheelBox").hidden=!wheel;$("reacts").hidden=!reacts;
   if(!reacts)$("reacts").classList.remove("open");
-  if(reacts&&!$("reacts").children.length)$("reacts").innerHTML=`<div class="rpanel">${REACTS.map(e=>`<button data-a="react" data-v="${e}" aria-label="Envoyer une réaction" style="color:${REACT_IC[e][1]}">${ic(REACT_IC[e][0])}</button>`).join("")}</div><button class="rbtn" data-a="reacts" aria-label="Réactions">${ic("smile")}</button>`;
+  if(reacts&&!$("reacts").children.length)$("reacts").innerHTML=`<div class="rpanel">${REACTS.map(e=>`<button data-a="react" data-v="${e}" aria-label="Envoyer ${e}">${e}</button>`).join("")}</div><button class="rbtn" data-a="reacts" aria-label="Réactions">${ic("smile")}</button>`;
   if(wheel){
     const R=G.roue,n=node(),mine=R.turn===me.id;
     $("q").textContent=R.spinning?`${name(R.spinner)} tourne…`:mine?"À toi de tourner":`À ${name(R.turn)} de tourner`;
@@ -1049,7 +1061,7 @@ function vLobby(){
     <label class="codein">${codeBoxes(drafts.jcode)}<input id="jcode" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(drafts.jcode??"")}" aria-label="Code de la partie"></label>
     <button class="soft" data-a="join">Rejoindre</button>
     <div class="spacer"></div>
-    <div class="links"><button data-a="histLobby">${ic("clock","s y")} Historique</button></div>`;
+    <div class="links"><button data-a="histLobby">${ic("clock","s y")} Historique</button><button data-a="rankAll">${ic("crown","s y")} Classement</button></div>`;
 }
 function vWait(){
   const o=others()[0],shareUrl=location.origin+location.pathname+"#"+local.code;
@@ -1779,6 +1791,16 @@ function vDuoFiche(o){
   ${rows.length?`<p class="label">Par jeu</p>${rows.map(([l,a,b])=>`<div class="dgame"><div>${esc(l)}<span>${a} – ${b}</span></div><div class="dbar">${a||!b?`<i style="flex:${a||1}"></i>`:""}${b||!a?`<i class="c" style="flex:${b||1}"></i>`:""}</div></div>`).join("")}`:""}
   ${nights?`<p class="label">Dernières soirées</p>${nights}`:""}</div>`;
 }
+function vRankAll(){
+  const mineAll=myHist(null),tot=id=>id===me.id?mineAll.reduce((s,e)=>s+((e.pts||{})[me.id]||0),0):myHist([me.id,id]).reduce((s,e)=>s+((e.pts||{})[id]||0),0);
+  const L=[me.id,...partnerIds()].map(id=>({id,p:tot(id)})).sort((a,b)=>b.p-a.p||(a.id===me.id?-1:b.id===me.id?1:0));
+  const nm=id=>id===me.id?"Toi":name(id),avOf=(id,cls)=>id===me.id?avEl(id,"mey"+(cls?" "+cls:"")):avEl(id,cls);
+  const top=L[0];
+  return`<div class="rkTop"><div class="cr">${ic("crown")}</div>${avOf(top.id)}<b>${esc(nm(top.id))}</b><strong>${top.p} point${top.p>1?"s":""}</strong></div>
+  <p class="label">Tous les joueurs</p>
+  <div class="rkList">${L.map((x,i)=>`<div class="rk${x.id===me.id?" me":""}${i?"":" first"}"><i>${i+1}</i><div class="aw">${i?"":`<div class="cr">${ic("crown")}</div>`}${avOf(x.id)}</div><span>${esc(nm(x.id))}</span><em>${x.p} pts</em></div>`).join("")}</div>
+  <p class="rkHint">Points gagnés avec tous les joueurs</p>`;
+}
 const HF=[["","Tout"],["soiree","Soirées"],["game","Jeux"],["pari","Paris"]];
 function vHist(){
   const f=local.hf||"",items=myHist(duoIds()).filter(e=>!f||e.kind===f).slice(0,60);
@@ -1825,7 +1847,8 @@ document.addEventListener("click",e=>{
       if(navigator.share)navigator.share({title:"On fait quoi ?",text:"Rejoins ma partie, code "+local.code,url:v}).catch(()=>{});break;
     case "classement":local.classement=true;render();scrollTo(0,0);break;
     case "snd":muted=!muted;LS.set("muet",muted);if(!muted){audio();beep(880,0,.1,.12);buzz(30)}toast(muted?"🔇 Son et vibrations coupés":"🔊 Son et vibrations remis",false,1600);render();break;
-    case "closeClass":local.classement=false;local.hist=false;render();break;
+    case "closeClass":local.classement=false;local.hist=false;local.rankAll=false;render();break;
+    case "rankAll":local.classement=true;local.rankAll=true;local.histAll=false;render();scrollTo(0,0);break;
     case "histAll":local.hist=true;local.histAll=false;local.hf="";render();break;
     case "histClose":if(local.histAll){local.classement=false;local.histAll=false;local.duoOpen=null}local.hist=false;render();break;
     case "histLobby":local.classement=true;local.histAll=true;local.duoOpen=null;local.duoI=0;render();scrollTo(0,0);break;
@@ -1843,7 +1866,7 @@ document.addEventListener("click",e=>{
     case "quitToo":act("screen",{s:"home"});break;
     case "backToGame":act("back",{by:me.id});break;
     case "newNight":act("newNight",{first:G.players[rnd(2)]});break;
-    case "react":act("react",{e:v});$("reacts").classList.remove("open");break;
+    case "react":act("react",{e:v});break; // le panneau reste ouvert : on peut en envoyer plusieurs
     case "reacts":$("reacts").classList.toggle("open");break;
     case "bet":if(!v)return;local.betOpen=false;local.betPick="";act("bet",{by:me.id,l:v});break;
     case "betPick":local.betPick=v;render();break;
@@ -1894,7 +1917,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-21.2";let updShown=false;
+const APP_V="2026-12-21.3";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
