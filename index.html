@@ -1669,7 +1669,9 @@ XG.dd={title:"Dessine, je devine",hdr:"Dessine, je devine",short:"Dessine",sname
     ink(Q,v){local.ddInk=+v;render()}},
   view(Q){const o=other(me.id);
     if(Q.done){const a=Q.sc[me.id]||0,b=Q.sc[o]||0;return endView(Q.winner,endPts("dd",Q.winner),"dd",`${a} – ${b}`)}
-    const L=Q.last;if(L&&local.ddSeen!==Q.r+":"+L.word){if(!local.ddLastT||local.ddLastK!==Q.r){local.ddLastK=Q.r;local.ddLastT=performance.now();setTimeout(()=>{local.ddSeen=Q.r+":"+L.word;render()},2600)}
+    // « C'était … » reste 2,6 s, compté à part pour chaque partie et chaque manche
+    const L=Q.last,lk=Q.id+":"+Q.r;if(L&&local.ddLastK!==lk){local.ddLastK=lk;local.ddLastT=performance.now();setTimeout(render,2700)}
+    if(L&&performance.now()-local.ddLastT<2600){
       return`<div class="ddmid"><p class="label">C'était</p><h2 class="ddword">${esc(L.word.toUpperCase())}</h2><p class="small">${L.by?`${L.by===me.id?"Tu as":esc(name(L.by))+" a"} trouvé en ${Math.round(L.ms/1000)} s · +${L.pts} pt${L.pts>1?"s":""}`:"Personne n'a trouvé"}</p></div>`}
     const draw=Q.drawer===me.id;
     if(!Q.word){if(!draw)return`<div class="ddmid"><p class="label">Manche ${Q.r+1}</p><h2>${esc(name(o))} choisit un mot…</h2></div>`;
@@ -2063,7 +2065,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-21.7";let updShown=false;
+const APP_V="2026-12-21.9";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
