@@ -364,7 +364,9 @@ input[type=range]::-moz-range-thumb{width:var(--size-icon);height:var(--size-ico
 #reacts{position:fixed;right:calc(var(--space-5) + env(safe-area-inset-right));bottom:calc(var(--space-reacts-bottom) + env(safe-area-inset-bottom));display:flex;align-items:center;gap:var(--space-5);z-index:4}
 .rbtn{width:var(--size-react);height:var(--size-react);min-height:0;padding:0;border-radius:50%;background:var(--color-surface-deep);color:var(--color-primary);box-shadow:var(--shadow-sm)}.rbtn svg{width:var(--size-icon-xl);height:var(--size-icon-xl)}
 .rpanel{display:none;background:var(--color-surface);border-radius:var(--radius-full);height:var(--size-react);padding:0 var(--space-4);gap:var(--space-5);align-items:center;box-shadow:var(--shadow-sm)}
-#reacts.open .rpanel{display:flex}
+#reacts.open .rpanel{display:flex}.rpanel .rsep{width:1px;height:28px;background:var(--color-line-strong);opacity:.6}
+body[data-s=mg] #reacts,body[data-s=mm] #reacts,body[data-s=p4] #reacts{bottom:calc(var(--space-5) + env(safe-area-inset-bottom))}
+body.rx[data-s=mg] .mgch{justify-content:flex-start;gap:var(--space-3)}body.rx[data-s=mm] .mmrec{padding-right:calc(var(--size-react) + var(--space-3))}
 .rpanel button{background:none;font-size:26px;line-height:1;touch-action:manipulation;width:var(--size-avatar-sm);height:var(--size-avatar-sm);min-height:0;padding:0}.rpanel svg{width:var(--size-chip);height:var(--size-chip)}.fly svg{width:var(--size-icon-2xl);height:var(--size-icon-2xl)}
 .fly{position:fixed;bottom:var(--space-fly-bottom);font-size:var(--font-size-5xl);z-index:6;pointer-events:none;animation:fly 1.8s ease-out forwards}to{transform:translateY(-60vh) scale(1.4);opacity:0}
 #toast{position:fixed;left:var(--space-5);right:var(--space-5);top:calc(var(--space-3) + env(safe-area-inset-top));z-index:7;display:flex;flex-direction:column;gap:var(--space-2-5);align-items:center;pointer-events:none}
@@ -458,7 +460,7 @@ const DEF={l:"Ce soir",q:"Qu'est-ce qu'on fait ce soir ?",c:[
 ]};
 const DEFIS=["Le perdant du prochain jeu fait la vaisselle","10 minutes sans téléphone, pour les deux","{autre} choisit le snack de la soirée","{joueur} doit tout faire avec la main gauche pendant 10 min","Le prochain qui râle perd son veto","{autre} choisit la musique jusqu'à la fin de la soirée","Pierre-feuille-ciseaux : le perdant sert les boissons toute la soirée","{joueur} raconte sa pire honte de la semaine","Le perdant du prochain jeu offre le dessert la prochaine fois","{joueur} imite {autre} pendant 30 secondes"];
 const TAUNTS=["{n}, rabat-joie de service, a utilisé son veto","Veto ! {n} fait sa diva","{n} a dit non. Évidemment.","{n} sort son joker. Courage à toi.","Alerte rabat-joie : {n} a mis son veto","{n} refuse. On respecte… ou pas","{n} a peur de l'aventure : veto"];
-const REACTS=["😂","😱","❤️","🔥"];
+const REACTS=["😜","😂","👏","🤗"]; // 2 pour narguer, 2 pour soutenir
 const REACT_IC={"😂":["laugh","var(--color-primary)"],"😱":["wow","var(--color-wheel-4)"],"❤️":["heart","var(--color-wheel-6)"],"🙏":["heart","var(--color-wheel-6)"],"🔥":["flame","var(--color-danger)"]};
 
 /* ================= Outils ================= */
@@ -503,7 +505,9 @@ addEventListener("pointerdown",audio,{once:false,passive:true});
 /* ================= Toasts, émojis, confettis ================= */
 function toast(txt,bad,ms){const d=document.createElement("div");d.className="t"+(bad?" bad":"");const clean=String(txt).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/\s+/g," ").trim();
   d.innerHTML=ic(bad?"alert":/pari/i.test(clean)?"target":"check")+`<span>${esc(clean)}</span>`;const T=$("toast");T.appendChild(d);while(T.children.length>2)T.firstChild.remove();setTimeout(()=>d.remove(),ms||3200)}
-function fly(e,mine){const d=document.createElement("div");d.className="fly";d.textContent=e;d.style.left=(15+Math.random()*70)+"vw";if(mine)d.style.fontSize="30px";document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
+// un appui = une rafale de 6 emojis (un seul message envoyé)
+function fly(e,mine){const x0=15+Math.random()*60;for(let k=0;k<6;k++)setTimeout(()=>{const d=document.createElement("div");d.className="fly";d.textContent=e;
+  d.style.left=Math.min(88,Math.max(4,x0+(Math.random()*24-12)))+"vw";d.style.fontSize=Math.round((mine?24:34)+Math.random()*16)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1900)},k*90)}
 const cc=$("confetti"),cx=cc.getContext("2d");let craf=0;
 function confetti(){
   if(reduced())return;const w=innerWidth,h=innerHeight,d=devicePixelRatio||1;cc.width=w*d;cc.height=h*d;cx.setTransform(d,0,0,d,0,0);
@@ -991,7 +995,7 @@ function render(){
   setHTML($("viewTop"),vt);setHTML($("view"),v);
   $("wheelBox").hidden=!wheel;$("reacts").hidden=!reacts;
   if(!reacts)$("reacts").classList.remove("open");
-  if(reacts&&!$("reacts").children.length)$("reacts").innerHTML=`<div class="rpanel">${REACTS.map(e=>`<button data-a="react" data-v="${e}" aria-label="Envoyer ${e}">${e}</button>`).join("")}</div><button class="rbtn" data-a="reacts" aria-label="Réactions">${ic("smile")}</button>`;
+  if(reacts&&!$("reacts").children.length)$("reacts").innerHTML=`<div class="rpanel">${REACTS.map((e,i)=>`${i===2?'<i class="rsep"></i>':""}<button data-a="react" data-v="${e}" aria-label="Envoyer ${e}">${e}</button>`).join("")}</div><button class="rbtn" data-a="reacts" aria-label="Réactions">${ic("smile")}</button>`;
   if(wheel){
     const R=G.roue,n=node(),mine=R.turn===me.id;
     $("q").textContent=R.spinning?`${name(R.spinner)} tourne…`:mine?"À toi de tourner":`À ${name(R.turn)} de tourner`;
@@ -1159,7 +1163,7 @@ document.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-pd="
 const L3=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const line3=a=>L3.find(l=>a[l[0]]&&a[l[0]]!=="d"&&a[l[0]]===a[l[1]]&&a[l[0]]===a[l[2]]);
 const mgX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>',mgO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>';
-XG.mg={title:"Morpion géant",short:"Morpion géant",sname:"le morpion géant",icon:"grid9",col:"var(--color-wheel-5)",sub:"9 morpions en un",ff:true,noReacts:true,
+XG.mg={title:"Morpion géant",short:"Morpion géant",sname:"le morpion géant",icon:"grid9",col:"var(--color-wheel-5)",sub:"9 morpions en un",ff:true,
   init:d=>({id:d.id,turn:d.first,b:Array(81).fill(null),w:Array(9).fill(null),next:null,n:0,done:false,winner:null,line:null}),
   done:Q=>Q.done,over:Q=>Q.done&&local.mgEnd===Q.id,turn:Q=>Q.done?null:Q.turn,
   on:{play(Q,d){const sg=Math.floor(d.i/9);if(Q.done||Q.turn!==d.by||d.n!==Q.n||Q.b[d.i]||Q.w[sg]||(Q.next!=null&&Q.next!==sg))return false;
@@ -1182,9 +1186,9 @@ XG.mg={title:"Morpion géant",short:"Morpion géant",sname:"le morpion géant",i
       return`<div class="sg${on?" on":""}${w==="d"?" draw":""}${Q.done?" dim":""}">${Q.b.slice(sg*9,sg*9+9).map((p,k)=>`<button data-a="mg:play" data-v="${sg*9+k}" ${mine&&on&&!p?"":"disabled"} aria-label="Grille ${sg+1}, case ${k+1}">${mk(p)}</button>`).join("")}</div>`}).join("");
     const cnt=id=>Q.w.filter(x=>x===id).length,cm=cnt(me.id),co=cnt(o);
     const title=Q.done?(Q.winner===me.id?"Tu as gagné !":Q.winner?esc(name(o))+" a gagné":"Égalité !"):mine?"À toi de jouer":"Au tour de "+esc(name(o));
-    const sub=Q.done?"":Q.next==null?(mine?"Joue où tu veux":esc(name(o))+" joue où il veut"):(mine?"Joue dans la grille entourée":esc(name(o))+" joue dans la grille entourée");
+    const sub=Q.done?"":Q.next==null?(mine?"Joue où tu veux":esc(name(o))+" joue où il veut"):"";
     return`<div class="p4top"><div><h2 class="${Q.done&&Q.winner===me.id?"yes":""}">${title}</h2><p class="small">${sub}</p></div>
-      <p class="p4leg mgleg"><span><i class="x">${mgX}</i>Toi</span><span class="${mine?"off":""}"><i class="o">${mgO}</i>${esc(name(o))}</span></p></div>
+</div>
       <div class="spacer"></div><div class="mg fit">${grids}</div><div class="spacer"></div>
       <div class="mgch"><span class="pill${cm>=co&&cm?" on":""}">Toi · ${cm} grille${cm>1?"s":""}</span><span class="pill${co>cm?" on":""}">${esc(name(o))} · ${co} grille${co>1?"s":""}</span></div>`}};
 
@@ -1195,7 +1199,7 @@ function mmFlash(p,ms){local.mmLit=p;beep(MMF[p],0,.32,.16,"triangle");render();
 function mmListen(Q){const key=Q.id+":"+Q.seq.length;if(local.mmHeard===key||local.mmBusy===key)return;local.mmBusy=key;
   Q.seq.forEach((p,i)=>setTimeout(()=>mmFlash(p,300),700+i*560));
   setTimeout(()=>{local.mmHeard=key;local.mmBusy=null;render()},700+Q.seq.length*560)}
-XG.mm={title:"Mémoire musicale",short:"Mémoire musicale",sname:"la mémoire musicale",icon:"note",col:"var(--color-wheel-7)",sub:"Rejoue la suite de notes",ff:true,noReacts:true,
+XG.mm={title:"Mémoire musicale",short:"Mémoire musicale",sname:"la mémoire musicale",icon:"note",col:"var(--color-wheel-7)",sub:"Rejoue la suite de notes",ff:true,
   init:d=>({id:d.id,turn:d.first,seq:[],phase:"add",step:0,k:0,done:false,winner:null,miss:null}),
   done:Q=>Q.done,turn:Q=>Q.done?null:Q.turn,
   on:{tap(Q,d,at,from){if(Q.done||Q.turn!==d.by||d.k!==Q.k)return false;Q.k++;
@@ -1209,11 +1213,11 @@ XG.mm={title:"Mémoire musicale",short:"Mémoire musicale",sname:"la mémoire mu
     if(mine&&Q.phase==="play")mmListen(Q);
     const listening=mine&&Q.phase==="play"&&local.mmHeard!==key,can=mine&&!listening;
     const title=!mine?"Au tour de "+esc(name(o)):Q.phase==="add"?(n?"Ajoute une note":"À toi de commencer"):"À toi de rejouer";
-    const sub=!mine?(Q.phase==="add"?esc(name(o))+" ajoute une note":`${esc(name(o))} rejoue ${n} note${n>1?"s":""}`):Q.phase==="add"?(n?"Bravo ! Tu as rejoué les "+n+" notes":"Touche une note pour commencer"):`${esc(name(o))} a ajouté une note : ${n} notes`;
+    const sub=!mine?(Q.phase==="add"?esc(name(o))+" ajoute une note":`${esc(name(o))} rejoue ${n} note${n>1?"s":""}`):Q.phase==="add"?(n?"Bravo ! Tu as rejoué les "+n+" notes":"Touche une note pour commencer"):"";
     const done=Q.phase==="play"?Q.step:n,dots=Math.min(n,12);
-    const line=!mine?"":listening?"Écoute bien…":Q.phase==="add"?"Touche la note à ajouter":`${Q.step} sur ${n} · ne te trompe pas`;
+    const line=!mine?"":listening?"Écoute bien…":Q.phase==="add"?"Touche la note à ajouter":"";
     const rec=G.mmRec||{};
-    return`<div class="p4top"><div><h2>${title}</h2><p class="small">${sub}</p></div>${n?`<span class="pill mmr">Manche ${n}</span>`:""}</div>
+    return`<div class="p4top"><div><h2>${title}</h2><p class="small">${sub}</p></div></div>
       <div class="mmdots">${Array.from({length:dots},(_,i)=>`<i class="${i<done?"on":""}"></i>`).join("")}</div>
       <div class="mmp fit">${[0,1,2,3].map(p=>`<button class="${local.mmLit===p?"lit":""}" style="background:var(--color-wheel-${p+1})" data-a="mm:tap" data-v="${p}" ${can?"":"disabled"} aria-label="Note ${p+1}">${ic("note")}</button>`).join("")}</div>
       <div class="spacer"></div><p class="small center mml">${line}</p>
@@ -1232,7 +1236,7 @@ const pcCell=(s,p,k)=>p<0?PCB[s][k]:p>55?PCF[s][k]:p>50?PCH[s][p-51]:PCL[(PCS[s]
 const pcAbs=(s,p)=>p>=0&&p<=50?(PCS[s]+p)%52:null;
 const pcLegal=(Q,id,r)=>Q.pos[id].map((p,k)=>(p<0?r===6:p+r<=56)?k:-1).filter(k=>k>=0);
 function pcPawn(Q,id,inner){const c=Q.cfg[id]||{},kind=c.kind||"perso";return kind==="perso"?`<span class="pce">${esc(people(id).av)}</span>`:ic(kind)}
-XG.pc={title:"Petits chevaux",short:"Petits chevaux",sname:"les petits chevaux",icon:"horse",col:"var(--color-wheel-8)",sub:"Le plateau en croix",ff:true,noReacts:true,
+XG.pc={title:"Petits chevaux",short:"Petits chevaux",sname:"les petits chevaux",icon:"horse",col:"var(--color-wheel-8)",sub:"Le plateau en croix",ff:true,get noReacts(){return!!(G.pc&&G.pc.phase==="setup")},
   init:d=>{const[a,b]=G.players;return{id:d.id,phase:"setup",first:d.first,cfg:{[a]:{col:"primary",kind:"perso"},[b]:{col:"danger",kind:"perso"}},ready:{},turn:null,die:null,rolled:false,k:0,pos:{[a]:[-1,-1,-1,-1],[b]:[-1,-1,-1,-1]},done:false,winner:null,last:null}},
   done:Q=>Q.done,turn:Q=>Q.phase==="play"&&!Q.done?Q.turn:null,
   on:{cfg(Q,d){if(Q.phase!=="setup")return false;const o=other(d.by);if(d.col&&Q.cfg[o].col===d.col)return false;Object.assign(Q.cfg[d.by],d.col?{col:d.col}:{},d.kind?{kind:d.kind}:{})},
@@ -1352,7 +1356,6 @@ XG.cw={title:"Mots croisés",short:"Mots croisés",sname:"les mots croisés",ico
     const mini=big?`<div class="cwmini" aria-hidden="true" style="grid-template-columns:repeat(${g.N},1fr)">${Array.from({length:g.N*g.N},(_,k)=>{const q=Math.floor(k/g.N)+","+k%g.N,x=g.cells[q];if(!x)return"<i></i>";const ow=cwOwner(Q,q,g);return`<i class="c${ow?(ow===me.id?" me":" them"):""}"></i>`}).join("")}<b id="cwvp"></b></div>`:"";
     return`<div class="cwplay"><div class="cwtop"><span class="pill${cm>=co?" on":""}">Toi · ${cm} mot${cm>1?"s":""}</span><b>${esc(g.name)}</b><span class="pill${co>cm?" on":""}">${esc(name(o))} · ${co} mot${co>1?"s":""}</span></div>
       <div class="cwbox">${mini}<div class="cwv${big?" big":""}" id="cwv"><div class="cwg" style="grid-template-columns:repeat(${g.N},${big?"var(--cwc)":"1fr"});--cwc:${cz}px">${cells}</div></div></div>
-      ${big?'<p class="small center cwhint">Pince pour zoomer · glisse pour te déplacer</p>':""}
       <div class="cwclue"><p class="label">${local.cwSel+1} · ${sel.d==="h"?"Horizontal":"Vertical"}</p><b>${esc(sel.clue)} (${sel.w.length})</b></div>
       <form class="cwin" data-f="cw"><input id="cwin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${pat}" maxlength="${sel.w.length+4}" value="${esc(drafts.cwin||"")}"><button class="go" type="submit">OK</button></form>
       <div class="btnrow"><button class="soft" data-a="cw:reveal">Révéler une lettre</button><button class="soft" data-a="cw:next">Indice suivant</button></div></div>`}};
@@ -1406,13 +1409,12 @@ XG.lab={title:"Labyrinthe aveugle",hdr:"Labyrinthe",short:"Labyrinthe",sname:"le
     const ln=([x1,y1,x2,y2],cl)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${cl?` class="${cl}"`:""}/>`;
     const bump=Q.bump?ln(seg(Q.bump.i,Q.bump.dir),"hit"):"";
     const at=(r,c,h)=>`<span class="labo" style="left:${(c+.5)/LABN*100}%;top:${(r+.5)/LABN*100}%">${h}</span>`;
-    const top=`<div class="p4top"><div><h2>${g?"Tu guides "+esc(name(w)):"Avance à l'aveugle"}</h2><p class="small">${g?"Dis-lui où aller, lui seul avance":"Écoute "+esc(name(o))+" : lui voit les murs"}</p></div><span class="pill labt" id="labT">${labClock(left)}</span></div>`;
+    const top=`<div class="p4top"><div><h2>${g?"Tu guides "+esc(name(w)):"Avance à l'aveugle"}</h2></div><span class="pill labt" id="labT">${labClock(left)}</span></div>`;
     if(g){const m=labMaze(Q.id);let walls=ln([0,0,LABN,0])+ln([0,0,0,LABN])+ln([LABN,0,LABN,LABN])+ln([0,LABN,LABN,LABN]);
       m.forEach((b,i)=>{const[r,c]=P(i);if(c<LABN-1&&!(b&2))walls+=ln(seg(i,"r"));if(r<LABN-1&&!(b&4))walls+=ln(seg(i,"d"))});
       const trail=Q.vis.filter(i=>i!==Q.pos).map(i=>{const[r,c]=P(i);return`<circle cx="${c+.5}" cy="${r+.5}" r=".13"/>`}).join("");
       return`${top}<div class="spacer"></div><div class="labb fit"><div class="labin"><svg viewBox="0 0 ${LABN} ${LABN}" aria-hidden="true"><g class="tr">${trail}</g><g class="wl">${walls}</g>${bump}</svg>
         ${at(LABN-1,LABN-1,`<i class="labf">${ic("flag")}</i>`)}${at(pr,pc,avEl(w))}</div></div>
-        <div class="labft"><span>${Q.bumps} mur${Q.bumps>1?"s":""} touché${Q.bumps>1?"s":""} · ${Q.steps} pas</span><span>${esc(name(w))} voit seulement ses pas</span></div>
         <div class="spacer"></div>
         <button class="labv" data-a="lab:voice" role="switch" aria-checked="${!!local.labVoice}"><i class="ico">${ic("mic")}</i><span><b>Vocal</b><small>Seulement si vous êtes loin</small></span><i class="tg${local.labVoice?" on":""}"><i></i></i></button>`}
     const cells=Q.vis.map(i=>{const[r,c]=P(i);return`<rect x="${c+.09}" y="${r+.09}" width=".82" height=".82" rx=".11"/>`}).join("");
@@ -1463,7 +1465,7 @@ function towFallP(Q,l,p){const T=TOWS[Q.key],lv=Q.L[l].slice();lv[p]=null;const 
   return Math.min(1,r*(.5+above)*T.m+Math.max(0,.5-towStab(Q2))*.7+Math.abs(Q.wind)*.01)}
 function towStab(Q){const T=TOWS[Q.key];let r=0;Q.L.slice(0,-1).forEach((lv,l)=>{r+=towRiskOf(lv)*(.5+(Q.L.length-l)/Q.L.length)});
   return Math.max(0,Math.min(1,1-(r*T.m*.9+Q.lean*Q.lean*.35+Math.abs(Q.wind)*.1)))}
-XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--color-wheel-5)",sub:"Retire sans tout faire tomber",ff:true,noReacts:true,
+XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--color-wheel-5)",sub:"Retire sans tout faire tomber",ff:true,get noReacts(){return!!(G.tow&&!G.tow.key)},
   init:d=>({id:d.id,key:null,turn:d.first,L:[],lean:0,wind:0,k:0,stars:{},done:false,winner:null,fell:null}),
   done:Q=>Q.done,over:Q=>Q.done&&local.towEnd===Q.id,turn:Q=>Q.key&&!Q.done?Q.turn:null,
   on:{pick(Q,d){if(Q.key)return false;Q.key=d.key;Q.jit=TOWS[d.key].jit||0;Q.L=towBuild(Q.id,d.key);Q.lean=TOWS[d.key].lean||0;Q.wind=TOWS[d.key].wind?.3:0},
@@ -1917,7 +1919,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-21.3";let updShown=false;
+const APP_V="2026-12-21.4";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
