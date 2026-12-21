@@ -169,11 +169,11 @@ input:focus{border-color:var(--color-primary);outline:none}
 .label+.rows,.sec+.rows{margin-top:calc(-1 * var(--space-1-5))}.sec{display:flex;align-items:baseline;margin-top:var(--space-1)}.sec button{margin-left:auto;background:none;min-height:0;padding:0;font-size:var(--font-size-sm);font-weight:var(--font-weight-regular);color:var(--color-primary)}
 .rc{display:flex;align-items:center;gap:var(--space-6);min-height:var(--size-row-sm);font-size:var(--font-size-sm);border-bottom:var(--border-1) solid var(--color-line)}.rc:last-child{border-bottom:0}.rc>span:nth-child(2){flex:1}.rc small{color:var(--color-text-muted);font-size:var(--font-size-xs)}.rc .sic svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
 /* historique par adversaire (cartes) + fiche du duo */
-.dstack{position:relative;height:526px;margin:var(--space-1) calc(var(--space-5) * -1) 0;touch-action:pan-y;user-select:none}
+.dstack{position:relative;height:526px;margin:auto 0 0;flex:none;touch-action:pan-y;user-select:none}
 .dback{position:absolute;width:285px;height:429px;border-radius:28px;background:var(--color-surface-2);border:var(--border-1) solid var(--color-line-strong);display:flex;align-items:flex-start;gap:var(--space-1-5);padding:15px 20px;font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-text-muted)}
 .dback .e{font-size:22px;line-height:27px}.dback b{line-height:27px;font-weight:inherit}
-.dback.b1{left:13px;top:0;transform:rotate(-2deg)}.dback.b2{left:36px;top:29px;transform:rotate(2deg)}
-.dcard{position:absolute;left:20px;top:86px;width:295px;height:440px;border-radius:28px;background:var(--color-surface);border:var(--border-2) solid var(--color-primary);box-shadow:var(--shadow-lg);padding:0;color:var(--color-text);display:block;text-align:center;transition:transform .2s}
+.dback.b1{left:calc(50% - 154.5px);top:0;transform:rotate(-2deg)}.dback.b2{left:calc(50% - 131.5px);top:29px;transform:rotate(2deg)}
+.dcard{position:absolute;left:calc(50% - 147.5px);top:86px;width:295px;height:440px;border-radius:28px;background:var(--color-surface);border:var(--border-2) solid var(--color-primary);box-shadow:var(--shadow-lg);padding:0;color:var(--color-text);display:block;text-align:center;touch-action:pan-y;will-change:transform}.dcard.back{transition:transform .2s}.dcard.out{transition:transform .22s ease-in,opacity .22s}.dcard.in{animation:dIn .25s ease-out}@keyframes dIn{from{transform:translateY(-18px) scale(.96);opacity:.4}}
 .dcard .n{position:absolute;left:16px;top:10px;text-align:left;font-size:18px;font-weight:var(--font-weight-semibold);color:var(--color-primary);line-height:22px}.dcard .n small{display:block;font-size:13px;font-weight:var(--font-weight-regular);color:var(--color-text-muted);line-height:16px;margin-top:2px}
 .dcard .n2{position:absolute;right:16px;bottom:14px;font-size:18px;font-weight:var(--font-weight-semibold);color:var(--color-primary)}
 .dcard .vsr{position:absolute;left:34px;top:108px;width:228px;height:104px}
@@ -183,7 +183,7 @@ input:focus{border-color:var(--color-primary);outline:none}
 .dcard .sc{position:absolute;left:0;right:0;top:270px;display:flex;justify-content:center;align-items:center;gap:11px;font-size:44px;font-weight:var(--font-weight-semibold);line-height:53px}
 .dsc .y,.dcard .y{color:var(--color-primary)}.dsc .c,.dcard .c{color:var(--color-danger)}.dcard .sc i,.dsc i{font-style:normal;color:var(--color-text-muted);font-size:24px}
 .dcard .t1{position:absolute;left:0;right:0;top:342px;font-size:14px;font-weight:var(--font-weight-regular)}.dcard .t2{position:absolute;left:0;right:0;top:366px;font-size:13px;font-weight:var(--font-weight-regular);color:var(--color-text-muted)}
-.dhint{text-align:center;font-size:13px;color:var(--color-text-muted);margin-top:24px}
+.dhint{text-align:center;font-size:13px;color:var(--color-text-muted);margin:24px 0 auto}
 .dtop{position:relative;height:96px;border-radius:20px;background:var(--color-surface);border:var(--border-2) solid var(--color-primary);margin-top:var(--space-2)}
 .dtop .av{position:absolute;top:18px;width:56px;height:56px;font-size:32px;border:0}.dtop .av:first-child{left:12px;background:var(--color-primary)!important}.dtop .av.o{right:12px;background:var(--color-danger)!important}
 .dsc{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:36px;font-weight:var(--font-weight-bold);line-height:44px}.dsc i{font-size:20px}
@@ -520,8 +520,22 @@ function mergeHist(h,p,from){const host=G&&G.players&&G.players[0]===from;(h||[]
 /* Classement par duo : chaque entrée appartient à une paire de joueurs (e.duo).
    Anciennes entrées sans duo : déduit des points, sinon du duo de l'entrée la plus proche dans le temps. */
 const duoKey=ids=>[...ids].sort().join("|");
-function duoOf(e){if(e.duo)return e.duo;const k=Object.keys(e.pts||{});if(k.length===2)return[...k].sort();if(k.length===1&&k[0]!==me.id)return[me.id,k[0]].sort();return null}
-function histDuos(){const known=db.hist.map(duoOf),out=[];db.hist.forEach((e,i)=>{let d=known[i];if(!d){let best=null,bd=Infinity;known.forEach((k,j)=>{if(k&&k.includes(me.id)){const dt=Math.abs(db.hist[j].ts-e.ts);if(dt<bd){bd=dt;best=k}}});d=best}out.push(d)});return out}
+// joueurs avec qui j'ai vraiment été dans une partie (salons gardés sur ce téléphone + entrées déjà marquées)
+function realPartners(){const r=new Set();try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("ofq-room-")){const g=JSON.parse(localStorage.getItem(k)||"null");if(g&&g.players&&g.players.includes(me.id))g.players.forEach(p=>p!==me.id&&r.add(p))}}}catch(e){}
+  if(G&&G.players)G.players.forEach(p=>p!==me.id&&r.add(p));db.hist.forEach(e=>{if(e.duo&&e.duo.includes(me.id))e.duo.forEach(p=>p!==me.id&&r.add(p))});return r}
+// anciennes entrées sans duo : celles d'autres joueurs reçues par l'ancienne synchro sont écartées
+function duoOf(e,real){if(e.duo)return e.duo;const k=Object.keys(e.pts||{});
+  if(k.length===2)return k.includes(me.id)?[...k].sort():null;
+  if(k.length===1&&k[0]!==me.id)return!real.size||real.has(k[0])?[me.id,k[0]].sort():null;
+  return undefined}
+const NEAR=12*36e5;
+function histDuos(){const real=realPartners(),only=real.size===1?[me.id,[...real][0]].sort():null,known=db.hist.map(e=>duoOf(e,real));
+  // une ancienne entrée ambiguë ne compte que si j'ai marqué des points dans les 12 h autour (sinon c'est une soirée de l'autre sans moi)
+  const mine=db.hist.filter(e=>(e.duo&&e.duo.includes(me.id))||(e.pts||{})[me.id]!=null).map(e=>e.ts);
+  const here=ts=>mine.some(t=>Math.abs(t-ts)<NEAR);
+  return db.hist.map((e,i)=>{const d=known[i];if(e.duo||(d&&Object.keys(e.pts||{}).length===2))return d;if(d===null||!here(e.ts))return null;if(d)return d;if(only)return only;
+    // mes victoires, mes paris, les soirées : même duo que la partie la plus proche
+    let best=null,bd=Infinity;known.forEach((k,j)=>{if(k&&k.includes(me.id)){const dt=Math.abs(db.hist[j].ts-e.ts);if(dt<bd){bd=dt;best=k}}});return best})}
 // entrées où je joue (toutes paires) ou seulement celles d'un duo précis
 function myHist(ids){if(ids&&ids.length<2)return[];const ds=histDuos(),key=ids?duoKey(ids):null;return db.hist.filter((e,i)=>ds[i]&&ds[i].includes(me.id)&&(!key||duoKey(ds[i])===key))}
 function partnerIds(){const seen=[];histDuos().forEach(d=>{if(d&&d.includes(me.id)){const o=d.find(i=>i!==me.id);if(o&&!seen.includes(o))seen.push(o)}});return seen}
@@ -1116,8 +1130,15 @@ function rxLocal(Q){if(!local.rx||local.rx.id!==Q.id){local.rx={id:Q.id,go:perfo
   clearTimeout(local.rxT);local.rxT=setTimeout(()=>{if(G&&G.screen==="rx"&&G.rx&&G.rx.id===Q.id&&!G.rx.done){render();beep(880,0,.12,.14);buzz(60)}},Q.delay+5)}return local.rx}
 // appui au toucher (pas au relâché) pour un temps de réaction juste
 // glisser sur les cartes de l'historique pour changer d'adversaire
-{let sx=null;document.addEventListener("pointerdown",e=>{sx=e.target.closest("#dstack")?e.clientX:null},{passive:true});
- document.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)<40)return;local.duoSwiped=true;setTimeout(()=>local.duoSwiped=false,350);local.duoI=(local.duoI||0)+(dx<0?1:-1);render()},{passive:true})}
+{let sx=null,card=null;const card0=()=>document.querySelector("#dstack .dcard");
+ document.addEventListener("pointerdown",e=>{card=e.target.closest("#dstack")?card0():null;sx=card?e.clientX:null;if(card)card.classList.remove("back","in")},{passive:true});
+ document.addEventListener("pointermove",e=>{if(sx==null||!card)return;const dx=e.clientX-sx;card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`},{passive:true});
+ const end=e=>{if(sx==null||!card)return;const dx=(e.clientX??sx)-sx,c=card;sx=null;card=null;
+  if(Math.abs(dx)<40){c.classList.add("back");c.style.transform="";return}
+  local.duoSwiped=true;setTimeout(()=>local.duoSwiped=false,350);
+  c.classList.add("out");c.style.transform=`translateX(${dx<0?-480:480}px) rotate(${dx<0?-24:24}deg)`;c.style.opacity="0";
+  setTimeout(()=>{local.duoI=(local.duoI||0)+(dx<0?1:-1);render();const n=card0();if(n){n.classList.remove("out");n.style.cssText="";n.classList.add("in")}},200)};
+ document.addEventListener("pointerup",end,{passive:true});document.addEventListener("pointercancel",end,{passive:true})}
 document.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-pd="rx"]');if(!b||!G||!G.rx||G.rx.done||G.rx.t[me.id]!=null)return;
   e.preventDefault();const L=rxLocal(G.rx),now=performance.now();
   if(now<L.go)act("rx:tap",{by:me.id,early:true});else act("rx:tap",{by:me.id,ms:Math.round(now-L.go)})});
@@ -1873,7 +1894,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-21.1";let updShown=false;
+const APP_V="2026-12-21.2";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
