@@ -1751,8 +1751,8 @@ function vClassement(){
   const wins=(id,g)=>H.filter(e=>g==="pari"?e.kind==="pari"&&(e.pts||{})[id]:e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:histWinner(e)===id)).length;
   const recent=H.slice(0,2);
   return`<div class="duel">${ids.map((i,k)=>`${k?'<span class="vs">vs</span>':""}<div class="p${L===i?" lead":""}"><div class="cr">${L===i?ic("crown"):""}</div>${avEl(i)}<span>${esc(name(i))}</span><div class="pts">${t[i]||0}</div></div>`).join("")}${ids.length<2?'<span class="vs">vs</span><div class="p"><div class="cr"></div><div class="av empty">?</div><span>…</span><div class="pts">0</div></div>':""}</div>
-  <p class="label">Par jeu</p>
-  <div class="rows">${[["naval","ship","Bataille navale","var(--color-wheel-4)"],["esprit","brain","Esprit commun","var(--color-wheel-6)"],["chrono","timer","Chrono","var(--color-primary)"],["p4","grid4","4 à la suite","var(--color-wheel-4)"],...Object.entries(XG).filter(([k])=>H.some(e=>e.game===k)).map(([k,g])=>[k,g.icon,g.short||g.title,g.col]),["pari","target","Paris gagnés","var(--color-success)"]].map(([g,icn,l,c])=>{
+  ${H.some(e=>e.kind==="game"||e.kind==="pari")?'<p class="label">Par jeu</p>':""}
+  <div class="rows">${[["naval","ship","Bataille navale","var(--color-wheel-4)"],["esprit","brain","Esprit commun","var(--color-wheel-6)"],["chrono","timer","Chrono","var(--color-primary)"],["p4","grid4","4 à la suite","var(--color-wheel-4)"],...Object.entries(XG).filter(([k])=>H.some(e=>e.game===k)).map(([k,g])=>[k,g.icon,g.short||g.title,g.col]),["pari","target","Paris gagnés","var(--color-success)"]].filter(([g])=>g==="pari"?H.some(e=>e.kind==="pari"):H.some(e=>e.game===g)).map(([g,icn,l,c])=>{
     const a=wins(ids[0],g),b=ids[1]?wins(ids[1],g):0;
     return`<div class="score"><span class="sic" style="color:${c}">${ic(icn)}</span><span>${l}</span><span class="end-r"><b class="${a>b?"w":a<b?"l":""}">${a}</b><i>–</i><b class="${b>a?"w":b<a?"l":""}">${b}</b></span></div>`}).join("")}</div>
   <div class="sec"><p class="label">Dernières soirées</p>${H.length?`<button data-a="histAll">Tout voir</button>`:""}</div>
