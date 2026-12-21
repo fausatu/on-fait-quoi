@@ -222,7 +222,8 @@ input:focus{border-color:var(--color-primary);outline:none}
 .towtop{display:flex;align-items:flex-start;gap:var(--space-3);margin-top:var(--space-4)}.towtop h2{flex:1;font-size:var(--font-size-lg)}
 .towt{background:var(--color-surface);color:var(--color-text)}.towt.low{color:var(--color-danger)}
 .towst{display:flex;flex-direction:column;align-items:flex-end;gap:var(--space-1-5);padding-top:var(--space-0-5)}.towst small{font-size:var(--font-size-xs);color:var(--color-text-muted)}
-.towst span{width:var(--size-tow-bar);height:var(--size-tow-bar-h);border-radius:var(--radius-full);background:var(--color-surface);overflow:hidden}.towst i{display:block;height:100%;border-radius:inherit}
+.towst span{display:flex;width:var(--size-tow-bar);height:var(--size-tow-bar-h);border-radius:var(--radius-full);background:var(--color-surface);overflow:hidden}.towst i{display:block;height:100%}.towst small b{color:var(--color-text);font-weight:var(--font-weight-semibold)}
+.towst i.towloss{background:var(--color-danger);animation:towloss .6s ease-in-out infinite alternate}@keyframes towloss{from{opacity:.9}to{opacity:.3}}.towst i.gain{background:var(--color-success)}
 .towwind{position:absolute;left:var(--space-5);top:var(--space-4);background:var(--color-surface);color:var(--color-text);gap:var(--space-1);z-index:1}.towwind svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
 .towbox{flex:1;position:relative;min-height:0;margin:var(--space-2) calc(-1 * var(--space-5)) 0}.towbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .towhint{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:var(--space-3)}
@@ -1366,10 +1367,14 @@ function rtcIn(p){if(!p||p.from===me.id)return;
   else if(p.k==="ice"&&LABR.pc)LABR.pc.addIceCandidate(p.c).catch(()=>{});
   else if(p.k==="bye"&&!local.labVoice)labRtcClose()}
 /* ----- La tour : retire un bloc, repose-le en haut, celui qui fait tomber la tour perd ----- */
-const TOWS={facile:{n:"Facile",lv:12,t:0,info:"12 étages · sans chrono",m:.5,jit:.05,miss:0},moyen:{n:"Moyen",lv:16,t:15,info:"16 étages · 15 s",m:.8,star:2,jit:.12,miss:.15},
-  difficile:{n:"Difficile",lv:20,t:10,info:"20 étages · 10 s · verre",m:1,glass:.14,star:2,jit:.2,miss:.25},expert:{n:"Expert",lv:24,t:6,info:"24 étages · 6 s · vent",m:1.2,glass:.12,stone:.1,wind:1,star:3,jit:.32,miss:.35},
-  penchee:{n:"Penchée",lv:14,t:12,info:"14 étages · déjà penchée",m:1,lean:.55,star:1,jit:.12,miss:.15},cristal:{n:"Cristal",lv:16,t:12,info:"16 étages · tout en verre",m:.9,glass:1,jit:.06,miss:0}};
-const TOW_RISK={"0,2":0,"0,1":.04,"1,2":.04,"1":.12};
+const TOWS={facile:{n:"Facile",lv:12,t:0,info:"12 étages · sans chrono",jit:.05,miss:0},moyen:{n:"Moyen",lv:16,t:15,info:"16 étages · 15 s",star:2,jit:.12,miss:.15},
+  difficile:{n:"Difficile",lv:20,t:10,info:"20 étages · 10 s · verre",glass:.14,star:2,jit:.2,miss:.25},expert:{n:"Expert",lv:24,t:6,info:"24 étages · 6 s · vent",glass:.12,stone:.1,wind:1,star:3,jit:.32,miss:.35},
+  penchee:{n:"Penchée",lv:14,t:12,info:"14 étages · déjà penchée",lean:6,star:1,jit:.12,miss:.15},cristal:{n:"Cristal",lv:16,t:12,info:"16 étages · tout en verre",glass:1,jit:.06,miss:0}};
+// Équilibre sans hasard : chaque retrait coûte un nombre fixe de points sur la jauge, la tour tombe à 0 %.
+// milieu entre deux côtés = 2, un côté d'un étage plein = 8, le 2e côté (le milieu reste seul) = 20, un bloc seul sur un côté = chute.
+// ×2 dans le tiers bas, ×1,5 au milieu ; ×1,5 si on creuse du côté où elle penche. Chaque côté retiré la penche de 2°,
+// chaque degré coûte 2 % : retirer du côté opposé la redresse et rend ces points. Verre = secousse +5. Vent = 1 ou 2° par tour.
+const TOW_COST={mid:2,side:8,last:20},TOW_DEG=2,TOW_PER_DEG=2,TOW_GLASS=5;
 function towBuild(id,key){const T=TOWS[key];let s=0;for(const ch of id+key)s=(s*31+ch.charCodeAt(0))>>>0;const rnd=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
   const L=[];for(let l=0;l<T.lv;l++)L.push([0,1,2].map(()=>{const r=rnd();return l===0&&T.glass===1?"w":r<(T.glass||0)?"g":r<(T.glass||0)+(T.stone||0)?"s":"w"}));
   for(let l=1;l<T.lv-2;l++)if(rnd()<(T.miss||0)){const p=rnd()<.6?1:rnd()<.5?0:2;if(L[l][p]!=="s")L[l][p]=null}
@@ -1378,27 +1383,38 @@ function towBuild(id,key){const T=TOWS[key];let s=0;for(const ch of id+key)s=(s*
 function towJit(Q,l,p,k){let h=2166136261;for(const c of (Q.id||"")+(Q.key||"")+"|"+l+"|"+p+"|"+k)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return(h/4294967296)*2-1}
 const towTop=Q=>Q.L.length-1,towFull=lv=>lv.every(Boolean);
 function towCan(Q,l,p){const t=towTop(Q),lv=Q.L[l];if(!lv||!lv[p]||lv[p]==="s")return false;if(l>=t)return false;if(l===t-1&&!towFull(Q.L[t]))return false;return true}
-function towRiskOf(lv){const k=[0,1,2].filter(p=>lv[p]).join(",");return k==="0,1,2"?0:k in TOW_RISK?TOW_RISK[k]:1}
-// chance de chute si on retire ce bloc : sûre si l'étage ne garde qu'un bloc de côté, nulle si les deux côtés restent,
-// et elle ne monte qu'une fois la tour déjà fragile (jauge sous la moitié)
-function towFallP(Q,l,p){const T=TOWS[Q.key],lv=Q.L[l].slice();lv[p]=null;const r=towRiskOf(lv);if(r>=1)return 1;
-  const above=(Q.L.length-l)/Q.L.length,Q2={...Q,L:Q.L.map((x,i)=>i===l?lv:x)};
-  return Math.min(1,r*(.5+above)*T.m+Math.max(0,.5-towStab(Q2))*.7+Math.abs(Q.wind)*.01)}
-function towStab(Q){const T=TOWS[Q.key];let r=0;Q.L.slice(0,-1).forEach((lv,l)=>{r+=towRiskOf(lv)*(.5+(Q.L.length-l)/Q.L.length)});
-  return Math.max(0,Math.min(1,1-(r*T.m*.9+Q.lean*Q.lean*.35+Math.abs(Q.wind)*.1)))}
+const towDeg=(x,z)=>Math.abs(x||0)+Math.abs(z||0);
+// jauge en % (entier) : 100 − usure − 2 par degré d'inclinaison
+const towPct=(wear,x,z)=>Math.round(100-(wear||0)-towDeg(x,z)*TOW_PER_DEG);
+function towStab(Q){return Math.max(0,towPct(Q.wear,Q.lx,Q.lz))/100}
+// ce que fait exactement le retrait du bloc p de l'étage l (même calcul sur les deux téléphones)
+function towMove(Q,l,p){const lv=Q.L[l],b=lv[p],after=lv.slice();after[p]=null;const left=[0,1,2].filter(i=>after[i]);
+  const r={lx:Q.lx||0,lz:Q.lz||0,cost:0,why:[],fall:false};
+  if(!left.length||(left.length===1&&left[0]!==1)){r.fall=true;r.pct=0;r.why.push("plus d'appui");return r}
+  const base=p===1?TOW_COST.mid:left.length===1?TOW_COST.last:TOW_COST.side,f=l/Q.L.length,h=f<1/3?2:f<2/3?1.5:1;let m=h;
+  if(h>1)r.why.push(h===2?"bas\u00a0×2":"milieu\u00a0×1,5");
+  if(p!==1){const d=p===0?-1:1,ax=l%2===0?"lz":"lx";if(r[ax]*d>.5){m*=1.5;r.why.push("penche\u00a0×1,5")}else if(r[ax]*d<-.5)r.why.push("redresse\u00a0+"+TOW_DEG*TOW_PER_DEG);r[ax]+=TOW_DEG*d}
+  r.cost=Math.round(base*m);if(b==="g"){r.cost+=TOW_GLASS;r.why.push("verre\u00a0+"+TOW_GLASS)}
+  if(Q.wind){r.lx+=Q.wind;r.why.push("vent")}
+  r.pct=towPct((Q.wear||0)+r.cost,r.lx,r.lz);if(r.pct<=0){r.fall=true;r.pct=0}return r}
+const towRisky=r=>r.fall||r.pct<25||r.cost>=15;
 XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--color-wheel-5)",sub:"Retire sans tout faire tomber",ff:true,noReacts:true,
-  init:d=>({id:d.id,key:null,turn:d.first,L:[],lean:0,wind:0,k:0,stars:{},done:false,winner:null,fell:null}),
+  init:d=>({id:d.id,key:null,turn:d.first,L:[],lx:0,lz:0,wear:0,wind:0,k:0,stars:{},done:false,winner:null,fell:null}),
   done:Q=>Q.done,over:Q=>Q.done&&local.towEnd===Q.id,turn:Q=>Q.key&&!Q.done?Q.turn:null,
-  on:{pick(Q,d){if(Q.key)return false;Q.key=d.key;Q.jit=TOWS[d.key].jit||0;Q.L=towBuild(Q.id,d.key);Q.lean=TOWS[d.key].lean||0;Q.wind=TOWS[d.key].wind?.3:0},
+  on:{pick(Q,d){if(Q.key)return false;const T=TOWS[d.key];Q.key=d.key;Q.jit=T.jit||0;Q.L=towBuild(Q.id,d.key);Q.lx=T.lean||0;Q.lz=0;Q.wear=0;Q.wind=T.wind?1:0},
     pull(Q,d){if(Q.done||Q.turn!==d.by||d.k!==Q.k||!towCan(Q,d.l,d.p))return false;Q.k++;
-      const b=Q.L[d.l][d.p];Q.L[d.l][d.p]=null;local.towSel=null;
+      const b=Q.L[d.l][d.p],r=towMove(Q,d.l,d.p);Q.L[d.l][d.p]=null;local.towSel=null;
       if(b==="*")Q.stars[d.by]=(Q.stars[d.by]||0)+1;
-      Q.lean=Math.max(-1,Math.min(1,Q.lean+(d.p===0?.06:d.p===2?-.06:0)*(1-d.l/Q.L.length)));
-      if(d.fall){Q.done=true;Q.fell={by:d.by,l:d.l};Q.winner=other(d.by);towEnd(Q);sBad();buzz([80,40,160]);return}
-      if(b==="g"){beep(1400,0,.12,.12,"triangle");beep(1900,.05,.1,.08,"triangle");Q.lean+=Q.lean>=0?.05:-.05}
+      Q.wear=(Q.wear||0)+r.cost;Q.lx=r.lx;Q.lz=r.lz;
+      if(r.fall){Q.done=true;Q.fell={by:d.by,l:d.l};Q.winner=other(d.by);towEnd(Q);sBad();buzz([80,40,160]);return}
+      if(b==="g"){beep(1400,0,.12,.12,"triangle");beep(1900,.05,.1,.08,"triangle")}
       else{const t=Q.L[towTop(Q)];if(towFull(t))Q.L.push([b==="*"?"w":b,null,null]);else t[t.indexOf(null)]=b==="*"?"w":b;beep(330,0,.07,.12);beep(220,.05,.06,.1)}
-      if(TOWS[Q.key].wind)Q.wind=d.w;Q.turn=other(d.by)},
-    skip(Q,d){if(Q.done||Q.turn!==d.by||d.k!==Q.k)return false;Q.k++;Q.turn=other(d.by);if(d.by===me.id)toast("Temps écoulé")}},
+      if(Q.wind)Q.wind=d.w||Q.wind;Q.turn=other(d.by)},
+    // chrono écoulé : le tour passe, mais le vent souffle quand même
+    skip(Q,d){if(Q.done||Q.turn!==d.by||d.k!==Q.k)return false;Q.k++;
+      if(Q.wind){Q.lx=(Q.lx||0)+Q.wind;Q.wind=d.w||Q.wind;
+        if(towPct(Q.wear,Q.lx,Q.lz)<=0){Q.done=true;Q.fell={by:d.by,l:0};Q.winner=other(d.by);towEnd(Q);sBad();buzz([80,40,160]);return}}
+      Q.turn=other(d.by);if(d.by===me.id)toast("Temps écoulé")}},
   act:{pick(Q,v){act("tow:pick",{key:v})}},
   view(Q){const o=other(me.id);
     if(!Q.key){requestAnimationFrame(towPaint);const dn=G.towDone||{};
@@ -1406,11 +1422,12 @@ XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--
     if(Q.done&&local.towEnd===Q.id){const st=Q.stars[me.id]||0;
       return endView(Q.winner,(Q.winner===me.id?3:0)+st,"tow",Q.fell.by===me.id?"La tour est tombée quand tu as retiré ton bloc":`La tour est tombée sur ${esc(name(o))}`)}
     if(Q.done&&local.towWait!==Q.id){local.towWait=Q.id;local.towFall={id:Q.id,t0:performance.now()};towAnim();setTimeout(()=>{local.towEnd=Q.id;render()},1700)}
-    requestAnimationFrame(towPaint);const T=TOWS[Q.key],mine=Q.turn===me.id&&!Q.done,sel=mine&&local.towSel&&Q.L[local.towSel.l]&&Q.L[local.towSel.l][local.towSel.p]?local.towSel:null,fp=sel?towFallP(Q,sel.l,sel.p):0,s=sel?Math.max(0,towStab(Q)-fp*.6):towStab(Q),left=T.t?towLeft(Q):0;
-    const title=Q.done?"La tour tombe !":sel?(fp>=1?"Ça va tomber !":fp>.3?"Risqué…":"Touche encore pour retirer"):mine?"À toi · retire un bloc":"Au tour de "+esc(name(o));
+    requestAnimationFrame(towPaint);const T=TOWS[Q.key],mine=Q.turn===me.id&&!Q.done,sel=mine&&local.towSel&&Q.L[local.towSel.l]&&Q.L[local.towSel.l][local.towSel.p]?local.towSel:null,r=sel?towMove(Q,sel.l,sel.p):null,cur=Math.round(towStab(Q)*100),aft=r?r.pct:cur,left=T.t?towLeft(Q):0,
+      col=v=>`var(--color-${v>60?"success":v>35?"primary":"danger"})`;
+    const title=Q.done?"La tour tombe !":r?"Touche encore pour retirer":mine?"À toi · retire un bloc":"Au tour de "+esc(name(o));
     return`<div class="towtop"><h2>${title}</h2>${T.t&&!Q.done?`<span class="pill towt${left<4000?" low":""}" id="towT">${Math.ceil(left/1000)} s</span>`:""}
-      <div class="towst"><small>Équilibre</small><span><i style="width:${Math.round(s*100)}%;background:var(--color-${s>.6?"success":s>.35?"primary":"danger"})"></i></span></div></div>
-      <div class="towbox"><canvas id="towc" aria-label="La tour, glisse pour la tourner, touche un bloc pour le retirer"></canvas>${T.wind&&!Q.done?`<span class="pill towwind">${ic("wind")}Vent ${Q.wind>0?"→":"←"}</span>`:""}</div>
+      <div class="towst"><small>Équilibre</small><span><i style="width:${Math.min(cur,aft)}%;background:${col(aft)}"></i>${r&&cur!==aft?`<i class="towloss${aft>cur?" gain":""}" style="width:${Math.abs(cur-aft)}%"></i>`:""}</span></div></div>
+      <div class="towbox"><canvas id="towc" aria-label="La tour, glisse pour la tourner, touche un bloc pour le retirer"></canvas>${T.wind&&!Q.done?`<span class="pill towwind">${ic("wind")}Vent ${Math.abs(Q.wind)}°</span>`:""}</div>
       <p class="towhint"><svg viewBox="0 0 120 22" aria-hidden="true"><path d="M14 6C30 1 90 1 106 6M14 16c16 5 76 5 92 0"/><path d="M18 2l-5 4 5 3M102 13l5 3-5 4"/></svg>Glisse pour tourner la tour</p>`}};
 function towEnd(Q){hostSync("tow",Q.id);const[a,b]=G.players,pts={[Q.winner]:3};G.players.forEach(p=>{if(Q.stars[p])pts[p]=(pts[p]||0)+Q.stars[p]});
   (G.towDone=G.towDone||{})[Q.key]=true;
@@ -1418,38 +1435,42 @@ function towEnd(Q){hostSync("tow",Q.id);const[a,b]=G.players,pts={[Q.winner]:3};
 function towLeft(Q){const key=Q.id+":"+Q.k;if(!local.towClock||local.towClock.key!==key)local.towClock={key,t0:performance.now()};return Math.max(0,TOWS[Q.key].t*1000-(performance.now()-local.towClock.t0))}
 setInterval(()=>{if(!G||G.screen!=="tow"||!G.tow||!G.tow.key||G.tow.done||!TOWS[G.tow.key].t)return;const Q=G.tow,left=towLeft(Q),t=$("towT");
   if(t){t.textContent=Math.ceil(left/1000)+" s";t.classList.toggle("low",left<4000)}
-  if(left<=0&&Q.turn===me.id&&local.towSkip!==Q.k){local.towSkip=Q.k;act("tow:skip",{by:me.id,k:Q.k})}},250);
+  if(left<=0&&Q.turn===me.id&&local.towSkip!==Q.k){local.towSkip=Q.k;act("tow:skip",{by:me.id,k:Q.k,w:towWind(Q)})}},250);
 // tap sur un bloc : il sort (en jaune). Deuxième tap : on le retire et il va en haut.
 function towTap(l,p){const Q=G.tow;if(!Q||Q.done||Q.turn!==me.id)return;const b=Q.L[l]&&Q.L[l][p];
   if(b==="s"){toast("Trop lourd : la pierre ne sort pas",true);buzz(40);return}
   if(!towCan(Q,l,p)){toast("Pas dans les étages du haut",true);return}
-  const sel=local.towSel;if(!sel||sel.l!==l||sel.p!==p){local.towSel={l,p};beep(260,0,.05,.08);render();return}
-  // la chute se décide sur le téléphone de celui qui joue, puis tout le monde reçoit le même résultat
-  const T=TOWS[Q.key],lv=Q.L[l].slice();lv[p]=null;const above=(Q.L.length-l)/Q.L.length;
-  const pr=towFallP(Q,l,p);
-  act("tow:pull",{by:me.id,l,p,k:Q.k,fall:Math.random()<pr,w:T.wind?(Math.random()<.5?-1:1)*(.2+Math.random()*.3):0})}
+  const sel=local.towSel;if(!sel||sel.l!==l||sel.p!==p){local.towSel={l,p};beep(260,0,.05,.08);
+    // coup dangereux : le bloc jaune tremble et le téléphone vibre, on peut quand même le prendre
+    if(towRisky(towMove(Q,l,p))){buzz(50);local.towShake=performance.now();requestAnimationFrame(towShakeLoop)}else local.towShake=0;render();return}
+  local.towShake=0;act("tow:pull",{by:me.id,l,p,k:Q.k,w:towWind(Q)})}
+// vent du prochain tour : 1 ou 2°, d'un côté ou de l'autre, annoncé avant de jouer
+const towWind=Q=>TOWS[Q.key].wind?(Math.random()<.5?-1:1)*(Math.random()<.5?1:2):0;
+function towShakeLoop(){if(!local.towShake||!local.towSel||!G||!G.tow||G.tow.done)return;towPaint();requestAnimationFrame(towShakeLoop)}
 // ----- rendu 3D sur canvas (projection, peintre, test de clic) -----
 const TOWH=.55;
 function towCol(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 function shade(hex,f){const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(x=>Math.max(0,Math.min(255,Math.round(x*f))));return`rgb(${c})`}
-function towBoxes(Q,sel,fall){const out=[],nL=Q.L.length;
-  Q.L.forEach((lv,l)=>lv.forEach((b,p)=>{if(!b)return;const alongX=l%2===0,off=p-1,lean=Q.lean*l*.14+Q.wind*l*.015;
+// inclinaison visible : chaque étage décalé selon l'angle (exagéré ×1,2 pour qu'on la voie)
+function towLean(Q,l){const t=d=>Math.tan(Math.max(-15,Math.min(15,(d||0)*1.2))*Math.PI/180)*l*TOWH;return[t(Q.lx),t(Q.lz)]}
+function towBoxes(Q,sel,fall,shake){const out=[],nL=Q.L.length;
+  Q.L.forEach((lv,l)=>lv.forEach((b,p)=>{if(!b)return;const alongX=l%2===0,off=p-1,[lnx,lnz]=towLean(Q,l);
     const ja=towJit(Q,l,p,1)*(Q.jit||0),jp=towJit(Q,l,p,2)*(Q.jit||0)*.35,jl=towJit(Q,l,9,3)*(Q.jit||0)*.3;
     let x=(alongX?0:off)+(alongX?ja:jp)+jl,z=(alongX?off:0)+(alongX?jp:ja)-jl,y=l*TOWH+TOWH/2;const isSel=sel&&sel.l===l&&sel.p===p;
-    if(isSel){if(alongX)x+=1.5;else z+=1.5}
-    x+=lean;let rx=0;
-    if(fall&&l>=fall.l){const t=fall.t,d=l-fall.l+1,j=((l*7+p*3)%5)/5;x+=fall.dir*(d*.22+j*.6)*Math.min(1,t*1.6)*3;z+=(j-.5)*t*1.2;y=Math.max(TOWH/2+(p+j)*.05,y-t*t*9*(.6+j*.4));rx=fall.dir*Math.min(1,t*2)*(.4+j)}
+    if(isSel){if(alongX)x+=1.5;else z+=1.5;if(shake){const w=Math.sin(shake*.05)*.07;x+=w;z-=w}}
+    x+=lnx;z+=lnz;let rx=0;
+    if(fall&&l>=fall.l){const t=fall.t,d=l-fall.l+1,j=((l*7+p*3)%5)/5,k=(d*.22+j*.6)*Math.min(1,t*1.6)*3;x+=fall.dir*k;z+=(fall.dz||0)*k;z+=(j-.5)*t*1.2;y=Math.max(TOWH/2+(p+j)*.05,y-t*t*9*(.6+j*.4));rx=fall.dir*Math.min(1,t*2)*(.4+j)}
     out.push({l,p,b,sel:isSel,x,y,z,hx:alongX?1.5:.5,hz:alongX?.5:1.5,hy:TOWH/2*.94,rx})}));
   return out}
 function towProject(V,W,H,unit){const c=Math.cos(V.a),s=Math.sin(V.a),ph=V.p==null?Math.PI/6:V.p,cp=Math.cos(ph),sp=Math.sin(ph);
   return(x,y,z)=>{const X=x*c-z*s,Z=x*s+z*c;return[W/2+V.px+X*unit,H*.86+V.py-(y*cp-Z*sp)*unit,Z*cp+y*sp]}}
 function towDrawTo(cv,Q,V,opts){const r=cv.getBoundingClientRect();if(!r.width)return[];const dpr=devicePixelRatio||1;
   cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
-  const W=r.width,H=r.height,unit=Math.min(W/5.6,H*.9/(Q.L.length*TOWH*Math.cos(Math.PI/6)+1.6))*V.z,P=towProject(V,W,H,unit);
+  const W=r.width,H=r.height,lt=towLean(Q,Q.L.length),unit=Math.min(W/(5.6+Math.abs(lt[0])+Math.abs(lt[1])),H*.9/(Q.L.length*TOWH*Math.cos(Math.PI/6)+1.6+(Math.abs(lt[0])+Math.abs(lt[1]))*.6))*V.z,P=towProject(V,W,H,unit);
   const wood=towCol("--color-block")||"#d9a066",yel=towCol("--color-primary")||"#ffd23f",stone=towCol("--color-stone")||"#8d9a9b";
   // ombre au sol
   g.fillStyle=towCol("--color-surface-deep")||"#13292a";g.beginPath();const sc=P(0,0,0);g.ellipse(sc[0],sc[1]+unit*.2,unit*2.6,unit*.26,0,0,7);g.fill();
-  const boxes=towBoxes(Q,opts.sel,opts.fall),faces=[];
+  const boxes=towBoxes(Q,opts.sel,opts.fall,opts.shake),faces=[];
   boxes.sort((a,b)=>(a.sel-b.sel)||a.l-b.l||P(a.x,a.y,a.z)[2]-P(b.x,b.y,b.z)[2]);
   for(const B of boxes){const v=(sx,sy,sz)=>P(B.x+sx*B.hx,B.y+sy*B.hy+B.rx*sx*.3,B.z+sz*B.hz);
     const fs=[[[0,1,0],[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]]],[[1,0,0],[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]],[[-1,0,0],[[-1,-1,-1],[-1,1,-1],[-1,1,1],[-1,-1,1]]],
@@ -1462,14 +1483,20 @@ function towDrawTo(cv,Q,V,opts){const r=cv.getBoundingClientRect();if(!r.width)r
       g.stroke();if(B.b==="*"&&n[1]===0){const[cx,cy]=pts.reduce((m,p)=>[m[0]+p[0]/4,m[1]+p[1]/4],[0,0]);g.fillStyle=yel;g.font=`${Math.max(8,unit*.38)}px sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText("★",cx,cy)}
       faces.push({pts,l:B.l,p:B.p})}}
   // emplacement libre en haut (pointillés)
-  if(opts.ghost&&!opts.fall){const t=Q.L.length-1,full=towFull(Q.L[t]),l=full?t+1:t,p=full?0:Q.L[t].indexOf(null),alongX=l%2===0,off=p-1,lean=Q.lean*l*.14+Q.wind*l*.015;
-    const x=(alongX?0:off)+lean,z=alongX?off:0,y=l*TOWH+TOWH/2,hx=alongX?1.5:.5,hz=alongX?.5:1.5;
+  if(opts.ghost&&!opts.fall){const t=Q.L.length-1,full=towFull(Q.L[t]),l=full?t+1:t,p=full?0:Q.L[t].indexOf(null),alongX=l%2===0,off=p-1,[lnx,lnz]=towLean(Q,l);
+    const x=(alongX?0:off)+lnx,z=(alongX?off:0)+lnz,y=l*TOWH+TOWH/2,hx=alongX?1.5:.5,hz=alongX?.5:1.5;
     const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>P(x+a*hx,y+TOWH/2,z+c*hz));g.setLineDash([4,3]);g.strokeStyle=yel;g.lineWidth=1.5;g.beginPath();q.forEach(([X,Y],i)=>i?g.lineTo(X,Y):g.moveTo(X,Y));g.closePath();g.stroke();g.setLineDash([])}
+  // flèche du vent, dans la scène : elle suit la rotation de la tour
+  if(Q.wind&&!opts.fall&&!Q.done&&opts.windArrow){const d=Q.wind>0?1:-1,o=P(0,0,0),e=P(d,0,0),ang=Math.atan2(e[1]-o[1],e[0]-o[0]),cx=66,cy=62,L=20,hl=8;
+    const a=[cx-L*Math.cos(ang),cy-L*Math.sin(ang)],b=[cx+L*Math.cos(ang),cy+L*Math.sin(ang)];
+    g.strokeStyle=towCol("--color-text")||"#fff";g.lineWidth=2.5;g.lineCap=g.lineJoin="round";g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);
+    g.moveTo(b[0]-hl*Math.cos(ang-.6),b[1]-hl*Math.sin(ang-.6));g.lineTo(b[0],b[1]);g.lineTo(b[0]-hl*Math.cos(ang+.6),b[1]-hl*Math.sin(ang+.6));g.stroke()}
   return faces}
 const towView=()=>local.towV||(local.towV={p:Math.PI/6,a:Math.PI/4,z:1,px:0,py:0,va:0});
-function towPaint(){document.querySelectorAll("canvas.towpv").forEach(cv=>{const k=cv.dataset.k;const Q={id:"apercu",key:k,jit:TOWS[k].jit||0,L:towBuild("apercu",k),lean:TOWS[k].lean||0,wind:0};towDrawTo(cv,Q,{a:Math.PI/4,z:1,px:0,py:0},{})});
-  const cv=$("towc"),Q=G&&G.tow;if(!cv||!Q||!Q.key)return;const F=local.towFall&&local.towFall.id===Q.id&&Q.fell?{l:Q.fell.l,dir:Q.lean>=0?1:-1,t:Math.min(1.6,(performance.now()-local.towFall.t0)/1000)}:null;
-  local.towFaces=towDrawTo(cv,Q,towView(),{sel:Q.turn===me.id?local.towSel:null,ghost:Q.turn===me.id&&!!local.towSel,fall:F})}
+function towFallDir(Q){const x=Q.lx||0,z=Q.lz||0,n=Math.hypot(x,z);return n<.5?{dir:1,dz:0}:{dir:x/n,dz:z/n}}
+function towPaint(){document.querySelectorAll("canvas.towpv").forEach(cv=>{const k=cv.dataset.k;const Q={id:"apercu",key:k,jit:TOWS[k].jit||0,L:towBuild("apercu",k),lx:TOWS[k].lean||0,lz:0,wind:0};towDrawTo(cv,Q,{a:Math.PI/4,z:1,px:0,py:0},{})});
+  const cv=$("towc"),Q=G&&G.tow;if(!cv||!Q||!Q.key)return;const F=local.towFall&&local.towFall.id===Q.id&&Q.fell?{l:Q.fell.l,...towFallDir(Q),t:Math.min(1.6,(performance.now()-local.towFall.t0)/1000)}:null;
+  local.towFaces=towDrawTo(cv,Q,towView(),{sel:Q.turn===me.id?local.towSel:null,windArrow:1,shake:local.towShake?performance.now()-local.towShake:0,ghost:Q.turn===me.id&&!!local.towSel,fall:F})}
 function towAnim(){towPaint();if(local.towFall&&performance.now()-local.towFall.t0<1650)requestAnimationFrame(towAnim)}
 function towSpin(){const V=towView();if(Math.abs(V.va)<.0005)return;V.a+=V.va;V.va*=.92;towPaint();requestAnimationFrame(towSpin)}
 // gestes : un doigt = tourner (suit le doigt), deux doigts = zoom et déplacer, tap = choisir un bloc
@@ -1791,7 +1818,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-19.10";let updShown=false;
+const APP_V="2026-12-21.1";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
