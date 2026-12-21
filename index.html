@@ -186,6 +186,7 @@ input:focus{border-color:var(--color-primary);outline:none}
 .p4w{width:100%;margin:0 auto;display:flex;flex-direction:column;gap:var(--space-3)}
 .ghs,.p4{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--space-p4-cell);padding:0 var(--space-2)}
 .ghs i{aspect-ratio:1;border-radius:50%;background:var(--color-primary);opacity:0;position:relative}
+.p4w.red .ghs i{background:var(--color-danger)}.p4w.red .ghs i::after{border-top-color:var(--color-danger)}
 .ghs i::after{content:"";position:absolute;left:50%;bottom:calc(-1 * var(--space-2));transform:translateX(-50%);border-left:var(--size-p4-arrow) solid transparent;border-right:var(--size-p4-arrow) solid transparent;border-top:var(--size-p4-arrow) solid var(--color-primary)}
 .p4w.play:has(.p4 button[data-v="0"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(1){opacity:.35}.p4w.play:has(.p4 button[data-v="1"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(2){opacity:.35}.p4w.play:has(.p4 button[data-v="2"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(3){opacity:.35}.p4w.play:has(.p4 button[data-v="3"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(4){opacity:.35}.p4w.play:has(.p4 button[data-v="4"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(5){opacity:.35}.p4w.play:has(.p4 button[data-v="5"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(6){opacity:.35}.p4w.play:has(.p4 button[data-v="6"]:is(:hover,:active,:focus-visible)) .ghs i:nth-child(7){opacity:.35}
 .p4{padding:var(--space-2);background:var(--color-surface);border-radius:var(--radius-lg)}
@@ -1584,13 +1585,13 @@ function vP4(){
   const Q=G.p4,o=other(me.id),mine=Q.turn===me.id;
   if(Q.done&&local.p4seen===Q.id)return endView(Q.winner,Q.winner?(Q.winner===me.id?3:0):1,"p4",Q.winner?(Q.winner===me.id?`4 jetons alignés en ${Math.ceil(Q.n/2)} coups`:`${esc(name(o))} a aligné 4 jetons`):"Grille pleine, personne n'aligne 4 jetons");
   const win=new Set(Q.line||[]);
-  const tok=p=>p===me.id?"me":p?"them":"";
+  const tok=p=>p===Q.first?"me":p?"them":"",myC=tok(me.id),oC=tok(o);
   const cells=Q.b.map((p,i)=>{const c=i%P4C,full=!!Q.b[c];return`<button class="${tok(p)}${win.has(i)?" w":""}${Q.done&&p&&!win.has(i)?" dim":""}" data-a="drop" data-v="${c}" ${mine&&!full&&!Q.done?"":"disabled"} aria-label="Colonne ${c+1}"></button>`}).join("");
   const title=Q.done?(Q.winner?(Q.winner===me.id?"4 à la suite !":`${esc(name(o))} aligne 4 !`):"Égalité !"):mine?"À toi de jouer":"Au tour de "+esc(name(o));
   const sub=Q.done?(Q.winner?(Q.winner===me.id?"Tu as aligné 4 jetons":`${esc(name(o))} a aligné 4 jetons`):"La grille est pleine"):"Aligne 4 jetons";
   return`<div class="p4top"><div><h2 class="${Q.done&&Q.winner===me.id?"yes":""}">${title}</h2><p class="small">${sub}</p></div>
-    <p class="p4leg"><span><i class="me"></i>Toi</span><span class="${mine?"off":""}"><i class="them"></i>${esc(name(o))}</span></p></div>
-    <div class="p4w fit${mine&&!Q.done?" play":""}"><div class="ghs" aria-hidden="true">${"<i></i>".repeat(P4C)}</div><div class="p4">${cells}</div></div>
+    <p class="p4leg"><span><i class="${myC}"></i>Toi</span><span class="${mine?"off":""}"><i class="${oC}"></i>${esc(name(o))}</span></p></div>
+    <div class="p4w fit${mine&&!Q.done?" play":""}${myC==="them"?" red":""}"><div class="ghs" aria-hidden="true">${"<i></i>".repeat(P4C)}</div><div class="p4">${cells}</div></div>
     <p class="small center">${Q.done?"Rejoue ou passe au score":mine?"Touche une colonne pour lâcher ton jeton":"Attends le jeton de "+esc(name(o))}</p>
     <div class="spacer"></div>
     ${Q.done?`<button class="go" data-a="p4seen">Voir le résultat</button>`:""}`;
