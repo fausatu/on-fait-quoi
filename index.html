@@ -168,6 +168,31 @@ input:focus{border-color:var(--color-primary);outline:none}
 .score .end-r{margin-left:auto;display:flex;gap:var(--space-1-5);font-size:var(--font-size-lg);font-weight:var(--font-weight-semibold)}.score i{font-style:normal;color:var(--color-text-muted)}.score .w{color:var(--color-primary)}.score .l{color:var(--color-text-muted)}
 .label+.rows,.sec+.rows{margin-top:calc(-1 * var(--space-1-5))}.sec{display:flex;align-items:baseline;margin-top:var(--space-1)}.sec button{margin-left:auto;background:none;min-height:0;padding:0;font-size:var(--font-size-sm);font-weight:var(--font-weight-regular);color:var(--color-primary)}
 .rc{display:flex;align-items:center;gap:var(--space-6);min-height:var(--size-row-sm);font-size:var(--font-size-sm);border-bottom:var(--border-1) solid var(--color-line)}.rc:last-child{border-bottom:0}.rc>span:nth-child(2){flex:1}.rc small{color:var(--color-text-muted);font-size:var(--font-size-xs)}.rc .sic svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
+/* historique par adversaire (cartes) + fiche du duo */
+.dstack{position:relative;height:526px;margin:var(--space-1) calc(var(--space-5) * -1) 0;touch-action:pan-y;user-select:none}
+.dback{position:absolute;width:285px;height:429px;border-radius:28px;background:var(--color-surface-2);border:var(--border-1) solid var(--color-line-strong);display:flex;align-items:flex-start;gap:var(--space-1-5);padding:15px 20px;font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-text-muted)}
+.dback .e{font-size:22px;line-height:27px}.dback b{line-height:27px;font-weight:inherit}
+.dback.b1{left:13px;top:0;transform:rotate(-2deg)}.dback.b2{left:36px;top:29px;transform:rotate(2deg)}
+.dcard{position:absolute;left:20px;top:86px;width:295px;height:440px;border-radius:28px;background:var(--color-surface);border:var(--border-2) solid var(--color-primary);box-shadow:var(--shadow-lg);padding:0;color:var(--color-text);display:block;text-align:center;transition:transform .2s}
+.dcard .n{position:absolute;left:16px;top:10px;text-align:left;font-size:18px;font-weight:var(--font-weight-semibold);color:var(--color-primary);line-height:22px}.dcard .n small{display:block;font-size:13px;font-weight:var(--font-weight-regular);color:var(--color-text-muted);line-height:16px;margin-top:2px}
+.dcard .n2{position:absolute;right:16px;bottom:14px;font-size:18px;font-weight:var(--font-weight-semibold);color:var(--color-primary)}
+.dcard .vsr{position:absolute;left:34px;top:108px;width:228px;height:104px}
+.dcard .vsr .av{position:absolute;top:0;width:104px;height:104px;font-size:60px;border:0}.dcard .vsr .av:first-child{left:0;background:var(--color-primary)!important}.dcard .vsr .av.o{right:0;background:var(--color-danger)!important}
+.dcard .vsb{position:absolute;left:78px;top:30px;width:73px;height:49px;border-radius:14px;background:var(--color-bg);border:var(--border-2) solid var(--color-primary);transform:rotate(-8deg);z-index:1;display:grid;place-items:center;font-size:24px;font-weight:var(--font-weight-semibold);color:var(--color-primary)}
+.dcard .nm{position:absolute;top:222px;width:104px;font-size:16px;font-weight:var(--font-weight-semibold)}.dcard .nm.a{left:34px}.dcard .nm.b{left:158px}
+.dcard .sc{position:absolute;left:0;right:0;top:270px;display:flex;justify-content:center;align-items:center;gap:11px;font-size:44px;font-weight:var(--font-weight-semibold);line-height:53px}
+.dsc .y,.dcard .y{color:var(--color-primary)}.dsc .c,.dcard .c{color:var(--color-danger)}.dcard .sc i,.dsc i{font-style:normal;color:var(--color-text-muted);font-size:24px}
+.dcard .t1{position:absolute;left:0;right:0;top:342px;font-size:14px;font-weight:var(--font-weight-regular)}.dcard .t2{position:absolute;left:0;right:0;top:366px;font-size:13px;font-weight:var(--font-weight-regular);color:var(--color-text-muted)}
+.dhint{text-align:center;font-size:13px;color:var(--color-text-muted);margin-top:24px}
+.dtop{position:relative;height:96px;border-radius:20px;background:var(--color-surface);border:var(--border-2) solid var(--color-primary);margin-top:var(--space-2)}
+.dtop .av{position:absolute;top:18px;width:56px;height:56px;font-size:32px;border:0}.dtop .av:first-child{left:12px;background:var(--color-primary)!important}.dtop .av.o{right:12px;background:var(--color-danger)!important}
+.dsc{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:36px;font-weight:var(--font-weight-bold);line-height:44px}.dsc i{font-size:20px}
+.dtop small{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:13px;color:var(--color-text-muted)}
+.dgame{margin-top:6px}.dgame>div{display:flex;justify-content:space-between;font-size:14px;font-weight:var(--font-weight-semibold);line-height:17px}.dgame>div span{color:var(--color-text-muted)}
+.dbar{display:flex;gap:4px;height:6px;margin:5px 0 12px}.dbar i{border-radius:999px;background:var(--color-primary)}.dbar i.c{background:var(--color-danger)}
+.dnight{display:flex;align-items:center;min-height:58px;border-radius:14px;background:var(--color-surface);padding:0 16px;margin-top:6px}.dnight span{flex:1;min-width:0}.dnight b{display:block;font-size:14px;line-height:17px}.dnight small{display:block;font-size:13px;color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
+.dnight em{font-style:normal;font-size:16px;font-weight:var(--font-weight-semibold);color:var(--color-text-muted);margin-left:12px}.dnight em.y{color:var(--color-primary)}.dnight em.c{color:var(--color-danger)}
+.dfiche .label{margin:18px 0 6px}
 .hist{flex:1;overflow:auto;min-height:var(--size-row-xl);display:flex;flex-direction:column}.hist .label{margin:var(--space-4) 0 var(--space-2)}.hist .label:first-child{margin-top:var(--space-1)}
 .hi{display:flex;align-items:center;gap:var(--space-4);min-height:var(--size-btn);position:relative}.hi::after{content:"";position:absolute;left:var(--space-hist-indent);right:0;bottom:0;height:var(--size-line);background:var(--color-line)}
 .hi>span:nth-child(2){flex:1}.hi b{display:block;font-weight:var(--font-weight-regular)}.hi small{display:block;font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:var(--space-0-5)}.hi em{font-style:normal;font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);color:var(--color-primary)}
@@ -480,14 +505,28 @@ function confetti(){
 /* ================= Historique & classement ================= */
 // Les deux téléphones calculent la fin chacun de leur côté. Si deux messages se croisent (deux appuis en même temps),
 // ils peuvent conclure différemment : le premier joueur de la partie fait foi et envoie son résultat, l'autre le reprend.
-function histFix(id,game,winner,text){const e=db.hist.find(x=>x.id===id);if(!e)return;e.pts=winner?{[winner]:3}:Object.fromEntries(G.players.map(p=>[p,1]));e.text=text;saveDb()}
+// Points d'une victoire, selon la durée et la difficulté du jeu (égalité : la moitié chacun, au moins 1)
+const WIN_PTS={rx:1,mm:2,p4:2,chrono:2,mg:3,naval:5,pc:5,cw:{f:2,m:3,d:4,g:6},tow:{facile:2,moyen:3,difficile:4,expert:5,penchee:3,cristal:4}};
+function winPts(game){const v=WIN_PTS[game];if(typeof v==="number")return v;const Q=G&&G[game],k=Q&&Q.key;if(v&&k)return v[k]||v[k.split("-").pop()]||3;return 3}
+const tiePts=game=>Math.max(1,Math.floor(winPts(game)/2));
+const endPts=(game,winner)=>winner?(winner===me.id?winPts(game):0):tiePts(game);
+function histWinner(e){const pts=e.pts||{},ids=Object.keys(pts);if(ids.length<2)return ids.length&&e.kind==="game"?ids[0]:null;const[a,b]=ids;return pts[a]===pts[b]?null:pts[a]>pts[b]?a:b}
+function histFix(id,game,winner,text){const e=db.hist.find(x=>x.id===id);if(!e)return;e.pts=winner?{[winner]:winPts(game)}:Object.fromEntries(G.players.map(p=>[p,tiePts(game)]));e.text=text;saveDb()}
 function hostSync(g,id){if(!G||G.players[0]!==me.id)return;clearTimeout(local.hsT);local.hsT=setTimeout(()=>{if(!G||!G[g]||G[g].id!==id)return;
   const e=db.hist.find(x=>x.id===id);if(e)send({type:"histSet",data:{g,e,st:G[g]},from:me.id,mid:rid(),at:Date.now()})},1500)}
-function addHist(e){if(db.hist.some(x=>x.id===e.id))return;e.ts=e.ts||Date.now();db.hist.unshift(e);db.hist.sort((a,b)=>b.ts-a.ts);db.hist=db.hist.slice(0,300);saveDb()}
+function addHist(e){if(db.hist.some(x=>x.id===e.id))return;e.ts=e.ts||Date.now();if(!e.duo&&G&&G.players&&G.players.length===2)e.duo=[...G.players].sort();db.hist.unshift(e);db.hist.sort((a,b)=>b.ts-a.ts);db.hist=db.hist.slice(0,300);saveDb()}
 // une entrée présente des deux côtés mais différente : celle du premier joueur fait foi (rattrape les scores qui divergeaient)
-function mergeHist(h,p,from){const host=G&&G.players&&G.players[0]===from;(h||[]).forEach(e=>{const i=db.hist.findIndex(x=>x.id===e.id);if(i<0)db.hist.push(e);else if(host&&JSON.stringify(db.hist[i].pts)!==JSON.stringify(e.pts))db.hist[i]=e});db.hist.sort((a,b)=>b.ts-a.ts);Object.assign(db.people,p||{});saveDb()}
-function totals(){const t={};db.hist.forEach(e=>Object.entries(e.pts||{}).forEach(([k,v])=>t[k]=(t[k]||0)+v));return t}
-function leader(ids){const t=totals(),v=ids.map(i=>t[i]||0),m=Math.max(0,...v);if(!m||v.filter(x=>x===m).length>1)return null;return ids[v.indexOf(m)]}
+function mergeHist(h,p,from){const host=G&&G.players&&G.players[0]===from;(h||[]).forEach(e=>{const d=e.duo||(Object.keys(e.pts||{}).length===2?Object.keys(e.pts):null);if(!d||!d.includes(me.id))return;const i=db.hist.findIndex(x=>x.id===e.id);if(i<0)db.hist.push(e);else if(host&&JSON.stringify(db.hist[i].pts)!==JSON.stringify(e.pts))db.hist[i]=e});db.hist.sort((a,b)=>b.ts-a.ts);Object.assign(db.people,p||{});saveDb()}
+/* Classement par duo : chaque entrée appartient à une paire de joueurs (e.duo).
+   Anciennes entrées sans duo : déduit des points, sinon du duo de l'entrée la plus proche dans le temps. */
+const duoKey=ids=>[...ids].sort().join("|");
+function duoOf(e){if(e.duo)return e.duo;const k=Object.keys(e.pts||{});if(k.length===2)return[...k].sort();if(k.length===1&&k[0]!==me.id)return[me.id,k[0]].sort();return null}
+function histDuos(){const known=db.hist.map(duoOf),out=[];db.hist.forEach((e,i)=>{let d=known[i];if(!d){let best=null,bd=Infinity;known.forEach((k,j)=>{if(k&&k.includes(me.id)){const dt=Math.abs(db.hist[j].ts-e.ts);if(dt<bd){bd=dt;best=k}}});d=best}out.push(d)});return out}
+// entrées où je joue (toutes paires) ou seulement celles d'un duo précis
+function myHist(ids){if(ids&&ids.length<2)return[];const ds=histDuos(),key=ids?duoKey(ids):null;return db.hist.filter((e,i)=>ds[i]&&ds[i].includes(me.id)&&(!key||duoKey(ds[i])===key))}
+function partnerIds(){const seen=[];histDuos().forEach(d=>{if(d&&d.includes(me.id)){const o=d.find(i=>i!==me.id);if(o&&!seen.includes(o))seen.push(o)}});return seen}
+function totals(list){const t={};(list||myHist(duoIds())).forEach(e=>Object.entries(e.pts||{}).forEach(([k,v])=>t[k]=(t[k]||0)+v));return t}
+function leader(ids){const t=totals(myHist(ids)),v=ids.map(i=>t[i]||0),m=Math.max(0,...v);if(!m||v.filter(x=>x===m).length>1)return null;return ids[v.indexOf(m)]}
 function remember(p){if(p&&p.id){db.people[p.id]={name:p.name,av:p.av,color:p.color};saveDb()}}
 
 /* ================= Réseau (Supabase Realtime) ================= */
@@ -543,7 +582,7 @@ function onPresence(){
     const ids=Object.keys(now).filter(i=>i!==me.id);
     if(ids.length&&!G.players.includes(ids[0])&&G.players.length<2)G.players.push(ids[0]);
     G.players.filter(i=>i!==me.id).forEach(i=>{
-      if(now[i]&&!snapSent[i]){snapSent[i]=1;send({type:"snap",data:{G},from:me.id});send({type:"hist",data:{hist:db.hist,people:db.people},from:me.id})}
+      if(now[i]&&!snapSent[i]){snapSent[i]=1;send({type:"snap",data:{G},from:me.id});send({type:"hist",data:{hist:myHist(G&&G.players),people:db.people},from:me.id})}
       if(!now[i])delete snapSent[i];
     });
     saveG();
@@ -556,7 +595,7 @@ const sameName=(a,b)=>!!a&&!!b&&a.normalize("NFD").replace(/[\u0300-\u036f]/g,""
 const adoptSent={},adopted={};
 function adoptCheck(now){if(!G||!G.players.includes(me.id))return;
   // il revient avec son ancien profil : on lui renvoie la partie et l'historique
-  Object.keys(adopted).forEach(i=>{if(now[i]){delete adopted[i];send({type:"snap",data:{G},from:me.id});send({type:"hist",data:{hist:db.hist,people:db.people},from:me.id})}});
+  Object.keys(adopted).forEach(i=>{if(now[i]){delete adopted[i];send({type:"snap",data:{G},from:me.id});send({type:"hist",data:{hist:myHist(G&&G.players),people:db.people},from:me.id})}});
   Object.values(now).forEach(p=>{if(!p.id||p.id===me.id||G.players.includes(p.id)||adoptSent[p.id])return;
     const c=G.players.filter(i=>i!==me.id&&!now[i]&&sameName(people(i).name,p.name));
     if(c.length===1){adoptSent[p.id]=1;adopted[c[0]]=1;send({type:"adopt",data:{from:p.id,to:c[0],person:db.people[c[0]]||null},from:me.id,mid:rid(),at:Date.now()})}})}
@@ -589,7 +628,7 @@ function apply(m){
     case "away":G.away=G.away||{};if(!G.away[d.by])G.away[d.by]=at;if(d.by!==me.id){toast(`${name(d.by)} est sorti du jeu`);buzz(80)}break;
     case "forfeit":{
       const w=d.winner,l=other(w),gn={naval:"la bataille navale",chrono:"le chrono",p4:"4 à la suite"}[d.g]||SCREEN_NAMES[d.g]||"la partie";
-      addHist({id:d.gid+"-ff",kind:"game",game:d.g,pts:{[w]:3},text:`${name(w)} gagne ${gn} (${name(l)} a abandonné)`});
+      addHist({id:d.gid+"-ff",kind:"game",game:d.g,pts:{[w]:winPts(d.g)},text:`${name(w)} gagne ${gn} (${name(l)} a abandonné)`});
       if(w===me.id){toast("Tu remportes la partie par abandon 👑",false,4500);sWin();confetti()}else{toast("Tu as perdu par abandon",true,4500);sBad()}
       G.screen="home";G.away={};break}
     case "accept":G.invite=null;if(G.esprit)G.esprit.t0=at;if(d.by!==me.id)toast(`${name(d.by)} a rejoint 🎉`);break;
@@ -598,7 +637,7 @@ function apply(m){
     case "back":if(G.away)delete G.away[d.by];if(G.esprit)G.esprit.t0=at;if(d.by!==me.id)toast(`${name(d.by)} est de retour !`);break;
     case "hist":
       mergeHist(d.hist,d.people,from);
-      if(from!==me.id&&!d.back)send({type:"hist",data:{hist:db.hist,people:db.people,back:1},from:me.id});
+      if(from!==me.id&&!d.back)send({type:"hist",data:{hist:myHist(G&&G.players),people:db.people,back:1},from:me.id});
       break;
     case "screen":G.screen=d.s;G.away={};G.invite=d.inv?{by:d.by,g:d.s}:null;if(d.inv&&d.by!==me.id){sWin();buzz([80,60,80])}if(d.s==="roue")ensureRoue(d.turn);break;
     case "react":fly(d.e,from===me.id);if(from!==me.id)buzz(30);break;
@@ -668,7 +707,7 @@ function apply(m){
       const N=G.naval,S=N.shots[d.by];if(S[d.c])return;S[d.c]=d.res;N.pending=null;
       if(d.sunk){d.sunk.forEach(c=>S[c]="s");toast(d.by===me.id?"💥 Coulé !":`💥 ${name(d.by)} a coulé un de tes bateaux`,d.by!==me.id)}
       if(d.res==="m"){N.turn=other(d.by);sSplash()}else{sHit();buzz(d.by===me.id?60:[120,60,120])}
-      if(d.win){N.winner=d.by;N.turn=null;addHist({id:N.id,kind:"game",game:"naval",pts:{[d.by]:3},text:`${name(d.by)} gagne la bataille navale`});sWin();confetti()}
+      if(d.win){N.winner=d.by;N.turn=null;addHist({id:N.id,kind:"game",game:"naval",pts:{[d.by]:winPts("naval")},text:`${name(d.by)} gagne la bataille navale`});sWin();confetti()}
       break}
 
     case "drop":{
@@ -677,7 +716,7 @@ function apply(m){
       const i=r*P4C+d.col;Q.b[i]=d.by;Q.n++;Q.last=i;
       const line=p4Line(Q.b,i);
       if(line){Q.done=true;Q.winner=d.by;Q.line=line;Q.turn=null;
-        addHist({id:Q.id,kind:"game",game:"p4",pts:{[d.by]:3},text:`${name(d.by)} gagne à 4 à la suite`});sWin();confetti();buzz([40,40,80])}
+        addHist({id:Q.id,kind:"game",game:"p4",pts:{[d.by]:winPts("p4")},text:`${name(d.by)} gagne à 4 à la suite`});sWin();confetti();buzz([40,40,80])}
       else if(Q.n>=P4R*P4C){Q.done=true;Q.winner=null;Q.turn=null;
         addHist({id:Q.id,kind:"game",game:"p4",pts:Object.fromEntries(G.players.map(p=>[p,1])),text:"Égalité à 4 à la suite"});beep(440,0,.15,.15)}
       else{Q.turn=other(d.by);d.by===me.id?beep(520,0,.06,.08):(beep(390,0,.06,.08),buzz(30))}
@@ -704,7 +743,7 @@ function apply(m){
       if(C.n>=4){
         C.phase="end";const t={};G.players.forEach(i=>t[i]=0);C.results.forEach(r=>t[r.runner]+=Math.abs(r.el-r.target));
         const [a,b]=G.players;C.winner=t[a]===t[b]?null:(t[a]<t[b]?a:b);
-        addHist({id:C.id,kind:"game",game:"chrono",pts:C.winner?{[C.winner]:3}:Object.fromEntries(G.players.map(i=>[i,1])),text:C.winner?`${name(C.winner)} gagne le chrono à l'aveugle`:"Égalité au chrono à l'aveugle"});
+        addHist({id:C.id,kind:"game",game:"chrono",pts:C.winner?{[C.winner]:winPts("chrono")}:Object.fromEntries(G.players.map(i=>[i,tiePts("chrono")])),text:C.winner?`${name(C.winner)} gagne le chrono à l'aveugle`:"Égalité au chrono à l'aveugle"});
         sWin();confetti();
       }else{C.setter=other(C.setter);C.phase="set";C.target=null;C.hint="";C.hard=false}
       break}
@@ -804,6 +843,7 @@ const ICONS={
   maze:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 3v9h4M16 7h-4V3M8 16h8v5M16 12h5"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
   flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   back:'<path d="M15 18l-6-6 6-6"/>',next:'<path d="M9 18l6-6-6-6"/>',
   snd:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M19 5a10 10 0 010 14"/>',
   mute:'<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/>',
@@ -888,6 +928,7 @@ function render(){
   if(local.screen==="welcome"){top=hdr({logo:true,noav:true});v=vWelcome()}
   else if(local.screen==="profile"){top=hdr({back:"profileBack",title:"Ton perso",noav:true,nosnd:true});v=vProfile()}
   // le classement passe avant le salon : il s'ouvre aussi depuis l'écran d'accueil
+  else if(local.classement&&local.histAll){top=local.duoOpen?hdr({back:"duoClose",title:"Toi VS "+name(local.duoOpen),noav:true,nosnd:true}):hdr({back:"histClose",title:"Historique",noav:true,nosnd:true});v=local.duoOpen?vDuoFiche(local.duoOpen):vDuoCards()}
   else if(local.classement){top=local.hist?hdr({back:"histClose",title:"Historique",noav:true,nosnd:true}):hdr({back:"closeClass",title:"Classement"});v=local.hist?vHist():vClassement()}
   else if(local.screen==="lobby"){top=hdr({me:true,noav:true});v=vLobby()}
   else if(G){
@@ -994,7 +1035,7 @@ function vLobby(){
     <label class="codein">${codeBoxes(drafts.jcode)}<input id="jcode" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(drafts.jcode??"")}" aria-label="Code de la partie"></label>
     <button class="soft" data-a="join">Rejoindre</button>
     <div class="spacer"></div>
-    <div class="links"><button data-a="classement">${ic("crown","s y")} Classement</button></div>`;
+    <div class="links"><button data-a="histLobby">${ic("clock","s y")} Historique</button></div>`;
 }
 function vWait(){
   const o=others()[0],shareUrl=location.origin+location.pathname+"#"+local.code;
@@ -1049,7 +1090,7 @@ const SOON=[["duo","Qui de nous deux ?","var(--color-wheel-3)"]];
 /* ================= Jeux ajoutés ================= */
 // Chaque jeu se déclare ici : titre, icône, état de départ, messages partagés (on), actions locales (act), vue.
 // Messages : act("<jeu>:<type>",data) → XG[jeu].on[type](état,data,at,from). Actions : data-a="<jeu>:<nom>".
-const xEnd=(id,game,winner,text)=>{hostSync(game,id);addHist({id,kind:"game",game,pts:winner?{[winner]:3}:Object.fromEntries(G.players.map(p=>[p,1])),text});
+const xEnd=(id,game,winner,text)=>{hostSync(game,id);addHist({id,kind:"game",game,pts:winner?{[winner]:winPts(game)}:Object.fromEntries(G.players.map(p=>[p,tiePts(game)])),text});
   if(!winner||winner===me.id){sWin();confetti();buzz([40,40,80])}else sBad()};
 const fmtS=ms=>(ms/1000).toFixed(3).replace(".",",")+" s";
 
@@ -1065,7 +1106,7 @@ XG.rx={title:"Duel de réflexes",short:"Réflexes",sname:"le duel de réflexes",
       xEnd(Q.id,"rx",Q.winner,Q.winner?`${name(Q.winner)} gagne le duel de réflexes`:"Égalité au duel de réflexes")}}},
   view(Q){const o=other(me.id);
     if(Q.done){const sub=Q.early?(Q.early===me.id?"Trop tôt ! Tu as tapé avant le vert":`${esc(name(o))} a tapé trop tôt`):`${fmtS(Q.t[me.id])} contre ${fmtS(Q.t[o])}`;
-      return endView(Q.winner,Q.winner?(Q.winner===me.id?3:0):1,"rx",sub)}
+      return endView(Q.winner,endPts("rx",Q.winner),"rx",sub)}
     const L=rxLocal(Q),now=performance.now(),mine=Q.t[me.id];
     if(mine!=null)return`<div class="rxc go"><b>${fmtS(mine)}</b><p>${esc(name(o))} tape…</p></div>`;
     if(now<L.go)return`<button class="rxc" data-pd="rx" aria-label="Attends le vert"><b>Attends…</b><p>Tape quand l'écran devient vert</p></button>`;
@@ -1074,6 +1115,9 @@ XG.rx={title:"Duel de réflexes",short:"Réflexes",sname:"le duel de réflexes",
 function rxLocal(Q){if(!local.rx||local.rx.id!==Q.id){local.rx={id:Q.id,go:performance.now()+Q.delay};
   clearTimeout(local.rxT);local.rxT=setTimeout(()=>{if(G&&G.screen==="rx"&&G.rx&&G.rx.id===Q.id&&!G.rx.done){render();beep(880,0,.12,.14);buzz(60)}},Q.delay+5)}return local.rx}
 // appui au toucher (pas au relâché) pour un temps de réaction juste
+// glisser sur les cartes de l'historique pour changer d'adversaire
+{let sx=null;document.addEventListener("pointerdown",e=>{sx=e.target.closest("#dstack")?e.clientX:null},{passive:true});
+ document.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)<40)return;local.duoSwiped=true;setTimeout(()=>local.duoSwiped=false,350);local.duoI=(local.duoI||0)+(dx<0?1:-1);render()},{passive:true})}
 document.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-pd="rx"]');if(!b||!G||!G.rx||G.rx.done||G.rx.t[me.id]!=null)return;
   e.preventDefault();const L=rxLocal(G.rx),now=performance.now();
   if(now<L.go)act("rx:tap",{by:me.id,early:true});else act("rx:tap",{by:me.id,ms:Math.round(now-L.go)})});
@@ -1096,7 +1140,7 @@ XG.mg={title:"Morpion géant",short:"Morpion géant",sname:"le morpion géant",i
   act:{play(Q,v){if(Q.turn===me.id&&!Q.done)act("mg:play",{by:me.id,i:+v,n:Q.n})}},
   view(Q){const o=other(me.id),mine=Q.turn===me.id&&!Q.done;
     if(Q.done&&local.mgEnd===Q.id){const k=Q.w.filter(x=>x===Q.winner).length;
-      return endView(Q.winner,Q.winner?(Q.winner===me.id?3:0):1,"mg",Q.winner?(Q.line?`3 grilles alignées en ${Math.ceil(Q.n/2)} coups`:`${k} grilles contre ${Q.w.filter(x=>x&&x!=="d"&&x!==Q.winner).length}`):"Autant de grilles chacun")}
+      return endView(Q.winner,endPts("mg",Q.winner),"mg",Q.winner?(Q.line?`3 grilles alignées en ${Math.ceil(Q.n/2)} coups`:`${k} grilles contre ${Q.w.filter(x=>x&&x!=="d"&&x!==Q.winner).length}`):"Autant de grilles chacun")}
     if(Q.done&&local.mgWait!==Q.id){local.mgWait=Q.id;setTimeout(()=>{local.mgEnd=Q.id;render()},1400)}
     const mk=p=>p===me.id?`<i class="x">${mgX}</i>`:p?`<i class="o">${mgO}</i>`:"";
     const open=sg=>!Q.done&&!Q.w[sg]&&(Q.next==null||Q.next===sg);
@@ -1128,7 +1172,7 @@ XG.mm={title:"Mémoire musicale",short:"Mémoire musicale",sname:"la mémoire mu
     Q.done=true;Q.miss={by:d.by,n:Q.seq.length};Q.winner=other(d.by);xEnd(Q.id,"mm",Q.winner,`${name(Q.winner)} gagne à la mémoire musicale (${Q.seq.length} notes)`)}},
   act:{tap(Q,v){const key=Q.id+":"+Q.seq.length;if(Q.turn!==me.id||Q.done||(Q.phase==="play"&&local.mmHeard!==key))return;mmFlash(+v);act("mm:tap",{by:me.id,p:+v,k:Q.k})}},
   view(Q){const o=other(me.id),mine=Q.turn===me.id&&!Q.done,n=Q.seq.length,key=Q.id+":"+n;
-    if(Q.done)return endView(Q.winner,Q.winner===me.id?3:0,"mm",Q.miss.by===me.id?`Tu t'es trompé à ${n} notes`:`${esc(name(o))} s'est trompé à ${n} notes`);
+    if(Q.done)return endView(Q.winner,endPts("mm",Q.winner),"mm",Q.miss.by===me.id?`Tu t'es trompé à ${n} notes`:`${esc(name(o))} s'est trompé à ${n} notes`);
     if(mine&&Q.phase==="play")mmListen(Q);
     const listening=mine&&Q.phase==="play"&&local.mmHeard!==key,can=mine&&!listening;
     const title=!mine?"Au tour de "+esc(name(o)):Q.phase==="add"?(n?"Ajoute une note":"À toi de commencer"):"À toi de rejouer";
@@ -1171,7 +1215,7 @@ XG.pc={title:"Petits chevaux",short:"Petits chevaux",sname:"les petits chevaux",
     roll(Q){if(Q.turn===me.id&&!Q.rolled&&!Q.done)act("pc:roll",{by:me.id,r:1+rnd(6),k:Q.k})},
     move(Q,v){if(Q.turn===me.id&&Q.rolled)act("pc:move",{by:me.id,i:+v,k:Q.k})}},
   view(Q){const o=other(me.id);
-    if(Q.done)return endView(Q.winner,Q.winner===me.id?3:0,"pc",Q.winner===me.id?"Tes 4 pions sont arrivés":`Les 4 pions de ${esc(name(o))} sont arrivés`);
+    if(Q.done)return endView(Q.winner,endPts("pc",Q.winner),"pc",Q.winner===me.id?"Tes 4 pions sont arrivés":`Les 4 pions de ${esc(name(o))} sont arrivés`);
     if(Q.phase==="setup")return pcSetup(Q,o);
     const mine=Q.turn===me.id,legal=mine&&Q.rolled?pcLegal(Q,me.id,Q.die):[];
     const title=mine?(Q.rolled?"À toi · touche un pion":"À toi · touche le dé"):(Q.rolled?esc(name(o))+" choisit un pion":esc(name(o))+" lance le dé…");
@@ -1265,7 +1309,7 @@ XG.cw={title:"Mots croisés",short:"Mots croisés",sname:"les mots croisés",ico
   view(Q){const o=other(me.id);
     if(!Q.key)return cwPick();
     const g=cwGrid(Q.key);
-    if(Q.done){const a=g.words.filter((_,i)=>Q.own[i].by===me.id).length;return endView(Q.winner,Q.winner?(Q.winner===me.id?3:0):1,"cw",`${a} mot${a>1?"s":""} contre ${g.words.length-a} · ${esc(g.name)}`)}
+    if(Q.done){const a=g.words.filter((_,i)=>Q.own[i].by===me.id).length;return endView(Q.winner,endPts("cw",Q.winner),"cw",`${a} mot${a>1?"s":""} contre ${g.words.length-a} · ${esc(g.name)}`)}
     if(local.cwSel==null||!g.words[local.cwSel]||local.cwKey!==Q.key){local.cwKey=Q.key;local.cwSel=g.words.findIndex((_,i)=>!Q.own[i]);if(local.cwSel<0)local.cwSel=0}
     const sel=g.words[local.cwSel],selC=new Set(cwCells(sel)),cm=g.words.filter((_,i)=>Q.own[i]&&Q.own[i].by===me.id).length,co=g.words.filter((_,i)=>Q.own[i]&&Q.own[i].by===o).length;
     const big=g.N>13,cz=local.cwZ||24;if(big)setTimeout(cwVp,0);
@@ -1404,7 +1448,7 @@ XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--
     if(!Q.key){requestAnimationFrame(towPaint);const dn=G.towDone||{};
       return`<h2 class="towpick">Choisis ta tour</h2><div class="cwcards towcards">${Object.entries(TOWS).map(([k,T])=>`<button class="cwcard towcard" data-a="tow:pick" data-v="${k}"><canvas class="towpv" data-k="${k}" aria-hidden="true"></canvas>${dn[k]?'<span class="tagc done">Gagnée</span>':""}<b>${T.n}</b><small>${T.info}</small></button>`).join("")}</div>`}
     if(Q.done&&local.towEnd===Q.id){const st=Q.stars[me.id]||0;
-      return endView(Q.winner,(Q.winner===me.id?3:0)+st,"tow",Q.fell.by===me.id?"La tour est tombée quand tu as retiré ton bloc":`La tour est tombée sur ${esc(name(o))}`)}
+      return endView(Q.winner,endPts("tow",Q.winner)+st,"tow",Q.fell.by===me.id?"La tour est tombée quand tu as retiré ton bloc":`La tour est tombée sur ${esc(name(o))}`)}
     if(Q.done&&local.towWait!==Q.id){local.towWait=Q.id;local.towFall={id:Q.id,t0:performance.now()};towAnim();setTimeout(()=>{local.towEnd=Q.id;render()},1700)}
     requestAnimationFrame(towPaint);const T=TOWS[Q.key],mine=Q.turn===me.id&&!Q.done,sel=mine&&local.towSel&&Q.L[local.towSel.l]&&Q.L[local.towSel.l][local.towSel.p]?local.towSel:null,fp=sel?towFallP(Q,sel.l,sel.p):0,s=sel?Math.max(0,towStab(Q)-fp*.6):towStab(Q),left=T.t?towLeft(Q):0;
     const title=Q.done?"La tour tombe !":sel?(fp>=1?"Ça va tomber !":fp>.3?"Risqué…":"Touche encore pour retirer"):mine?"À toi · retire un bloc":"Au tour de "+esc(name(o));
@@ -1412,7 +1456,7 @@ XG.tow={title:"La tour",short:"La tour",sname:"la tour",icon:"tower",col:"var(--
       <div class="towst"><small>Équilibre</small><span><i style="width:${Math.round(s*100)}%;background:var(--color-${s>.6?"success":s>.35?"primary":"danger"})"></i></span></div></div>
       <div class="towbox"><canvas id="towc" aria-label="La tour, glisse pour la tourner, touche un bloc pour le retirer"></canvas>${T.wind&&!Q.done?`<span class="pill towwind">${ic("wind")}Vent ${Q.wind>0?"→":"←"}</span>`:""}</div>
       <p class="towhint"><svg viewBox="0 0 120 22" aria-hidden="true"><path d="M14 6C30 1 90 1 106 6M14 16c16 5 76 5 92 0"/><path d="M18 2l-5 4 5 3M102 13l5 3-5 4"/></svg>Glisse pour tourner la tour</p>`}};
-function towEnd(Q){hostSync("tow",Q.id);const[a,b]=G.players,pts={[Q.winner]:3};G.players.forEach(p=>{if(Q.stars[p])pts[p]=(pts[p]||0)+Q.stars[p]});
+function towEnd(Q){hostSync("tow",Q.id);const[a,b]=G.players,pts={[Q.winner]:winPts("tow")};G.players.forEach(p=>{if(Q.stars[p])pts[p]=(pts[p]||0)+Q.stars[p]});
   (G.towDone=G.towDone||{})[Q.key]=true;
   addHist({id:Q.id,kind:"game",game:"tow",pts,text:`${name(Q.winner)} gagne à la tour (${TOWS[Q.key].n})`});if(Q.winner===me.id){sWin();confetti()}}
 function towLeft(Q){const key=Q.id+":"+Q.k;if(!local.towClock||local.towClock.key!==key)local.towClock={key,t0:performance.now()};return Math.max(0,TOWS[Q.key].t*1000-(performance.now()-local.towClock.t0))}
@@ -1494,7 +1538,7 @@ function towSpin(){const V=towView();if(Math.abs(V.va)<.0005)return;V.a+=V.va;V.
 Object.entries(XG).forEach(([k,g])=>{GAMES[k]=g.title;GAME_TITLES[k]=g.title;HDR_TITLES[k]=g.hdr||g.title;SCREEN_NAMES[k]=g.sname;if(g.ff)FF_GAMES.push(k);GAME_LIST.push([k,g.icon,g.sub,g.col])});
 MENU[0].sub=`${GAME_LIST.length} jeux à deux`;
 const rowBtn=(a,v,icn,l,sub,dis,bg)=>`<button class="rowi" data-a="${a}" data-v="${esc(v)}" ${dis?"disabled":""}><span class="ico${bg?" col":""}"${bg?` style="background:${bg}"`:""}>${ic(icn)}</span><span><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="end-r">${ic("next","s")}</span></button>`;
-function leadTxt(){const ids=G?G.players:[me.id],t=totals(),L=leader(ids);if(!L||ids.length<2)return"Qui mène ?";const o=ids.find(i=>i!==L);return`${name(L)} mène ${t[L]||0} à ${t[o]||0}`}
+function leadTxt(){const ids=G?G.players:[me.id],t=totals(myHist(ids)),L=leader(ids);if(!L||ids.length<2)return"Qui mène ?";const o=ids.find(i=>i!==L);return`${name(L)} mène ${t[L]||0} à ${t[o]||0}`}
 function vHome(){
   const ok=both(),resume=G.screen!=="home"&&G.away&&G.away[me.id],timed=resume&&FF_GAMES.includes(G.screen)&&gameLive();
   let h=resume?`<button class="resume" data-a="backToGame">${ic("undo")}<span>Retourner à ${SCREEN_NAMES[G.screen]||"la partie"}</span>${timed?`<em id="ffTxtMe">${Math.ceil(ffLeft(me.id)/1000)} s</em><div class="bar"><i id="ffBarMe" style="width:${ffLeft(me.id)/FF_MS*100}%"></i></div>`:""}</button>`:"";
@@ -1564,7 +1608,7 @@ function endView(winner,mine,again,sub,co){
 /* ----- jeux ----- */
 function vNaval(){
   const N=G.naval,o=other(me.id),f=myFleet(),mine=new Set(f.flat()),ready=N.ready[me.id],both2=G.players.every(i=>N.ready[i]);
-  if(N.winner){const n=Object.keys(N.shots[N.winner]).length;return endView(N.winner,N.winner===me.id?3:0,"naval",N.winner===me.id?`Flotte de ${esc(name(o))} coulée en ${n} tirs`:"Ta flotte est coulée. La revanche ?")}
+  if(N.winner){const n=Object.keys(N.shots[N.winner]).length;return endView(N.winner,endPts("naval",N.winner),"naval",N.winner===me.id?`Flotte de ${esc(name(o))} coulée en ${n} tirs`:"Ta flotte est coulée. La revanche ?")}
   if(!ready)return`<div class="gtop"><h2>Place ta flotte</h2><p class="small">Mélange jusqu'à ce qu'elle te plaise</p></div>
       <div class="grid fit" style="grid-template-columns:repeat(${NS},1fr)">${Array.from({length:NS*NS},(_,c)=>`<button class="${mine.has(c)?"ship":""}" tabindex="-1" aria-hidden="true"></button>`).join("")}</div>
       <p class="small center">${SHIPS.length} bateaux · ${SHIPS.reduce((a,b)=>a+b,0)} cases</p>
@@ -1582,7 +1626,7 @@ function vNaval(){
 }
 function vP4(){
   const Q=G.p4,o=other(me.id),mine=Q.turn===me.id;
-  if(Q.done&&local.p4seen===Q.id)return endView(Q.winner,Q.winner?(Q.winner===me.id?3:0):1,"p4",Q.winner?(Q.winner===me.id?`4 jetons alignés en ${Math.ceil(Q.n/2)} coups`:`${esc(name(o))} a aligné 4 jetons`):"Grille pleine, personne n'aligne 4 jetons");
+  if(Q.done&&local.p4seen===Q.id)return endView(Q.winner,endPts("p4",Q.winner),"p4",Q.winner?(Q.winner===me.id?`4 jetons alignés en ${Math.ceil(Q.n/2)} coups`:`${esc(name(o))} a aligné 4 jetons`):"Grille pleine, personne n'aligne 4 jetons");
   const win=new Set(Q.line||[]);
   const tok=p=>p===me.id?"me":p?"them":"";
   const cells=Q.b.map((p,i)=>{const c=i%P4C,full=!!Q.b[c];return`<button class="${tok(p)}${win.has(i)?" w":""}${Q.done&&p&&!win.has(i)?" dim":""}" data-a="drop" data-v="${c}" ${mine&&!full&&!Q.done?"":"disabled"} aria-label="Colonne ${c+1}"></button>`}).join("");
@@ -1623,7 +1667,7 @@ function vChrono(){
   const C=G.chrono,setter=C.setter,runner=other(setter),iSet=setter===me.id,iRun=runner===me.id,round=`<p class="label">Manche ${Math.min(C.n+1,4)} / 4</p>`;
   if(C.phase==="end"){
     const t={};G.players.forEach(i=>t[i]=0);C.results.forEach(r=>t[r.runner]+=Math.abs(r.el-r.target));
-    return endView(C.winner,C.winner?(C.winner===me.id?3:0):1,"chrono",G.players.map(i=>`${esc(name(i))} : ${dec(t[i],2)} s d'écart`).join(" · "));
+    return endView(C.winner,endPts("chrono",C.winner),"chrono",G.players.map(i=>`${esc(name(i))} : ${dec(t[i],2)} s d'écart`).join(" · "));
   }
   if(C.phase==="set"){
     if(!iSet)return round+`<div class="away">${avEl(setter,"xl")}<h2>${esc(name(setter))} choisit ton temps…</h2></div>`;
@@ -1663,25 +1707,60 @@ function histParts(e){
   if(e.kind==="pari"){const m=e.text.match(/\(([^)]+)\)/);return{t:"Pari gagné par "+name(ids[0]),s:m?m[1]:"",pts:"+1"}}
   const g=GAMES[e.game]||"Jeu",ff=/abandon/.test(e.text);
   if(e.game==="esprit"){const m=e.text.match(/« (.+) »/);return{t:"Même mot"+(m?" : "+m[1]:""),s:g,pts:ids.map(i=>"+"+pts[i]).join(" / ")}}
-  const w=ids.find(i=>pts[i]===3);
-  return w?{t:name(w)+" gagne",s:e.game==="chrono"?"Chrono":g+(ff?" · abandon":""),pts:"+3"}:{t:"Égalité",s:e.game==="chrono"?"Chrono":g,pts:ids.map(i=>"+"+pts[i]).join(" / ")};
+  const w=histWinner(e);
+  return w?{t:name(w)+" gagne",s:e.game==="chrono"?"Chrono":g+(ff?" · abandon":""),pts:"+"+pts[w]}:{t:"Égalité",s:e.game==="chrono"?"Chrono":g,pts:ids.map(i=>"+"+pts[i]).join(" / ")};
 }
-function duoIds(){const ids=G?[...G.players]:[...new Set(db.hist.flatMap(e=>Object.keys(e.pts||{})))].slice(0,2);if(!ids.includes(me.id))ids.unshift(me.id);return ids.slice(0,2)}
+function duoIds(){const ids=G&&G.players?[...G.players]:[];if(!ids.includes(me.id))ids.unshift(me.id);if(ids.length<2&&!G){const o=partnerIds()[0];if(o)ids.push(o)}return ids.slice(0,2)}
 function vClassement(){
-  const ids=duoIds(),t=totals(),L=leader(ids);
-  const wins=(id,g)=>db.hist.filter(e=>g==="pari"?e.kind==="pari"&&(e.pts||{})[id]:e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:(e.pts||{})[id]===3)).length;
-  const recent=db.hist.slice(0,2);
+  const ids=duoIds(),H=myHist(ids),t=totals(H),L=leader(ids);
+  const wins=(id,g)=>H.filter(e=>g==="pari"?e.kind==="pari"&&(e.pts||{})[id]:e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:histWinner(e)===id)).length;
+  const recent=H.slice(0,2);
   return`<div class="duel">${ids.map((i,k)=>`${k?'<span class="vs">vs</span>':""}<div class="p${L===i?" lead":""}"><div class="cr">${L===i?ic("crown"):""}</div>${avEl(i)}<span>${esc(name(i))}</span><div class="pts">${t[i]||0}</div></div>`).join("")}${ids.length<2?'<span class="vs">vs</span><div class="p"><div class="cr"></div><div class="av empty">?</div><span>…</span><div class="pts">0</div></div>':""}</div>
   <p class="label">Par jeu</p>
-  <div class="rows">${[["naval","ship","Bataille navale","var(--color-wheel-4)"],["esprit","brain","Esprit commun","var(--color-wheel-6)"],["chrono","timer","Chrono","var(--color-primary)"],["p4","grid4","4 à la suite","var(--color-wheel-4)"],...Object.entries(XG).filter(([k])=>db.hist.some(e=>e.game===k)).map(([k,g])=>[k,g.icon,g.short||g.title,g.col]),["pari","target","Paris gagnés","var(--color-success)"]].map(([g,icn,l,c])=>{
+  <div class="rows">${[["naval","ship","Bataille navale","var(--color-wheel-4)"],["esprit","brain","Esprit commun","var(--color-wheel-6)"],["chrono","timer","Chrono","var(--color-primary)"],["p4","grid4","4 à la suite","var(--color-wheel-4)"],...Object.entries(XG).filter(([k])=>H.some(e=>e.game===k)).map(([k,g])=>[k,g.icon,g.short||g.title,g.col]),["pari","target","Paris gagnés","var(--color-success)"]].map(([g,icn,l,c])=>{
     const a=wins(ids[0],g),b=ids[1]?wins(ids[1],g):0;
     return`<div class="score"><span class="sic" style="color:${c}">${ic(icn)}</span><span>${l}</span><span class="end-r"><b class="${a>b?"w":a<b?"l":""}">${a}</b><i>–</i><b class="${b>a?"w":b<a?"l":""}">${b}</b></span></div>`}).join("")}</div>
-  <div class="sec"><p class="label">Dernières soirées</p>${db.hist.length?`<button data-a="histAll">Tout voir</button>`:""}</div>
+  <div class="sec"><p class="label">Dernières soirées</p>${H.length?`<button data-a="histAll">Tout voir</button>`:""}</div>
   ${recent.length?`<div class="rows recent">${recent.map(e=>{const p=histParts(e);return`<div class="rc"><span class="sic" style="color:${histCol(e)}">${ic(histIc(e),"s")}</span><span>${esc(e.kind==="soiree"?(p.s||p.t):p.t)}</span><small>${fmtDay(e.ts)}</small></div>`}).join("")}</div>`:`<p class="small">Rien pour l'instant. Lancez la roue !</p>`}`;
+}
+/* ----- historique par adversaire : une carte par personne avec qui j'ai joué ----- */
+const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+function duoStats(o){
+  const H=myHist([me.id,o]),pts=id=>H.reduce((s,e)=>s+((e.pts||{})[id]||0),0);
+  const days=[];H.forEach(e=>{if(!days.some(d=>sameDay(d[0].ts,e.ts)))days.push([e]);else days.find(d=>sameDay(d[0].ts,e.ts)).push(e)});
+  return{H,a:pts(me.id),b:pts(o),days,last:H.length?H[0].ts:0};
+}
+const lastLbl=ts=>{const d=dayLbl(ts);return d==="hier soir"?"hier":d};
+function vDuoCards(){
+  const ps=partnerIds();if(!ps.length)return`<p class="small">Rien pour l'instant. Joue une partie !</p>`;
+  const i=((local.duoI||0)%ps.length+ps.length)%ps.length,o=ps[i],S=duoStats(o),diff=S.a-S.b,nb=S.days.length;
+  const back=[1,2].map(k=>ps.length>k?ps[(i+k)%ps.length]:null).filter(Boolean).reverse();
+  return`<div class="dstack" id="dstack">${back.map((b,k)=>`<div class="dback b${back.length-k}"><span class="e">${esc(people(b).av)}</span><b>Toi VS ${esc(name(b))}</b></div>`).join("")}
+  <button class="dcard" data-a="duoOpen" data-v="${esc(o)}"><div class="n">${nb}<small>soirée${nb>1?"s":""}</small></div>
+    <div class="vsr">${avEl(me.id)}<div class="vsb">VS</div>${avEl(o,"o")}</div>
+    <span class="nm a">Toi</span><span class="nm b">${esc(name(o))}</span>
+    <div class="sc"><b class="y">${S.a}</b><i>–</i><b class="c">${S.b}</b></div>
+    <div class="t1">${diff>0?`Tu mènes de ${diff} point${diff>1?"s":""}`:diff<0?`${esc(name(o))} mène de ${-diff} point${diff<-1?"s":""}`:"Égalité"}</div>
+    <div class="t2">${S.last?"Dernière soirée : "+lastLbl(S.last):""}</div><div class="n2">${nb}</div></button></div>
+  <p class="dhint">Touche la carte pour l'ouvrir${ps.length>1?" · glisse pour changer":""}</p>`;
+}
+function vDuoFiche(o){
+  const S=duoStats(o),H=S.H,nb=S.days.length;
+  const won=(id,g)=>H.filter(e=>g==="pari"?e.kind==="pari"&&(e.pts||{})[id]:e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:histWinner(e)===id)).length;
+  const gs=[...new Set(H.filter(e=>e.kind==="game").map(e=>e.game))].map(g=>[g,GAMES[g]||(XG[g]&&XG[g].title)||"Jeu"]);
+  if(H.some(e=>e.kind==="pari"))gs.push(["pari","Paris de la roue"]);
+  const rows=gs.map(([g,l])=>[l,won(me.id,g),won(o,g)]).sort((x,y)=>(y[1]+y[2])-(x[1]+x[2])).slice(0,5);
+  const dl=ts=>{const d=new Date(ts),t=new Date();if(sameDay(ts,t))return"Aujourd'hui";if(sameDay(ts,Date.now()-864e5))return"Hier";if(Date.now()-ts<6*864e5){const w=d.toLocaleDateString("fr-FR",{weekday:"long"});return w[0].toUpperCase()+w.slice(1)}return fmtDay(ts)};
+  const nights=S.days.slice(0,3).map(d=>{const a=d.reduce((s,e)=>s+((e.pts||{})[me.id]||0),0),b=d.reduce((s,e)=>s+((e.pts||{})[o]||0),0);
+    const what=[...new Set([...d.filter(e=>e.kind==="soiree"),...d.filter(e=>e.kind!=="soiree").reverse()].map(e=>e.kind==="soiree"?(x=>x.slice(-2+(x.length<3)).join(" "))(e.text.replace(/^Soirée : /,"").split(" → ")):e.kind==="pari"?"Paris":GAMES[e.game]||(XG[e.game]&&XG[e.game].title)||"Jeu"))].join(" · ");
+    return`<div class="dnight"><span><b>${esc(dl(d[0].ts))}</b><small>${esc(what)}</small></span><em class="${a>b?"y":a<b?"c":""}">${a} – ${b}</em></div>`}).join("");
+  return`<div class="dfiche"><div class="dtop">${avEl(me.id)}<div class="dsc"><b class="y">${S.a}</b><i>–</i><b class="c">${S.b}</b></div>${avEl(o,"o")}<small>${nb} soirée${nb>1?"s":""} ensemble</small></div>
+  ${rows.length?`<p class="label">Par jeu</p>${rows.map(([l,a,b])=>`<div class="dgame"><div>${esc(l)}<span>${a} – ${b}</span></div><div class="dbar">${a||!b?`<i style="flex:${a||1}"></i>`:""}${b||!a?`<i class="c" style="flex:${b||1}"></i>`:""}</div></div>`).join("")}`:""}
+  ${nights?`<p class="label">Dernières soirées</p>${nights}`:""}</div>`;
 }
 const HF=[["","Tout"],["soiree","Soirées"],["game","Jeux"],["pari","Paris"]];
 function vHist(){
-  const f=local.hf||"",items=db.hist.filter(e=>!f||e.kind===f).slice(0,60);
+  const f=local.hf||"",items=myHist(duoIds()).filter(e=>!f||e.kind===f).slice(0,60);
   const day=ts=>{const d=new Date(ts),t=new Date();if(d.toDateString()===t.toDateString())return"Aujourd'hui";if(d.toDateString()===new Date(Date.now()-864e5).toDateString())return"Hier";return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"})};
   let last="",h="";
   for(const e of items){const d=day(e.ts);if(d!==last){h+=`<p class="label">${esc(d)}</p>`;last=d}
@@ -1726,8 +1805,11 @@ document.addEventListener("click",e=>{
     case "classement":local.classement=true;render();scrollTo(0,0);break;
     case "snd":muted=!muted;LS.set("muet",muted);if(!muted){audio();beep(880,0,.1,.12);buzz(30)}toast(muted?"🔇 Son et vibrations coupés":"🔊 Son et vibrations remis",false,1600);render();break;
     case "closeClass":local.classement=false;local.hist=false;render();break;
-    case "histAll":local.hist=true;local.hf="";render();break;
-    case "histClose":local.hist=false;render();break;
+    case "histAll":local.hist=true;local.histAll=false;local.hf="";render();break;
+    case "histClose":if(local.histAll){local.classement=false;local.histAll=false;local.duoOpen=null}local.hist=false;render();break;
+    case "histLobby":local.classement=true;local.histAll=true;local.duoOpen=null;local.duoI=0;render();scrollTo(0,0);break;
+    case "duoOpen":if(local.duoSwiped){local.duoSwiped=false;break}local.duoOpen=v;render();scrollTo(0,0);break;
+    case "duoClose":local.duoOpen=null;render();break;
     case "hf":local.hf=v||"";render();break;
     case "profileBack":local.screen=local.code&&G?"room":me.name?"lobby":"welcome";render();break;
     case "betOpen":local.betOpen=true;render();break;
@@ -1791,7 +1873,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-19.10";let updShown=false;
+const APP_V="2026-12-21.1";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
