@@ -366,6 +366,11 @@ input[type=range]::-moz-range-thumb{width:var(--size-icon);height:var(--size-ico
 .end .cr{color:var(--color-primary);height:var(--size-avatar-sm);margin-bottom:-9px}.end .cr svg{width:var(--size-avatar-sm);height:var(--size-avatar-sm)}
 .end h2{font-size:var(--font-size-4xl)}.end .yes{color:var(--color-primary)}.end .pill{margin-top:var(--space-4)}
 .end .word{margin:var(--space-2-5) 0 var(--space-3)}
+/* fin de partie en paysage (course, catapultes) : joueurs à gauche, résultat à droite, sans défilement */
+@media (orientation:landscape) and (max-height:500px){:is(body[data-s=cr],body[data-s=cata]) .end{display:grid;grid-template-columns:auto 1fr;column-gap:var(--space-7);row-gap:var(--space-1);align-items:center;justify-items:start;text-align:left;margin-top:0}
+:is(body[data-s=cr],body[data-s=cata]) .end .pair{grid-row:1/4;margin:0;gap:var(--space-4)}:is(body[data-s=cr],body[data-s=cata]) .end .pl{width:72px}
+:is(body[data-s=cr],body[data-s=cata]) .end .win .av{width:72px;height:72px;font-size:40px}:is(body[data-s=cr],body[data-s=cata]) .end .lose .av{width:56px;height:56px;font-size:32px}
+:is(body[data-s=cr],body[data-s=cata]) .end h2{font-size:var(--font-size-2xl);margin:0}:is(body[data-s=cr],body[data-s=cata]) .end .pill{margin-top:var(--space-1)}:is(body[data-s=cr],body[data-s=cata]) .tot{margin-top:var(--space-2);min-height:40px}}
 .tot{display:flex;align-items:center;gap:var(--space-2);background:var(--color-surface);border-radius:var(--radius-lg);min-height:var(--size-row);padding:0 var(--space-4);width:100%;margin-top:var(--space-7)}
 .tot .av{width:var(--size-avatar-xs);height:var(--size-avatar-xs);font-size:var(--font-size-emoji-sm);background:none!important}.tot b{font-size:var(--font-size-xl)}.tot .w{color:var(--color-primary)}.tot i{font-style:normal;color:var(--color-text-muted);margin:0 var(--space-3)}
 .tot>span:nth-of-type(1){flex:1}.tot>span:nth-of-type(2){flex:1;text-align:right}
