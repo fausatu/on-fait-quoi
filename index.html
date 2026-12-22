@@ -1758,12 +1758,13 @@ function caGen(k,g){const R=caRng(10+k),CW=36,LH=40,n=2+Math.floor(R()*3);
   for(let i=0;i<n;i++){const top=g-h[i]*LH,x=i*CW,c=R();if(c<.45)B.push(["r",x+1,top-22,34,22]);else if(c<.7)B.push(["s",x+6,top-16,24,16]);else if(c<.85)B.push(["gt",x+6,top-24,24,24])}
   let ti=0;for(let i=1;i<n;i++)if(h[i]>h[ti]||(h[i]===h[ti]&&R()<.5))ti=i;
   const fx=ti*CW+18,cap=B.find(b=>b[1]<=fx&&b[1]+b[3]>=fx&&b[2]<g-h[ti]*LH-1),fy=cap?cap[2]:g-h[ti]*LH;
-  return{n,w:n*CW,B:B.map(([t,x,y,w,hh])=>({t,x,y,w,h:hh})),fx,fy}}
+  return{n,w:n*CW,B:B.map(([t,x,y,w,hh])=>({t,x,y,w,h:hh})),fx,fy,tx:ti*CW}}
 // les blocs des deux forts dans le monde : id "0-i" (joueur 0, à gauche) et "1-i" (joueur 1, à droite, en miroir)
 function caWorld(Q){if(local.caW&&local.caW.id===Q.id&&local.caW.f===Q.fort&&local.caW.d===Q.decor)return local.caW;
   const F=caGen(Q.fort,CA_G),bl=[],flags=[];
   for(const s of [0,1]){F.B.forEach((b,i)=>bl.push({id:s+"-"+i,s,t:b.t,w:b.w,h:b.h,y:b.y,x:s?CA_W-12-b.x-b.w:12+b.x}));
-    const fx=s?CA_W-12-F.fx:12+F.fx,top=bl.filter(b=>b.s===s&&b.x<=fx&&b.x+b.w>=fx&&Math.abs(b.y-F.fy)<1.5);flags.push({s,x:fx,y:F.fy,on:top.map(b=>b.id)})}
+    // le drapeau ne tombe que quand toute sa tour (la colonne sous lui) est détruite
+    const fx=s?CA_W-12-F.fx:12+F.fx,x0=s?CA_W-12-F.tx-36:12+F.tx,col=bl.filter(b=>b.s===s&&b.x<x0+34&&b.x+b.w>x0+2);flags.push({s,x:fx,y:F.fy,on:col.map(b=>b.id)})}
   const c=CA_W/2,cells=[];
   if(Q.decor==="chateau"){for(let r=0;r*13<110;r++){const off=r%2?7:0;for(let x=c-28-off;x<c+28;x+=14){const a=Math.max(x,c-28),b=Math.min(x+14,c+28);if(b-a>2)cells.push({x:a,y:CA_G-110+r*13,w:b-a,h:13})}}
     for(let i=0;i<4;i++)cells.push({x:c-28+i*2*8,y:CA_G-120,w:8,h:10,m:1})}
@@ -1890,8 +1891,8 @@ function caDraw(cv,Q,now){const dpr=devicePixelRatio||1,cw=cv.clientWidth,chh=cv
     if(L&&L.dead.includes(b.id))continue;if(b.t==="g"||b.t==="gt")continue;
     const r=caRubble(b);if(L&&L.fallen.includes(b.id)&&ft<.9){const k=Math.min(1,ft/.9),e=k*k;c.save();c.translate(b.x+b.w/2+(r.x+r.w/2-b.x-b.w/2)*e,b.y+b.h/2+(r.y+r.h/2-b.y-b.h/2)*e);c.rotate(((b.w>b.h?0:Math.PI/2)+r.rot)*e);caBlock(c,{...b,x:-b.w/2,y:-b.h/2},K);c.restore();continue}
     c.save();c.translate(r.x+r.w/2,r.y+r.h/2);c.rotate(r.rot*.3);caBlock(c,{...r,x:-r.w/2,y:-r.h/2},K);c.restore()}
-  for(const f of W.flags){const id=G.players[f.s],col=people(id).color||K.yel,down=f.on.every(i=>Q.dead[i])&&(hitDone||!f.on.some(i=>L.dead.includes(i)||L.fallen.includes(i)));
-    if(down)caFlag(c,f.x+(f.s?-30:30),CA_G-3,col,f.s?-1:1,(f.s?-1:1)*Math.PI/2.2);else caFlag(c,f.x,f.y,col,f.s?-1:1,0)}
+  for(const f of W.flags){const id=G.players[f.s],col=people(id).color||K.yel,up=f.on.filter(i=>!Q.dead[i]||(!hitDone&&(L.dead.includes(i)||L.fallen.includes(i)))).map(i=>W.bl.find(b=>b.id===i));
+    if(!up.length)caFlag(c,f.x+(f.s?-30:30),CA_G-3,col,f.s?-1:1,(f.s?-1:1)*Math.PI/2.2);else caFlag(c,f.x,Math.min(...up.map(b=>b.y)),col,f.s?-1:1,0)}
   // catapultes et persos
   const aim=local.caAim&&Q.turn===me.id&&!A;
   for(const s of[0,1]){const id=G.players[s];caCatapult(c,s,aim&&s===caSide(me.id)||(!A&&Q.turn===id&&id!==me.id));
@@ -2278,7 +2279,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-21.12";let updShown=false;
+const APP_V="2026-12-22.1";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
