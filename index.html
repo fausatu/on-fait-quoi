@@ -267,10 +267,12 @@ input:focus{border-color:var(--color-primary);outline:none}
 .ddin{display:flex;gap:var(--space-2);background:var(--color-surface);border-radius:var(--radius-lg);padding:var(--space-2) var(--space-2) var(--space-2) var(--space-5);align-items:center}.ddin input{flex:1;min-width:0;background:none;border:0;color:var(--color-text);font:var(--font-weight-regular) var(--font-size-md) var(--font-family)}.ddin input::placeholder{color:var(--color-text-muted)}.ddin .go{width:var(--size-dd-ink);height:var(--size-dd-ink);min-height:0;border-radius:var(--radius-full);padding:0;display:grid;place-items:center}
 .ddh{text-align:center;font-size:var(--font-size-xl);margin-top:var(--space-4)}.ddws{display:flex;flex-direction:column;gap:var(--space-3);flex:1;margin-top:var(--space-5)}.ddw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);background:var(--color-surface);border:0;border-radius:var(--radius-lg);color:var(--color-text)}.ddw b{font-size:var(--font-size-3xl);letter-spacing:.02em}.ddw .pill{background:var(--color-surface-2)}
 .ddmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--space-2)}.ddword{font-size:var(--font-size-5xl);color:var(--color-primary)}
-.crbox{flex:1;position:relative;min-height:0;margin:0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5))}.crbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+body.crplay[data-s=cr] #top{display:none}body.crplay[data-s=cr] #reacts{bottom:calc(var(--space-3) + env(safe-area-inset-bottom))}body.crplay[data-s=cr] .wrap{max-width:none;padding:0;gap:0;min-height:100svh}
+.crbox{position:relative;flex:1;height:100svh;min-height:0;overflow:hidden;background:#071f21}.crbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 .crpv{position:absolute;left:var(--space-3);right:var(--space-3);top:var(--space-3);bottom:var(--size-tow-pv);width:calc(100% - 2 * var(--space-3));height:calc(100% - var(--size-tow-pv) - var(--space-3))}
-.crcard{position:relative;height:200px;flex:none;margin:var(--space-4) 0 var(--space-5);border-radius:var(--radius-lg);overflow:hidden}.crcard .crpv{inset:0;width:100%;height:100%}
-.crfin{text-align:center;margin:var(--space-3) 0 var(--space-2)}.crfin h2{color:var(--color-primary);font-size:var(--font-size-2xl);margin:0}.crfin p{margin:var(--space-1) 0 0}
+.crcard{position:relative;height:184px;flex:none;margin:var(--space-3) 0 var(--space-4);border-radius:var(--radius-lg);overflow:hidden}.crcard .crpv{inset:0;width:100%;height:100%}
+.crfin{position:absolute;left:0;right:0;top:calc(54px + env(safe-area-inset-top));text-align:center;pointer-events:none;text-shadow:0 2px 8px #0008}.crfin h2{color:var(--color-primary);font-size:var(--font-size-2xl);margin:0}.crfin p{margin:var(--space-1) 0 0}
+.crrot{display:flex;align-items:center;gap:var(--space-3);font-weight:var(--font-weight-semibold);margin:var(--space-4) 0 0}.crrot svg{width:28px;height:28px;flex:none;stroke:var(--color-primary)}
 .ppsc{display:flex;justify-content:center;align-items:baseline;gap:var(--space-2);font-size:var(--font-size-xl);font-weight:600;margin-top:var(--space-1)}.ppsc i{font-style:normal;color:var(--color-text-muted)}.ppbox{flex:1;position:relative;min-height:0;margin:0 calc(-1 * var(--space-5))}.ppbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .towbox{flex:1;position:relative;min-height:0;margin:var(--space-2) calc(-1 * var(--space-5)) 0}.towbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .towhint{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:var(--space-3)}
@@ -1800,7 +1802,7 @@ XG.cr={title:"Course des toits",short:"Course",sname:"la course des toits",icon:
     // l'autre n'est toujours pas arrivé longtemps après moi : je gagne
     late(Q,d){if(Q.done||Q.fin[d.by]==null||Q.fin[other(d.by)]!=null)return false;crEnd(Q,d.by)}},
   act:{pick(Q,v){act("cr:pick",{key:v})},ready(Q){audio();act("cr:ready",{by:me.id})}},
-  view(Q){const o=other(me.id);
+  view(Q){const o=other(me.id);document.body.classList.remove("crplay");
     if(!Q.key){requestAnimationFrame(crPreviews);
       return`<h2 class="towpick">Choisis ton parcours</h2><div class="cwcards towcards">${CR_KEYS.map(k=>{const T=CR_TRACKS[k];return`<button class="cwcard towcard" data-a="cr:pick" data-v="${k}"><canvas class="crpv" data-k="${k}" aria-hidden="true"></canvas><b>${T.n}</b><small>${T.info}</small></button>`}).join("")}</div>`}
     if(Q.done){const a=Q.fin[me.id],b=Q.fin[o],t=ms=>ms==null?"pas arrivé":(ms/1000).toFixed(1).replace(".",",")+" s";
@@ -1809,11 +1811,13 @@ XG.cr={title:"Course des toits",short:"Course",sname:"la course des toits",icon:
       return`<div class="crcard"><canvas class="crpv" data-k="${Q.key}" data-demo="1" aria-hidden="true"></canvas></div>
         <p class="label">En bref</p>
         <ul class="pcrules"><li>Touche : saut. Deux fois : double saut</li><li>Garde le doigt : grimpe ou tiens la tyrolienne</li><li>Glisse vers le bas : glissade</li><li>Par les toits, ça va plus vite</li><li>En retard ? Petit boost pour revenir</li><li>Premier à l'arrivée gagne</li></ul>
+        <p class="crrot"><svg viewBox="0 0 28 28" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="10" height="18" rx="2.5" transform="rotate(-30 14 12)"/><path d="M4 20a11 11 0 0 0 9 5"/><path d="m11 23 2 2-2.5 1.5"/></svg>Tourne ton téléphone pour jouer</p>
         <div class="spacer"></div>
         <button class="go" data-a="cr:ready" ${rdy?"disabled":""}>${rdy?"En attente de "+esc(name(o))+"…":"C'est parti"}</button>`}
-    requestAnimationFrame(crStart);
-    return`${crMine(Q)?`<div class="crfin"><h2>Arrivée !</h2><p class="muted">${esc(name(o))} court encore…</p></div>`:""}
-      <div class="crbox"><canvas id="crc" aria-label="La course : touche pour sauter, garde le doigt pour grimper, glisse vers le bas pour glisser"></canvas></div>`}};
+    document.body.classList.add("crplay");requestAnimationFrame(crStart);
+    return`<div class="crbox"><canvas id="crc" aria-label="La course : touche pour sauter, garde le doigt pour grimper, glisse vers le bas pour glisser"></canvas>
+      <div class="catop"><button class="ib" data-a="home" aria-label="Retour">${ic("back")}</button></div>
+      ${crMine(Q)?`<div class="crfin"><h2>Arrivée !</h2><p class="muted">${esc(name(o))} court encore…</p></div>`:""}</div>`}};
 function crEnd(Q,forced){const[a,b]=G.players,fa=Q.fin[a],fb=Q.fin[b];Q.done=true;
   Q.winner=forced||(fa==null?b:fb==null?a:Math.abs(fa-fb)<50?null:fa<fb?a:b);
   const t=ms=>ms==null?"–":(ms/1000).toFixed(1).replace(".",",")+" s";
@@ -1935,13 +1939,13 @@ function crBack(c,W,H,camX,s,key,t,top){const th=crTheme(key);c.fillStyle=crGrad
       if(key==="chantier"&&par<.2&&h%7===0){c.strokeStyle=col;c.lineWidth=3*s;c.beginPath();c.moveTo(x+bw*s*.5,y);c.lineTo(x+bw*s*.5,y-90*s);c.lineTo(x+bw*s*.5+70*s,y-90*s);c.moveTo(x+bw*s*.5,y-90*s);c.lineTo(x+bw*s*.5+22*s,y-70*s);c.stroke()}
       if(win){for(let wy=y+10*s;wy<H-30*s;wy+=16*s)for(let wx=x+6*s;wx<x+bw*s-8*s;wx+=11*s){const q=crHash(i+":"+Math.round(wy)+":"+Math.round(wx-x))%100;
         if(q<16){c.fillStyle=th.neon?th.neon[q%3]:"#ffcf6b";c.globalAlpha=.3+(q%10)/40;c.fillRect(wx,wy,4*s,6*s);c.globalAlpha=1}else if(q<50){c.fillStyle="rgba(5,25,26,.55)";c.fillRect(wx,wy,4*s,6*s)}}}}};
-  layer(.12,70,250,140,th.far,false);
-  layer(.35,60,170,150,th.mid[0],true);
+  layer(.12,70,200,120,th.far,false);
+  layer(.35,60,120,130,th.mid[0],true);
   c.fillStyle=crGrad(c,H*.3,H,"rgba(47,111,108,0)",th.fog+"80");c.fillRect(0,H*.3,W,H*.7);
   if(key==="tempete"){c.strokeStyle="rgba(191,227,220,.35)";c.lineWidth=1.3;c.beginPath();for(let i=0;i<70;i++){const h=crHash("p"+i),x=((h%1000)/1000*W*1.3-(t*.25+camX*s*.3)%(W*1.3)+W*1.3)%(W*1.3),y=(((h>>10)%1000)/1000*H+t*.9)%H;c.moveTo(x,y);c.lineTo(x-7,y+16)}c.stroke()}}
 function crDraw(cv,S,L,now,Q){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);const BAR=34,SH=H-BAR,s=SH/CR_VH,th=crTheme(Q.key),T=CR_TRACKS[Q.key],o=other(me.id);
-  const camT=Math.max(0,S.x-W/s*(S.fin?.5:.18));S.cam=S.cam==null?camT:S.cam+(camT-S.cam)*.08;const camX=S.cam;S.top=(S.top||CR_TOP)+((S.fin?170:CR_TOP)-(S.top||CR_TOP))*.08;
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);const BAR=0,SH=H,s=Math.min(SH/CR_VH,W/450),base=CR_GY-SH*.85/s,th=crTheme(Q.key),T=CR_TRACKS[Q.key],o=other(me.id);
+  const camT=Math.max(0,S.x-W/s*(S.fin?.5:.18));S.cam=S.cam==null?camT:S.cam+(camT-S.cam)*.08;const camX=S.cam;S.top=S.top==null?base:S.top+((S.fin?base+90:base)-S.top)*.08;
   c.save();c.translate(0,BAR);c.beginPath();c.rect(0,0,W,SH);c.clip();
   crBack(c,W,SH,camX,s,Q.key,now,S.top);
   c.save();c.scale(s,s);c.translate(-camX,-S.top);const x0=camX-50,x1=camX+W/s+50;
@@ -1986,13 +1990,13 @@ function crDraw(cv,S,L,now,Q){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=c
   for(const p of S.parts){c.globalAlpha=Math.min(1,p.t*3)*.8;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}c.globalAlpha=1;
   c.restore();c.restore();
   // barre d'avancée
-  c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--color-bg").trim()||"#0f3d3e";c.fillRect(0,0,W,BAR);
-  const bx0=16,bx1=W-38,by=BAR/2,mx=bx0+(bx1-bx0)*crPos(S.x),oxp=O?bx0+(bx1-bx0)*crPos(O.x):null;
+  const bx0=76,bx1=W-44,by=30,mx=bx0+(bx1-bx0)*crPos(S.x),oxp=O?bx0+(bx1-bx0)*crPos(O.x):null;
   c.fillStyle="rgba(255,255,255,.15)";c.beginPath();c.roundRect(bx0,by-2,bx1-bx0,4,2);c.fill();c.fillStyle="#ffd23f";c.beginPath();c.roundRect(bx0,by-2,Math.max(4,mx-bx0),4,2);c.fill();
   c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.moveTo(W-24,by-9);c.lineTo(W-24,by+10);c.stroke();for(let i=0;i<6;i++){c.fillStyle=i%2?"#0f3d3e":"#fff";c.fillRect(W-23+(i%3)*5,by-9+Math.floor(i/3)*5,5,5)}
   const hd=(id,x,a)=>{c.globalAlpha=a;c.drawImage(crHeadImg(id,Math.round(11*dpr)),x-11,by-11,22,22);c.globalAlpha=1};
   if(oxp!=null)hd(o,oxp,.55);hd(me.id,mx,1);
-  // compte à rebours
+  // compte à rebours (en portrait, on rappelle de tourner le téléphone)
+  if(H>W&&now<S.t0+1500){c.fillStyle="rgba(255,255,255,.75)";c.font="500 16px Fredoka, sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("Tourne ton téléphone pour mieux voir",W/2,SH*.26)}
   if(now<S.t0){const n=Math.ceil((S.t0-now)/1000),f=1-((S.t0-now)/1000)%1;c.fillStyle="#ffd23f";c.globalAlpha=1-f*.5;c.font=`600 ${Math.round(72+f*30)}px Fredoka, sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(n,W/2,BAR+SH*.38);c.globalAlpha=1;
     if(local.crBeep!==n){local.crBeep=n;beep(440,0,.12,.12)}}
   else if(now<S.t0+700){c.fillStyle="#ffd23f";c.globalAlpha=1-(now-S.t0)/700;c.font="600 72px Fredoka, sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("Go !",W/2,BAR+SH*.38);c.globalAlpha=1;
@@ -2560,7 +2564,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-21.12";let updShown=false;
+const APP_V="2026-12-22.13";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
