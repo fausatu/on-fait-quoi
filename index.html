@@ -310,9 +310,9 @@ body.boplay[data-s=bo] #top{position:fixed;z-index:3;left:0;right:0;top:env(safe
 body.caplay[data-s=cata] #top{display:none}body.caplay[data-s=cata] #reacts{right:calc(50% - var(--size-react)/2);bottom:calc(var(--space-2) + env(safe-area-inset-bottom))}body.caplay[data-s=cata] .wrap{max-width:none;padding:0;gap:0;min-height:100svh}
 body.kaplay[data-s=ka] #top{display:none}body.kaplay[data-s=ka] #reacts{right:calc(50% - 150px);bottom:calc(var(--space-2) + env(safe-area-inset-bottom))}body.kaplay[data-s=ka] .wrap{max-width:none;padding:0;gap:0;min-height:100svh}
 .kabox .carot{top:18%}.kabox .artt{top:calc(56px + env(safe-area-inset-top))}.kapk{width:150px;height:130px;flex:none}
-.kapre{flex:1;display:flex;flex-direction:column;gap:var(--space-3);min-height:0}.kages{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-2);flex:none}.kages div{display:flex;flex-direction:column;align-items:center;background:var(--color-surface);border-radius:var(--radius-lg);padding:var(--space-2) 0;min-width:0}.kages b{font-size:14px;line-height:18px}.kages small{font-size:13px;line-height:16px;color:var(--color-text-muted)}.kagc{width:100%;height:92px}
+.kapre{flex:1;display:flex;flex-direction:column;gap:var(--space-3);min-height:0}.kages{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-2);flex:none}.kages div{display:flex;flex-direction:column;align-items:center;background:var(--color-surface);border-radius:var(--radius-lg);padding:var(--space-2) 0;min-width:0}.kages b{font-size:14px;line-height:18px}.kages small{white-space:nowrap;font-size:12px;line-height:16px;color:var(--color-text-muted)}.kagc{width:100%;height:78px}
 .kaobs{flex:1;min-height:0;max-height:400px;list-style:none;margin:0;padding:var(--space-1) var(--space-3);display:flex;flex-direction:column;background:var(--color-surface);border-radius:var(--radius-lg)}.kaobs li{flex:1;min-height:0;display:flex;align-items:center;gap:var(--space-4)}.kaoc{width:52px;height:52px;flex:none}.kaobs b,.kaobs small{display:block;font-size:14px;line-height:20px}.kaobs small{font-size:13px;color:var(--color-text-muted)}
-@media (orientation:landscape) and (max-height:500px){.kapk{width:100%;height:120px}.kages small{white-space:nowrap}.kapre{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr auto;gap:var(--space-3)}.kages div{justify-content:center}.kaobs{padding:var(--space-1) var(--space-3)}.kaoc{width:36px;height:36px}.kaobs b,.kaobs small{line-height:17px}.kapre .bsrot{display:none}.kapre .go{grid-column:1/3}}
+@media (orientation:landscape) and (max-height:500px){.kapk{width:100%;height:120px}.kages small{white-space:nowrap}.kages{grid-template-columns:1fr 1fr}.kagc{height:60px}.kapre{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:1fr auto;gap:var(--space-3)}.kages div{justify-content:center;padding:0}.kaobs{padding:var(--space-1) var(--space-3)}.kaoc{width:36px;height:36px}.kaobs b,.kaobs small{line-height:17px}.kapre .bsrot{display:none}.kapre .go{grid-column:1/3}}
 .cabox{position:relative;flex:1;height:100svh;min-height:0;overflow:hidden;background:#0a2b2c;user-select:none;-webkit-user-select:none}.cabox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .catop{position:absolute;left:calc(var(--space-4) + env(safe-area-inset-left));right:calc(var(--space-4) + env(safe-area-inset-right));top:calc(var(--space-2) + env(safe-area-inset-top));display:flex;align-items:center;gap:var(--space-3);pointer-events:none}.catop>*{pointer-events:auto}
 .cahp{display:flex;align-items:center;gap:var(--space-1)}.cahp.r{margin-left:auto}.cahp .av{width:var(--size-avatar-xs);height:var(--size-avatar-xs);font-size:var(--font-size-sm);margin-right:var(--space-1)}.cahp.r .av{margin:0 0 0 var(--space-1)}
@@ -4008,14 +4008,15 @@ const KAA=(()=>{const n=v=>+v.toFixed(1),mix=BSA.mix,RW=5.2,HY=138,Y="#ffd23f",C
   const prets=z=>img("prets",z,[-130,-70,260,110],()=>{const[d,b]=GL["PRÊTS ?"],p=a=>`<path d="${d}" ${a}/>`;return`<g transform="rotate(-4) scale(.4) translate(${-b/2} 0)">`+p(`fill="#0b0f22" stroke="#0b0f22" stroke-width="20" stroke-linejoin="round" transform="translate(3 7)"`)+p(`fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"`)+p(`fill="${lin([[0,"#fffbe6"],[.55,Y],[1,"#f0851f"]])}"`)+"</g>"});
   return{img,put,drop,sky,sp,SP,K,RW,HY,prets,IM}})();
 // --- images des karts et des objets : calculées à part (worker) pour ne jamais bloquer l'écran ---
-const KA_ZK=7.9,KA_TH={
+// KA_ZK : distance à laquelle les images sont dessinées ; KA_CZ, KA_CH : recul et hauteur de la caméra pendant la course
+const KA_ZK=7.9,KA_CZ=12,KA_CH=4.3,KA_TH={
   corniche:{road:["#6b5e7c","#645775"],curb:["#f0503f","#fff4dc"],mark:"#ffe9b8",gr:["#8f9a5e","#848f56"],haze:["#ffcf95",.75],shade:"#2a1748",top:"#27306f",bot:"#164a6c",light:{}},
   neige:{road:["#7fa3bd","#7499b5"],curb:["#3c7fd0","#f4fbff"],mark:"#e6f6ff",gr:["#e4f2f8","#d6eaf3"],haze:["#a8d3df",.7],shade:"#0d2350",top:"#071335",bot:"#eaf6fa",light:{LC:"#e8f8ff",RC:"#9ff5d0",SC:"#0d2350"}},
   ville:{road:["#2b2350","#262048"],curb:["#ff4fa0","#4a2f8a"],mark:"#ffd98a",gr:["#1c1440","#191138"],haze:["#c24d92",.6],shade:"#0a0420",top:"#0d0b2e",bot:"#120c2c",light:{LC:"#ffd0ec",RC:"#6fe6ff",SC:"#120630"}}};
 // poses : y = de dos, de plus en plus tourné ; s = tête-à-queue ; r = tonneau ; th = lancer
-const KA_PO={y0:{yaw:0},y1:{yaw:.14,lean:.06,steer:-.2},y2:{yaw:.28,lean:.14,steer:-.35},y3:{yaw:.42,lean:.22,steer:-.45},y4:{yaw:.65,lean:.08,steer:-.2},y5:{yaw:.95},s0:{yaw:1.5,up:1,joy:1,lean:-.2,wind:.7},s1:{yaw:2.1,up:1,joy:1,lean:-.25,wind:.7},s2:{yaw:2.7,up:1,joy:1,wind:.7},s3:{yaw:Math.PI,up:1,joy:1,wind:.7},th:{yaw:0,up:"t",lean:.08}};
+const KA_PO={y0:{yaw:0},y01:{yaw:.07,lean:.03,steer:-.1},y12:{yaw:.21,lean:.1,steer:-.28},y23:{yaw:.35,lean:.18,steer:-.4},y34:{yaw:.53,lean:.16,steer:-.34},y1:{yaw:.14,lean:.06,steer:-.2},y2:{yaw:.28,lean:.14,steer:-.35},y3:{yaw:.42,lean:.22,steer:-.45},y4:{yaw:.65,lean:.08,steer:-.2},y5:{yaw:.95},s0:{yaw:1.5,up:1,joy:1,lean:-.2,wind:.7},s1:{yaw:2.1,up:1,joy:1,lean:-.25,wind:.7},s2:{yaw:2.7,up:1,joy:1,wind:.7},s3:{yaw:Math.PI,up:1,joy:1,wind:.7},th:{yaw:0,up:"t",lean:.08}};
 [.8,1.6,2.45,3.3,4.2,5.2].forEach((r,i)=>KA_PO["r"+i]={yaw:.25,roll:-r,pv:1.1,up:1,joy:1,wind:.6});
-const KA_ORD=["y0","y1","y2","y3","r2","r0","r1","r3","r4","r5","s1","s0","s2","s3","y4","y5","th"];
+const KA_ORD=["y0","y1","y2","y3","y01","y12","y23","y34","r2","r0","r1","r3","r4","r5","s1","s0","s2","s3","y4","y5","th"];
 const KA_RB=[-165,-235,330,300];let kaWk=null,kaBusy=null,kaQ=[],kaSync=null;const kaIm={};
 function kaSprite(key,pri,z,box,job){const id=key+"@"+z.toFixed(2);if(kaIm[id]){const o=kaIm[id];if(!o.c&&pri<o.pri)o.pri=pri;return o}const o=kaIm[id]={c:null,id,pri,z,x:box[0],y:box[1],w:box[2],h:box[3],job};o.p=new Promise(ok=>o.ok=ok);kaQ.push(o);kaNext();return o}
 function kaNext(){if(kaBusy||!kaQ.length)return;kaQ.sort((a,b)=>a.pri-b.pri);const o=kaBusy=kaQ.shift(),done=l=>{const c=document.createElement("canvas");c.width=Math.ceil(o.w*o.z);c.height=Math.ceil(o.h*o.z);const x=c.getContext("2d");x.scale(o.z,o.z);x.translate(-o.x,-o.y);x.lineJoin="round";for(const[d,f,w,a]of l){const p=new Path2D(d);x.globalAlpha=a;x.fillStyle=f;x.fill(p);if(w){x.strokeStyle=f;x.lineWidth=w;x.stroke(p)}}o.c=c;kaBusy=null;o.ok(o);kaNext()};
@@ -4034,6 +4035,8 @@ const KA_C={corniche:{n:"La corniche",info:"Au bord de la mer",t:[[120,0],[110,-
 const KA_K={fusee:{n:"La Fusée",i:"Va plus vite",v:1.04,tu:1},puce:{n:"La Puce",i:"Tourne mieux",v:1,tu:1.22},tank:{n:"Le Tank",i:"Encaisse les chocs",v:1,tu:.98,r:1}};
 const KA_OB={piment:["Piment","Turbo"],boule:["Boule de neige","File droit devant"],savon:["Savon","À lâcher derrière toi"],confettis:["Confettis","Cachent l'écran de l'autre"],bulle:["Bulle","Te protège d'un coup"]};
 const KA_LAP=1050,KA_N=3,KA_END=KA_LAP*KA_N,KA_V=30,KA_ST=-3.3,KA_ROWS=[150,400,640,900],KA_GL=[-3.1,0,3.1],KA_VS=2600,KA_LI=2700,KA_LATE=12000,KA_FINAL=4600;
+// accélérateurs au sol [mètre du tour, position] ; aspiration derrière l'autre ; réserve de turbo : se vide en KA_EB s, se remplit en KA_EF s (bien plus vite quand on est derrière)
+const KA_PAD=[[60,2.7],[270,-2.7],[330,2.7],[520,0],[770,-2.7],[830,2.7],[980,0]],KA_EB=2.4,KA_EF=11,KA_DW=1.12,KA_DE=3.85;
 const kaTr={};
 // circuit : courbure lissée mètre par mètre, et ce qu'il y a au bord
 function kaTrack(key){if(kaTr[key])return kaTr[key];const raw=[];for(const[l,c]of KA_C[key].t)for(let i=0;i<l;i++)raw.push(c);const N=KA_LAP,cv=raw.map((_,i)=>{let s=0;for(let j=-18;j<=18;j++)s+=raw[(i+j+N)%N];return s/37}),L=[];
@@ -4044,7 +4047,7 @@ function kaTrack(key){if(kaTr[key])return kaTr[key];const raw=[];for(const[l,c]o
   // panneaux de virage
   const ti={corniche:0,neige:2,ville:4}[key];let a=0;for(const[l,c]of KA_C[key].t){if(Math.abs(c)>1)for(const d of[2,8,14,30])add(a+d,(c<0?1:-1)*7.4,"arrow",ti+(c<0?0:1));a+=l}
   const B=Array.from({length:Math.ceil(N/10)},()=>[]);for(const o of L)B[Math.floor(o.s/10)%B.length].push(o);return kaTr[key]={cv,B,at:s=>cv[((Math.floor(s)%N)+N)%N]}}
-XG.ka={title:"Course de karts",short:"Karts",sname:"la course de karts",icon:"kart",col:"var(--color-danger)",sub:"Fonce, lance et renverse l'autre",ff:true,endReacts:true,
+XG.ka={title:"Course de karts",short:"Karts",sname:"la course de karts",icon:"kart",col:"var(--color-danger)",sub:"Fonce, lance et sors l'autre de la piste",ff:true,endReacts:true,
   get noReacts(){const Q=G&&G.ka;return!Q||!Q.done||local.kaScene!==Q.id},
   init:d=>({id:d.id,key:null,kart:{},ready:{},go:false,fin:{},done:false,winner:null}),
   done:Q=>Q.done,over:Q=>Q.done&&local.kaEnd===Q.id,
@@ -4071,9 +4074,9 @@ XG.ka={title:"Course de karts",short:"Karts",sname:"la course de karts",icon:"ka
     if(Q.done&&local.kaEnd===Q.id)return endView(Q.winner,endPts("ka",Q.winner),"ka",kaGap(Q));
     if(!Q.kart[me.id])return cards(KA_K,"kart","Choisis ton kart","kakt");
     if(!Q.go){const rdy=Q.ready[me.id];
-      return`<div class="kapre"><div class="kages">${[["tourner","Tourner","glisse"],["deraper","Déraper","pouce à fond"],["lancer","Lancer","haut ou bas"]].map(([k,a,b])=>`<div><b>${a}</b><canvas class="kagc" data-k="${k}" aria-hidden="true"></canvas><small>${b}</small></div>`).join("")}</div>
+      return`<div class="kapre"><div class="kages">${[["tourner","Tourner","glisse"],["deraper","Déraper","pouce à fond"],["turbo","Turbo","maintiens"],["lancer","Lancer","haut ou bas"]].map(([k,a,b])=>`<div><b>${a}</b><canvas class="kagc" data-k="${k}" aria-hidden="true"></canvas><small>${b}</small></div>`).join("")}</div>
         <ul class="kaobs">${Object.entries(KA_OB).map(([k,[a,b]])=>`<li><canvas class="kaoc" data-k="${k}" aria-hidden="true"></canvas><span><b>${a}</b><small>${b}</small></span></li>`).join("")}</ul>
-        <div class="bsrot"><svg viewBox="0 0 28 28" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="10" height="18" rx="2.5" transform="rotate(-30 14 12)"/><path d="M4 20a11 11 0 0 0 9 5"/><path d="m11 23 2 2-2.5 1.5"/></svg><p><b>Tourne ton téléphone pour jouer</b><span>3 tours · fonce dans l'autre pour le renverser</span></p></div>
+        <div class="bsrot"><svg viewBox="0 0 28 28" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="10" height="18" rx="2.5" transform="rotate(-30 14 12)"/><path d="M4 20a11 11 0 0 0 9 5"/><path d="m11 23 2 2-2.5 1.5"/></svg><p><b>Tourne ton téléphone pour jouer</b><span>3 tours · pousse l'autre hors de la piste</span></p></div>
         <button class="go penok" data-a="ka:ready" ${rdy?"disabled":""}>${rdy?"En attente de "+esc(name(o))+"…":"C'est parti"}</button></div>`}
     document.body.classList.add("kaplay");requestAnimationFrame(kaStart);
     return`<div class="cabox kabox"><canvas id="kac" aria-label="La course : pouce gauche pour tourner, pouce droit pour lancer un objet"></canvas>
@@ -4086,7 +4089,7 @@ let kaRaf=0,kaLast=0;
 function kaStart(){if(!kaRaf){kaLast=performance.now();kaRaf=requestAnimationFrame(kaTick)}}
 function kaL(Q){if(local.ka&&local.ka.id===Q.id)return local.ka;const now=performance.now(),i=G.players.indexOf(me.id),o=other(me.id),T=kaTrack(Q.key),mk=(id,l)=>({w:kaWho(id,Q.kart[id]),s:KA_ST,l,v:0,lv:0,yaw:0,st:null,dr:0,tb:0,bu:0,safe:0,th:0});
   if(!(local.kaO&&local.kaO.id===Q.id))local.kaO=null;
-  const L=local.ka={id:Q.id,T,me:mk(me.id,i?2.6:-2.6),o:mk(o,i?-2.6:2.6),ph:"vs",t0:now,T0:0,steer:0,stS:null,itS:null,keys:{},it:null,ob:[],gone:{},got:{},ok:{},fx:[],conf:0,msg:null,sent:0,n:0,sh:0,cam:0,dust:[],ramT:0,lat:50,latN:0};
+  const L=local.ka={id:Q.id,T,me:mk(me.id,i?2.6:-2.6),o:mk(o,i?-2.6:2.6),ph:"vs",t0:now,T0:0,steer:0,stS:null,itS:null,keys:{},it:null,ob:[],gone:{},got:{},ok:{},fx:[],conf:0,en:.5,asp:0,du:null,btS:null,msg:null,sent:0,n:0,sh:0,cam:0,dust:[],ramT:0,lat:50,latN:0};
   // reprise après un rechargement : on repart de sa dernière position connue
   const S=LS.get("ofq-ka");if(S&&S.id===Q.id&&S.s>0){L.ph="race";L.T0=S.T0;L.me.s=S.s;L.o.s=S.s;L.n=S.n+100;L.me.safe=now+2000}
   if(Q.fin[me.id]!=null){L.ph="race";L.me.s=KA_END+20}
@@ -4094,7 +4097,7 @@ function kaL(Q){if(local.ka&&local.ka.id===Q.id)return local.ka;const now=perfor
 // prépare toutes les images de la course, les plus utiles d'abord
 function kaPrep(Q){const z=kaZ();KAA.SP.z=Math.min(1.3,z*.8);KAA.sky(Q.key,z);kaTrack(Q.key).B.forEach(b=>b.forEach(o=>o.n!=="arch"&&KAA.sp(o.n,o.i)));for(const i of[0,1,2,3,4,5,6])KAA.sp("gate",i);KAA.prets(z);
   for(const k in KA_OB)if(k!=="bulle")kaObjIm(k,z,3,1);for(const k of["cadeau0","cadeau1","boule","savon"])kaObjIm(k,z,2);
-  for(const id of G.players)if(Q.kart[id]){const w=kaWho(id,Q.kart[id]);kaVsIm(w,id!==me.id,z);KA_ORD.forEach((p,i)=>kaPose(w,p,Q.key,p[0]==="y"&&id===me.id?z:z*.75,(i<4?4:6)+i/20))}}
+  for(const id of G.players)if(Q.kart[id]){const w=kaWho(id,Q.kart[id]);kaVsIm(w,id!==me.id,z);KA_ORD.forEach((p,i)=>kaPose(w,p,Q.key,z*.75,(i<8?4:6)+i/20))}}
 const kaFace=(w,k,z,pri,box,o,v)=>kaSprite([k,w.av,w.c,w.ty].join("|"),pri,z,box,{k:"kart",av:w.av,c:w.c,o:{type:w.ty,...o},v});
 const kaVsIm=(w,r,z)=>kaFace(w,"vs"+(r?1:0),z,1,[-190,-140,380,385],{z:7.2,yaw:Math.PI+(r?.62:-.62),turn:r?-.12:.12,wind:.9,steer:r?-.2:.2},{f:640,H:2.35,L:[r?-.55:.55,.7,-.45],rim:[r?.6:-.6,.5,.5],SC:"#3a1408"});
 const kaWinIm=(w,win,z)=>win?kaFace(w,"win",z,0,[-190,-190,380,370],{z:6.9,yaw:Math.PI-.42,up:1,joy:1,happy:1,wind:.35},{f:470,H:2.3,L:[-.45,.7,-.55]}):kaFace(w,"los",z,0,[-150,-150,300,280],{z:9.6,yaw:Math.PI+.45,wind:.2,nod:.32,turn:-.3},{f:470,H:2.3,L:[-.45,.7,-.55]});
@@ -4118,26 +4121,61 @@ function kaHit(Q,L,b,now){const f=L.me;if(now<f.safe||f.st)return;const ok=!(f.b
   const tk=KA_K[f.w.ty].r,d=(b.k==="savon"?1150:950)*(tk?.7:1);f.st={k:"spin",t0:now,d,dir:f.l>0?-1:1};f.v*=tk?.5:.3;f.dr=0;f.safe=now+d+1300;L.fx.push({k:b.k==="savon"?"bul":"nei",me:1,t:now,d:900});
   kaSay(L,b.k==="savon"?"Savonné !":"Touché !");beep(300,0,.25,.3,"sawtooth");beep(190,.12,.3,.25,"triangle");buzz([40,30,60])}
 function kaTouched(L,d){L.gone[d.oid]=1;const b=L.ob.find(b=>b.oid===d.oid);if(!b||!b.mine)return;if(d.ok){kaSay(L,"Touché !");L.fx.push({k:b.k==="savon"?"bul":"nei",t:performance.now(),d:900});beep(700,0,.08,.2,"triangle");beep(1000,.08,.14,.2,"triangle");buzz(20)}else L.fx.push({k:"pop",t:performance.now(),d:420})}
-// l'autre me rentre dedans. Si on s'est foncé dessus en même temps, le plus fort des deux chocs l'emporte
-function kaRammed(Q,L,d){if(L.ok[d.oid])return;L.ok[d.oid]=1;const now=performance.now(),f=L.me,r=L.lastRm;if(L.ph!=="race"||Q.fin[me.id]!=null||now<f.safe||f.st)return;if(f.bu>now){kaPop(L,now);return}
-  if(r&&now-r.t<450&&(r.d.p>d.p||(r.d.p===d.p&&me.id<other(me.id))))return;kaFlip(L,f,now,d.dir);kaSay(L,"Renversé !");buzz([60,40,90])}
-function kaFlip(L,q,now,dir){const d=KA_K[q.w.ty].r?1250:1700;q.st={k:"flip",t0:now,d,dir};q.safe=now+d+2500;q.v*=.35;q.dr=0;q.tb=0;q.lv=dir*5;L.fx.push({k:"choc",me:q===L.me?1:0,dir,t:now,d:520});beep(80,0,.3,.45,"sawtooth");beep(120,.03,.2,.4,"triangle");beep(240,.35,.12,.2,"square");beep(170,.7,.15,.2,"square")}
-function kaContact(Q,L,now){const f=L.me,o=L.o,dz=o.s-f.s,dl=o.l-f.l;if(Math.abs(dz)>2.5||Math.abs(dl)>2||f.st||o.st||!L.seenO)return;const to=Math.sign(dl)||1,side=(f.lv-o.lv)*to,push=Math.max(0,f.v-o.v)*(dz>0?1:0),turbo=f.tb>now;
-  const p=+(Math.max(0,side)+push*.6+(L.steer*to>.6?1.5:0)+(KA_K[f.w.ty].r?1.5:0)+(turbo?3:0)-(KA_K[o.w.ty].r?1.5:0)).toFixed(2);
-  if((side>2.4&&L.steer*to>.35||push>5)&&p>=3.6&&now>L.ramT&&!o.sf&&now>f.safe-2000){L.ramT=now+1300;const d={id:Q.id,oid:rid(),p,dir:to};L.ok[d.oid]=1;L.lastRm={d,t:now};kaTx("ka:ram",d);if(!o.bub){kaFlip(L,o,now,to);o.mine=now;f.tb=Math.max(f.tb,now+550);kaSay(L,"Renversé !");buzz(35)}else beep(300,0,.1,.2,"triangle");f.lv=-to*3;return}
-  // simple contact, ou choc sans le vouloir (il faut tourner vers l'autre ou arriver bien plus vite) : on se repousse
-  if(now>(L.bump||0)){L.bump=now+180;f.lv-=to*4;beep(110,0,.06,.2,"square")}if(Math.abs(dl)<1.5&&dz>0&&f.v>o.v)f.v=Math.max(o.v,f.v-2)}
+// --- duel de poussée : côte à côte, les deux karts se collent et poussent. Le premier qui passe le bord sort de la piste.
+// Chacun envoie sa force ; le téléphone du premier joueur fait foi pour la position du duel et pour son résultat.
+const kaHost=()=>G.players[0]===me.id,kaEv=(Q,L,k,x)=>{const d={id:Q.id,oid:rid(),k,...x};L.ok[d.oid]=1;L.lastRm={d,t:performance.now()};kaTx("ka:ram",d)};
+function kaRammed(Q,L,d){if(L.ok[d.oid])return;L.ok[d.oid]=1;const now=performance.now(),f=L.me;if(L.ph!=="race"||Q.fin[me.id]!=null)return;
+  if(d.k==="du"){if(!L.du&&!f.st&&now>f.safe&&!(f.bu>now))kaDuGo(L,-d.dir,d.c,now);return}
+  if(d.k==="end"){if(L.du)kaDuEnd(L,now);return}
+  if(d.k==="out"){kaDuWin(Q,L,d.who,d.dir,now);return}
+  // bousculé par derrière : une poussée, sans perdre le contrôle
+  if(f.st||now<f.safe)return;if(f.bu>now){kaPop(L,now);return}if(L.du)return;f.lv=d.dir*6;f.v*=.9;L.shk=now;f.hop=now;beep(130,0,.1,.3,"square");buzz(30);kaSay(L,"Bousculé !",{d:800})}
+function kaDuGo(L,dir,c,now){const f=L.me;L.du={dir,c:Math.max(-KA_DE,Math.min(KA_DE,c)),v:0,t0:now,see:now,idle:0};f.dr=0;f.hop=0;L.dw=0;kaSay(L,"Pousse !",{d:900});beep(95,0,.16,.35,"sawtooth");beep(210,.02,.08,.2,"square");buzz(30)}
+function kaDuEnd(L,now){const u=L.du;if(!u)return;L.du=null;L.ramT=now+1300;L.me.lv=-u.dir*4.5;beep(150,0,.08,.2,"square")}
+function kaDuWin(Q,L,who,dir,now){L.du=null;L.ramT=now+1300;const f=L.me;if(who===me.id){if(!f.st){kaOut(Q,L,f,now,dir);kaSay(L,"Sorti de la piste !");buzz([60,40,90])}}
+  else{kaOut(Q,L,L.o,now,dir);L.o.mine=now;f.tb=Math.max(f.tb,now+900);f.lv=0;L.en=Math.min(1,L.en+.35);kaSay(L,"Dégagé !");kaBoost();buzz(35)}}
+function kaOut(Q,L,q,now,dir){const d=KA_K[q.w.ty].r?1900:2300,mine=q===L.me?1:0;q.st={k:"out",t0:now,d,dir};q.safe=now+d+2200;q.dr=0;q.tb=0;q.lv=0;L.fx.push({k:"choc",me:mine,dir,t:now,d:520},{k:kaSea(Q.key,dir)?"spl":Q.key==="neige"?"nei":"pou",me:mine,t:now+d*.42,d:700});beep(80,0,.3,.45,"sawtooth");beep(120,.03,.2,.4,"triangle");if(kaSea(Q.key,dir))beep(500,d*.42/1000,.4,.15,"sawtooth");else beep(100,d*.42/1000,.2,.4,"square")}
+// force de poussée : tourner vers l'autre, plus le turbo, plus le poids du Tank
+const kaForce=(L,now)=>{const f=L.me;return Math.max(0,L.steer*L.du.dir)+(f.tb>now||f.bo?1:0)+(KA_K[f.w.ty].r?.2:0)};
+function kaDuel(Q,L,dt,now){const f=L.me,o=L.o,u=L.du,O=local.kaO,mf=u.f=kaForce(L,now),of=O&&O.id===Q.id&&O.fo!=null?O.fo:.3,t=now-u.t0,stop=k=>{kaDuEnd(L,now);kaEv(Q,L,"end",{})};
+  if(f.st){stop();return}if(O&&O.du)u.see=now;if(now-u.see>900||o.st){kaDuEnd(L,now);return}
+  // ça résiste d'abord, puis ça cède de plus en plus ; si personne ne l'emporte, le bord le plus proche finit par attirer
+  const grip=Math.min(1,.2+t/1800),w=u.dir*(mf-of)*4*grip-L.T.at(f.s)*.3+u.c*.7*Math.max(0,Math.min(1,(t-2300)/1500));u.v+=(w-u.v)*(1-Math.exp(-dt*7));u.c+=u.v*dt;
+  if(!kaHost()&&O&&O.du)u.c+=(O.dc+O.dv*Math.min(300,now-O.at+L.lat)/1000-u.c)*(1-Math.exp(-dt*7));
+  const e=u.c;u.c=Math.max(-KA_DE,Math.min(KA_DE,u.c));f.l+=(u.c-u.dir*KA_DW-f.l)*(1-Math.exp(-dt*12));f.lv=u.v;
+  if(now>(L.scr||0)){L.scr=now+130;beep(70+Math.random()*50,0,.07,.13,"sawtooth");if(mf>.3)buzz(8)}
+  // on se dégage : plus personne ne pousse, ou on braque de l'autre côté alors que l'autre ne tient pas
+  u.idle=mf<.25&&of<.25||L.steer*u.dir<-.5&&(of<.35||f.tb>now||f.bo)?u.idle+dt:0;if(u.idle>.3&&t>400){stop();return}
+  if(kaHost()){if(Math.abs(e)>=KA_DE&&t>800){const dir=Math.sign(e),who=dir===u.dir?other(me.id):me.id;kaEv(Q,L,"out",{who,dir});kaDuWin(Q,L,who,dir,now)}else if(t>7000)stop()}}
+function kaContact(Q,L,now){const f=L.me,o=L.o,dz=o.s-f.s,dl=o.l-f.l;if(L.du||f.st||o.st||!L.seenO||Math.abs(dz)>2.9||Math.abs(dl)>2.3)return;const to=Math.sign(dl)||1,free=now>L.ramT&&now>f.safe&&!o.sf;
+  // par derrière : on glisse sur le côté le plus libre pour ne jamais rester collé
+  if(Math.abs(dl)<1.5&&Math.abs(dz)>1.5){if(dz>0){const push=f.v-o.v,go=Math.abs(dl)>.3?-to:o.l>0?-1:1;if(push>5&&free){L.ramT=now+900;kaEv(Q,L,"ram",{dir:-go});beep(110,0,.1,.3,"square");buzz(20);L.shk=now}f.v=Math.min(f.v,o.v+1);f.lv+=(go*7-f.lv)*.3}return}
+  const side=(f.lv-o.lv)*to;if(free&&(L.steer*to>.3||side>2.2)){if(o.bub){L.ramT=now+900;kaEv(Q,L,"ram",{dir:to});f.lv=-to*5;return}const c=(f.l+o.l)/2;kaEv(Q,L,"du",{dir:to,c:+c.toFixed(2)});kaDuGo(L,to,c,now);return}
+  // simple contact : on se repousse
+  if(now>(L.bump||0)){L.bump=now+180;f.lv-=to*4;beep(110,0,.06,.2,"square")}}
 function kaPhys(Q,L,dt,now){const f=L.me,K=KA_K[f.w.ty],C=KA_C[Q.key],k=L.keys,fin=Q.fin[me.id]!=null,c=L.T.at(f.s),u=f.v/KA_V;let want=fin?Math.max(-1,Math.min(1,-f.l*.3+c*.3)):L.stS?Math.max(-1,Math.min(1,L.stS.dx/32)):(k.r?1:0)-(k.l?1:0);
   if(f.st)want=0;L.steer+=(want-L.steer)*(1-Math.exp(-dt*(C.slip?9:13)));
-  // dérapage : pouce à fond dans un virage ; relâcher donne un turbo selon la durée
-  const full=Math.abs(want)>.9;if(!f.dr&&full&&!f.st&&!fin&&f.v>17&&Math.abs(c)>.6&&Math.sign(c)===Math.sign(want)){L.dw=(L.dw||0)+dt;if(L.dw>.13){f.dr=now;f.dd=Math.sign(want);kaSay(L,"Dérapage !",{d:900});beep(520,0,.12,.1,"sawtooth")}}else if(!full)L.dw=0;
-  if(f.dr){const e=now-f.dr;if(f.st||want*f.dd<.55||Math.abs(f.l)>5.1){if(!f.st&&e>600&&Math.abs(f.l)<=5.1){f.tb=Math.max(f.tb,now+(e>1500?1500:800));kaBoost()}f.dr=0;L.dw=0}else if(e>600&&!f.d1){f.d1=1;beep(800,0,.06,.12,"triangle")}else if(e>1500&&!f.d2){f.d2=1;beep(1100,0,.08,.14,"triangle")}}if(!f.dr)f.d1=f.d2=0;
-  const off=Math.abs(f.l)>4.9,gap=L.seenO?L.o.s-f.s:0,help=gap>120?1.1:gap>40?1.06:1,tb=f.tb>now&&!f.st;let vm=KA_V*K.v*help*(tb?1.42:1)*(off&&!tb?.62:1)*(f.dr?.97:1)*(fin?.7:1);if(f.st)vm=f.st.k==="flip"?4:7;
-  f.v+=(vm-f.v)*(1-Math.exp(-dt*(f.st?5:tb?5:f.v>vm?2.2:1.5)));
+  // dérapage : pouce à fond dans un virage. Le kart suit alors la courbe tout seul, le pouce règle seulement la trajectoire ; relâcher donne un turbo selon la durée
+  const ca=L.T.at(f.s+5),full=Math.abs(want)>.85,end=()=>{const e=now-f.dr;f.dr=0;L.dw=0;if(!f.st&&!L.du&&e>600){f.tb=Math.max(f.tb,now+(e>1500?1500:850));L.en=Math.min(1,L.en+(e>1500?.25:.1));kaBoost()}};
+  if(!f.dr&&full&&!f.st&&!fin&&!L.du&&f.v>16&&Math.abs(ca)>.5&&Math.sign(ca)===Math.sign(want)){L.dw=(L.dw||0)+dt;if(L.dw>.1){f.dr=f.hop=now;f.dd=Math.sign(want);beep(520,0,.12,.1,"sawtooth")}}else if(!full)L.dw=0;
+  if(f.dr){const e=now-f.dr;L.rl=want*f.dd<.2?(L.rl||0)+dt:0;if(f.st||L.du)f.dr=0;else if(L.rl>.05)end();else if(e>600&&!f.d1){f.d1=1;beep(800,0,.06,.12,"triangle")}else if(e>1500&&!f.d2){f.d2=1;beep(1100,0,.08,.14,"triangle")}}if(!f.dr)f.d1=f.d2=0;
+  const off=Math.abs(f.l)>5.1,gap=L.seenO?L.o.s-f.s:0,help=gap>120?1.13:gap>40?1.07:1,tb=f.tb>now&&!f.st;
+  // réserve de turbo, tant qu'on appuie
+  const on=(L.btS!=null||k.t)&&!f.st&&!fin;if(on&&!f.bo&&L.en>.12){f.bo=1;kaBoost()}if(!on||L.en<=0)f.bo=0;L.en=Math.max(0,Math.min(1,L.en+(f.bo?-dt/KA_EB:dt/KA_EF*(gap>80?2.8:gap>20?2:1))));
+  // aspiration : juste derrière l'autre, l'air nous porte
+  const asp=L.seenO&&!f.st&&!L.o.st&&gap>3.5&&gap<22&&Math.abs(L.o.l-f.l)<1.7;L.asp=Math.max(0,Math.min(1,L.asp+(asp?dt/.7:-dt/.9)));
+  // accélérateurs au sol
+  if(!f.st&&!fin)for(const[s,l]of KA_PAD){const d=((f.s-s)%KA_LAP+KA_LAP)%KA_LAP;if(d<3.4&&Math.abs(f.l-l)<1.5&&now>(L.pad||0)){L.pad=now+600;f.tb=Math.max(f.tb,now+800);kaBoost();buzz(15)}}
+  const boo=f.bo&&!f.st;let vm=KA_V*K.v*help*(1+.15*L.asp)*(tb?1.42:boo?1.36:1)*(off&&!tb&&!boo?.68:1)*(fin?.7:1);if(f.st)vm=6;else if(L.du)vm=(vm+L.o.v)/2+Math.max(-5,Math.min(5,gap*2.5));
+  f.v+=(vm-f.v)*(1-Math.exp(-dt*(f.st?4:L.du?6:tb||boo?4.5:f.v>vm?1.8:1.5)));f.yaw+=((f.dr?f.dd*(.3+.2*L.steer*f.dd):L.du?L.du.dir*(.06+.1*Math.min(1,L.du.f||0)):L.steer*.24)-f.yaw)*(1-Math.exp(-dt*(f.dr?6:7.5)));
+  if(f.dr||L.du){const a=f.sk||(f.sk=[]),z=a[a.length-1];if(!z||f.s-z[0]>.7)a.push([f.s,f.l])}while(f.sk&&f.sk.length&&(f.sk.length>60||f.s-f.sk[0][0]>14))f.sk.shift();
+  f.s+=f.v*dt;if(f.st&&now-f.st.t0>f.st.d){if(f.st.k==="out"){f.l=f.st.dir*3.2;f.lv=0;f.v=16;f.hop=0}f.st=null}
+  if(f.st&&f.st.k==="out"){f.l=kaOutAt(f.st,now-f.st.t0,Q.key).l;return}
+  if(L.du){kaDuel(Q,L,dt,now);if(L.du)return}
   // le virage pousse vers l'extérieur
-  const lat=L.steer*9*K.tu*(f.dr?1.18:1)*Math.min(1,u*1.3)-c*(C.slip?3.5:3)*u*u;f.lv+=((f.st?0:lat)-f.lv)*(1-Math.exp(-dt*(f.st?1.5:C.slip?6.5:10)));f.l+=f.lv*dt;
-  const m=5.75;if(Math.abs(f.l)>m){f.l=Math.sign(f.l)*m;if(Math.abs(f.lv)>3&&!f.st){f.v*=.86;beep(130,0,.08,.2,"square");buzz(12);L.shk=now}f.lv*=-.25}
-  f.s+=f.v*dt;f.yaw+=((f.dr?f.dd*.42:L.steer*.24)-f.yaw)*(1-Math.exp(-dt*9));if(f.st&&now-f.st.t0>f.st.d)f.st=null}
+  const cen=c*(C.slip?3.5:3)*u*u;let lat=L.steer*9*K.tu*Math.min(1,u*1.3)-cen;if(f.dr){const w=L.steer*f.dd,q=Math.max(0,Math.min(1,f.dd*c));lat=f.dd*(((w-.72)*5*q+w*7*(1-q))*K.tu)-(1-q)*cen}
+  f.lv+=((f.st?0:lat)-f.lv)*(1-Math.exp(-dt*(f.st?1.5:f.dr?5:C.slip?6.5:10)));f.l+=f.lv*dt;
+  const m=5.75;if(Math.abs(f.l)>m){f.l=Math.sign(f.l)*m;if(Math.abs(f.lv)>3&&!f.st){f.v*=.86;beep(130,0,.08,.2,"square");buzz(12);L.shk=now}f.lv*=-.25}}
 function kaTick(){kaRaf=0;const Q=G&&G.ka,cv=$("kac");if(!Q||!Q.go||!cv||G.screen!=="ka")return;const now=performance.now(),L=kaL(Q),f=L.me,o=L.o,dt=Math.min(.05,(now-kaLast)/1000);kaLast=now;
   if(L.ph==="vs"&&now-L.t0>KA_VS){L.ph="lights";L.t0=now;L.li=0}
   if(L.ph==="lights"){const i=Math.min(3,1+Math.floor((now-L.t0)/800));if(i!==L.li){L.li=i;beep(440,0,.18,.25,"triangle")}if(now-L.t0>KA_LI){L.ph="race";L.t0=now;L.T0=Date.now();beep(880,0,.5,.3,"triangle");kaBoost()}}
@@ -4154,13 +4192,13 @@ function kaTick(){kaRaf=0;const Q=G&&G.ka,cv=$("kac");if(!Q||!Q.go||!cv||G.scree
     else if(Q.fin[other(me.id)]==null&&now-(L.finT||(L.finT=now))>KA_LATE)act("ka:late",{id:Q.id,by:other(me.id)})}
   L.ob=L.ob.filter(b=>!L.gone[b.oid]&&(b.v?now-b.t0<2600:Math.max(f.s,o.s)-b.s<KA_LAP));
   // l'autre : sa dernière position, prolongée le temps du réseau
-  const O=local.kaO;if(O&&O.id===Q.id){L.seenO=1;const ps=O.s+O.v*Math.min(800,now-O.at+L.lat)/1000,e=1-Math.exp(-dt*7),d=ps-o.s;o.s=Math.abs(d)>22?ps:o.s+O.v*dt+(d-O.v*dt)*e;o.l+=(Math.max(-5.75,Math.min(5.75,O.l+O.lv*Math.min(300,now-O.at+L.lat)/1000))-o.l)*(1-Math.exp(-dt*12));o.v=O.v;o.lv=O.lv;o.yaw+=(O.y-o.yaw)*(1-Math.exp(-dt*9));o.dr=O.dr?now-O.dr*700-10:0;o.dd=Math.sign(O.y);o.tb=O.tb?now+100:0;o.bub=O.bu;o.bu=O.bu?now+100:0;o.sf=O.sf;
+  const O=local.kaO;if(O&&O.id===Q.id){L.seenO=1;const ps=O.s+O.v*Math.min(800,now-O.at+L.lat)/1000,e=1-Math.exp(-dt*7),d=ps-o.s;o.s=Math.abs(d)>22?ps:o.s+O.v*dt+(d-O.v*dt)*e;o.l+=(Math.max(-5.75,Math.min(5.75,O.l+O.lv*Math.min(300,now-O.at+L.lat)/1000))-o.l)*(1-Math.exp(-dt*12));o.v=O.v;o.lv=O.lv;if(o.st&&o.st.k==="out")o.l=o.st.dir*3.2;o.yaw+=(O.y-o.yaw)*(1-Math.exp(-dt*9));o.dr=O.dr?now-O.dr*700-10:0;o.dd=Math.sign(O.y);o.tb=O.tb?now+100:0;o.bub=O.bu;o.bu=O.bu?now+100:0;o.sf=O.sf;o.bo=O.bo;if(L.du)o.l=L.du.c+L.du.dir*KA_DW;if(o.dr||L.du){const a=o.sk||(o.sk=[]),z=a[a.length-1];if(!z||o.s-z[0]>.7||o.s<z[0]-3)a.push([o.s,o.l])}while(o.sk&&o.sk.length&&(o.sk.length>60||f.s-o.sk[0][0]>14))o.sk.shift();
     // je l'ai vu se renverser avant qu'il le confirme : on lui laisse une demi-seconde
     if(O.st){if(!o.st||o.st.k!==O.st[0])o.st={k:O.st[0],t0:O.at-O.st[1],d:O.st[2],dir:O.st[3]}}else if(o.st&&now-(o.mine||0)>600)o.st=null}
   if(o.st&&now-o.st.t0>o.st.d)o.st=null;
-  if(L.ph!=="vs"&&!Q.done&&now-L.sent>95){L.sent=now;const R=v=>Math.round(v*100)/100,D={id:Q.id,n:++L.n,ts:Math.round(now),ec:O&&O.id===Q.id&&O.ts?[O.ts,Math.round(now-O.at)]:0,s:R(f.s),l:R(f.l),v:R(f.v),lv:R(f.lv),y:R(f.yaw),dr:f.dr?(now-f.dr>1500?2:now-f.dr>600?1:.1):0,tb:f.tb>now?1:0,bu:f.bu>now?1:0,sf:now<f.safe?1:0,st:f.st?[f.st.k,Math.round(now-f.st.t0),f.st.d,f.st.dir]:0,of:Q.fin[other(me.id)]==null&&mine!=null?1:0};
+  if(L.ph!=="vs"&&!Q.done&&now-L.sent>95){L.sent=now;const R=v=>Math.round(v*100)/100,D={id:Q.id,n:++L.n,ts:Math.round(now),ec:O&&O.id===Q.id&&O.ts?[O.ts,Math.round(now-O.at)]:0,s:R(f.s),l:R(f.l),v:R(f.v),lv:R(f.lv),y:R(f.yaw),dr:f.dr?(now-f.dr>1500?2:now-f.dr>600?1:.1):0,tb:f.tb>now||f.bo?1:0,...(L.du?{du:1,fo:R(L.du.f||0),dc:R(L.du.c),dv:R(L.du.v)}:{}),bu:f.bu>now?1:0,sf:now<f.safe?1:0,st:f.st?[f.st.k,Math.round(now-f.st.t0),f.st.d,f.st.dir]:0,of:Q.fin[other(me.id)]==null&&mine!=null?1:0};
     if(L.lastTh&&now-L.lastTh.t<700)D.th=L.lastTh.d;if(L.lastRm&&now-L.lastRm.t<600)D.rm=L.lastRm.d;kaTx("ka:pos",D)}
-  L.fx=L.fx.filter(x=>now-x.t<x.d);
+  L.fx=L.fx.filter(x=>now-x.t<x.d);if(mine!=null||Q.done)L.du=null;
   if(Q.done&&L.ph!=="end"){L.ph="end";L.t0=now;L.conf=0;const z=kaZ();for(const id of G.players)kaWinIm(kaWho(id,Q.kart[id]),id===Q.winner,z);KAA.sp("gate",6)}
   if(L.ph==="end"&&now-L.t0>900&&local.kaScene!==Q.id&&local.kaEnd!==Q.id){local.kaScene=Q.id;const w=Q.winner===me.id;L.msg={a:w?"Gagné !":esc(name(Q.winner))+" gagne !",b:kaGap(Q),t:now,d:9e5};if(w)[523,659,784,1047].forEach((h,i)=>beep(h,i*.12,.25,.22,"triangle"));else[392,330,262].forEach((h,i)=>beep(h,i*.18,.3,.18,"triangle"));
     requestAnimationFrame(()=>{render();$("reacts").classList.add("open")});setTimeout(()=>{if(local.kaEnd!==Q.id){local.kaEnd=Q.id;local.kaScene=null;for(const k in kaIm)delete kaIm[k];kaQ=[];KAA.drop(/^(sky|sp-)/);render()}},KA_FINAL)}
@@ -4184,64 +4222,76 @@ function kaWorld(c,V,items){const{key,T,f,H,X0,X1,Y0,Y1}=V,th=KA_TH[key],HY=KAA.
   if(key==="ville")for(const q of[["#ff4fa0",-3],["#6fe6ff",2.2],["#ffd98a",.4],["#b06bff",-1.2]])strip(q[1],q[1]+.9,q[0],.16,zn,90);
   if(!co)for(let i=Math.ceil((V.s+zn)/1.7);i*1.7<V.s+30;i++){const h=(((i*7919)%997+997)%997)/997,z=i*1.7-V.s,p=at(h*8.8-4.4,0,z),k=f/z;c.globalAlpha=.25+.3*((i&1023)*31%7)/7;c.fillStyle=key==="neige"?"#eafaff":["#ff8ac4","#8fe8ff","#ffd98a"][(i&1023)%3];c.beginPath();c.ellipse(p[0],p[1],k*(.25+h*.6),k*(key==="neige"?.06:.035),0,0,7);c.fill()}
   c.globalAlpha=1;const hz=c.createLinearGradient(0,HY-3,0,HY+43);hz.addColorStop(0,th.haze[0]+Math.round(th.haze[1]*255).toString(16));hz.addColorStop(1,th.haze[0]+"00");c.fillStyle=hz;c.fillRect(X0,HY-3,X1-X0,46);
+  if(V.floor)V.floor(poly,at,zn);c.globalAlpha=1;
   // ce qui dépasse du sol, du plus loin au plus près
   const D=[...items],MX=95,rail=(l,h,col,top,m)=>{for(let i=Math.floor((V.s+m)/4);i*4>V.s-1;i--){const z0=Math.max(zn*.8,i*4-V.s),z1=i*4+4-V.s;if(z1<=z0+.1)continue;D.push({z:(z0+z1)/2+.6,d:()=>{const p=at(l,0,z0),q=at(l,h,z0),r=at(l,0,z1),t=at(l,h,z1),n=(a,b)=>[a[0]+(b[0]-a[0])*.22,a[1]+(b[1]-a[1])*.22];poly([p,q,t,r],col);c.strokeStyle="#0b0f22";c.lineWidth=Math.max(.4,f/z0*.035);c.stroke();poly([q,n(q,p),n(t,r),t],top)}})}};
   if(co)rail(RW+1.3,.75,"#e7cdb0","#fff4dc",70);if(key==="ville"){rail(-RW-.9,.8,"#2d2160","#ff4fa0",70);rail(RW+.9,.8,"#2d2160","#6fe6ff",70)}
   const N=T.B.length,b0=Math.floor((V.s+1.5)/10),b1=Math.floor((V.s+MX)/10);for(let b=b0;b<=b1;b++){const lap=Math.floor(b/N)*KA_LAP;for(const o of T.B[((b%N)+N)%N]){const z=o.s+lap-V.s;if(z<2.2||z>MX)continue;
     if(V.near&&z<V.near)continue;
     if(o.n==="arch"){if(z<60)D.push({z,d:()=>{const k=f/z,col=["#6fe6ff","#ff4fa0","#b06bff"][o.i];c.beginPath();for(let i=0;i<=20;i++){const t=Math.PI*i/20,p=at(-Math.cos(t)*(RW+.8),Math.sin(t)*6.4,z);c[i?"lineTo":"moveTo"](...p)}c.lineCap="round";for(const[w,s,al]of[[.75,col,.22],[.42,"#0d0826",1],[.24,col,1],[.08,"#ffffff",1]]){c.globalAlpha=al;c.strokeStyle=s;c.lineWidth=k*w;c.stroke()}}});continue}
-    const p=at(o.l,0,z),k=f/z*o.k/KAA.K;if(p[0]+5*f/z*o.k<X0||p[0]-5*f/z*o.k>X1)continue;const im=KAA.sp(o.n,o.i),flip=o.n==="palm"&&o.i;D.push({z,d:()=>{c.globalAlpha=Math.min(1,(MX-z)/14);if(flip){c.save();c.translate(p[0],p[1]);c.scale(-k,k);KAA.put(c,KAA.sp("palm",0));c.restore()}else KAA.put(c,im,p[0],p[1],k)}})}}
+    const p=at(o.l,0,z),k=f/z*o.k/KAA.K;if(p[0]+5*f/z*o.k<X0||p[0]-5*f/z*o.k>X1)continue;const im=KAA.sp(o.n,o.i),flip=o.n==="palm"&&o.i;D.push({z,d:()=>{c.globalAlpha=Math.min(1,(MX-z)/14)*(V.floor?Math.max(0,Math.min(1,(z-4.5)/4)):1);if(flip){c.save();c.translate(p[0],p[1]);c.scale(-k,k);KAA.put(c,KAA.sp("palm",0));c.restore()}else KAA.put(c,im,p[0],p[1],k)}})}}
   // portique et ligne à chaque tour
   const gz=(Math.floor((V.s+2)/KA_LAP)+1)*KA_LAP-V.s;for(const z of[gz-KA_LAP,gz])if(z>-3&&z<130){const z2=z+3.8;if(z2>1.8)D.push({z:z2,d:()=>{const p=at(0,0,z2);c.globalAlpha=Math.min(1,(130-z)/20);KAA.put(c,KAA.sp("gate",V.gate??5),p[0],p[1],f/z2/KAA.K)}});
     if(z+1.6>zn)D.push({z:z+30,d:()=>{const w=(2*RW-1.1)/14,z0=Math.max(zn*.9,z),q=(z+1.6-z0)/2;for(let i=0;i<14;i++)for(let j=0;j<2;j++){const x=-RW+.55+i*w,y=z0+j*q;poly([at(x,0,y),at(x+w,0,y),at(x+w,0,y+q),at(x,0,y+q)],(i+j)%2?"#14202a":"#fffbe8")}}})}
   D.sort((p,q)=>q.z-p.z);for(const d of D){c.globalAlpha=1;d.d()}c.globalAlpha=1}
 const kaStar=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();for(const[a,b]of[[0,-1],[1,0],[0,1],[-1,0]]){const p=[x+a*r,y+b*r];if(a===0&&b===-1)c.moveTo(...p);else c.quadraticCurveTo(x,y,...p)}c.quadraticCurveTo(x,y,x,y-r);c.fill()};
+// sorti de la piste : il s'envole par-dessus le bord, atterrit dehors (ou dans la mer), puis il est reposé sur la route
+const kaSea=(key,dir)=>key==="corniche"&&dir>0;
+function kaOutAt(st,e,key){const u=e/st.d,a=Math.min(1,u/.42),b=Math.max(0,(u-.8)/.2);if(b)return{l:st.dir*3.2,y:2.6*(1-Math.min(1,b))**2,a:1,al:Math.min(1,b*3)};return{l:st.dir*(4.9+4.1*(1-(1-a)**1.5)),y:Math.sin(a*Math.PI)*2.1,a,al:a<1||!kaSea(key,st.dir)?1-Math.max(0,(u-.72)/.08):0}}
 // un kart sur la route
-const KA_YS=["y0","y1","y2","y3","y4","y5","s0","s1","s2","s3"];
-function kaKartAt(c,V,q,l,z,now,o={}){const p=V.at(l,0,z),k=V.k(z)*KA_ZK/420,ry=V.yaw(z),U=V.k(z),mine=o.mine,st=q.st,e=st?now-st.t0:0;let a=q.yaw+ry,pose=null,fl=1,lift=0,fall=0;
+const KA_YS=["y0","y01","y1","y12","y2","y23","y3","y34","y4","y5","s0","s1","s2","s3"];
+function kaKartAt(c,V,q,l,z,now,o={}){const p=V.at(l,0,z),k=V.k(z)*KA_ZK/420,ry=V.yaw(z),U=V.k(z),mine=o.mine,st=q.st,e=st?now-st.t0:0;const out=st&&st.k==="out"?kaOutAt(st,e,V.key):null;let a=q.yaw+ry,pose=null,fl=1,lift=0,fall=0;
   if(st&&st.k==="spin"){const u=Math.min(1,e/st.d),t=1-(1-u)*(1-u);a=st.dir*t*Math.PI*4+ry}
-  if(st&&st.k==="flip"){const u=Math.min(1,e/st.d),t=Math.min(1,u/.72),r=t*Math.PI*2;fl=st.dir;lift=Math.sin(Math.min(1,u/.36)*Math.PI)*1.5+(u>.36&&u<.72?Math.sin((u-.36)/.36*Math.PI)*.9:0);
+  if(out){const r=out.a*Math.PI*2;fl=st.dir;lift=out.y;
     if(r>.4&&r<5.8){const R=[.8,1.6,2.45,3.3,4.2,5.2];let b=0;R.forEach((v,i)=>{if(Math.abs(v-r)<Math.abs(R[b]-r))b=i});pose="r"+b;fall=fl*(r-R[b])}else fall=fl*(r>3?r-Math.PI*2:r)}
   if(!pose){a=((a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;fl=a<0?-1:1;let b="y0";for(const y of KA_YS)if(Math.abs(KA_PO[y].yaw-Math.abs(a))<Math.abs(KA_PO[b].yaw-Math.abs(a)))b=y;pose=b;if(!st&&q.th>now&&Math.abs(a)<.2){pose="th";fl=1}}
-  const get=n=>kaPose(q.w,n,V.key,n[0]==="y"&&mine?V.z:V.z*.75);let im=get(pose);if(!im.c){im=get("y0");if(pose[0]==="r")fall=fl*[.8,1.6,2.45,3.3,4.2,5.2][+pose[1]]}
-  const al=Math.max(0,Math.min(1,(z-5.2)/1.5));if(al<=0)return;
+  const get=n=>kaPose(q.w,n,V.key,V.z*.75);let im=get(pose);if(!im.c){im=get("y0");if(pose[0]==="r")fall=fl*[.8,1.6,2.45,3.3,4.2,5.2][+pose[1]]}
+  const al=Math.max(0,Math.min(1,(z-7.4)/1.6))*(out?out.al:1);if(al<=0){kaFx(c,V,p[0],p[1],U,now,mine);return}
   kaShadow(c,p[0],p[1],1.8*U,1.5*U*.42*Math.min(1,5.8/z*1.3)*V.H/3.25,.62*al*(1-lift*.2));
-  const hop=st||V.still?0:Math.sin(now/38+(mine?0:2))*.012*U*Math.min(1,q.v/20),y=p[1]-lift*U+hop;
+  const hop=st||V.still?0:(now-(q.hop||-9e9)<190?-Math.sin((now-q.hop)/190*Math.PI)*.32*U:0)+Math.sin(now/38+(mine?0:2))*.012*U*Math.min(1,q.v/20),y=p[1]-lift*U+hop;
   // roues qui fument et étincelles
   const wh=e=>[p[0]+e*U*1.02*Math.cos(a)-U*.9*Math.sin(a),p[1]-U*.06+U*.24*(e*Math.sin(a))*.4+U*.18];
   if(!st&&(q.dr||V.smoke))for(const e of[-1,1]){const w=wh(e),dir=q.dr?-q.dd:e;for(let i=0;i<8;i++){const t=((now/420+i/8)%1);c.globalAlpha=.5*(1-t)*al;bsArc(c,w[0]+dir*U*t*1.7,w[1]-U*(.1+t*.4)+Math.sin(i*5)*2,U*(.12+t*.32),"#fff1e0")}c.globalAlpha=1}
-  if(im.c){c.save();c.globalAlpha=al*(now<(mine?q.safe:0)&&!st&&Math.floor(now/90)%2?.55:1);c.translate(p[0],y);if(fall){c.translate(0,-1.1*U);c.rotate(fall);c.translate(0,1.1*U)}else if(!st)c.rotate((q.dr?q.dd*.04:(q.lv||0)*.005));if(q.tb>now&&!st){c.translate(0,0);c.scale(1.02,1.02)}c.scale(fl*k,k);c.drawImage(im.c,im.x,im.y,im.w,im.h);c.restore();c.globalAlpha=1}
+  if(im.c){c.save();c.globalAlpha=al*(now<(mine?q.safe:0)&&!st&&Math.floor(now/90)%2?.55:1);c.translate(p[0],y);if(fall){c.translate(0,-1.1*U);c.rotate(fall);c.translate(0,1.1*U)}else if(!st)c.rotate((q.yaw||0)*.08+(q.lv||0)*.003);if(q.tb>now&&!st){c.translate(0,0);c.scale(1.02,1.02)}c.scale(fl*k,k);c.drawImage(im.c,im.x,im.y,im.w,im.h);c.restore();c.globalAlpha=1}
   if(q.dr&&!st){const lv=now-q.dr>1500?2:now-q.dr>600?1:0;for(const e of[-1,1]){const[x,yy]=wh(e),col=["#ffe9b0","#5fc4ff","#ff9a2c"][lv],n=lv?13:5;bsGlow(c,x,yy,U*(lv?1:.5),col,.8);c.lineCap="round";for(let i=0;i<n;i++){const t=Math.random()*1.4-.2,L=U*(.4+Math.random()*(lv?1.3:.6));c.strokeStyle=i%3?col:"#ffffff";c.lineWidth=U*(.02+Math.random()*.035);c.beginPath();c.moveTo(x-q.dd*Math.cos(t)*L*.3,yy-Math.sin(t)*L*.3);c.lineTo(x-q.dd*Math.cos(t)*L,yy-Math.sin(t)*L*.75);c.stroke()}if(lv)kaStar(c,x,yy,U*(.3+Math.random()*.2),"#ffffff")}}
-  if(q.tb>now&&!st){const N=q.w.ty==="fusee"?[[0,1.02,1.35]]:q.w.ty==="puce"?[[-.54,1.3,.85],[.54,1.3,.85]]:[[-.5,1.5,.85],[.5,1.5,.85]];for(const[nx,ny,s]of N){const x=p[0]+nx*U*Math.cos(a)-Math.sin(a)*1.7*U,Y=y-ny*U*1.02+U*.12,B=U*s*(1+Math.sin(now/27+nx)*.13);bsGlow(c,x,Y,B*1.3,"#ff8a2c",.6);for(const[w,h,col]of[[.5,1.15,"#ff5a2c"],[.32,.82,"#ffb52c"],[.16,.45,"#fff6c8"]]){const j=(Math.random()-.5)*B*.12;c.fillStyle=col;c.beginPath();c.moveTo(x-B*w*.48,Y);c.bezierCurveTo(x-B*w,Y+B*h*.45,x-B*w*.3,Y+B*h*.55,x+j,Y+B*h);c.bezierCurveTo(x+B*w*.3,Y+B*h*.55,x+B*w,Y+B*h*.45,x+B*w*.48,Y);c.arc(x,Y,B*w*.48,0,Math.PI,true);c.fill()}}}
+  if((q.tb>now||q.bo)&&!st){const N=q.w.ty==="fusee"?[[0,1.02,1.35]]:q.w.ty==="puce"?[[-.54,1.3,.85],[.54,1.3,.85]]:[[-.5,1.5,.85],[.5,1.5,.85]];for(const[nx,ny,s]of N){const x=p[0]+nx*U*Math.cos(a)-Math.sin(a)*1.7*U,Y=y-ny*U*1.02+U*.12,B=U*s*(1+Math.sin(now/27+nx)*.13);bsGlow(c,x,Y,B*1.3,"#ff8a2c",.6);for(const[w,h,col]of[[.5,1.15,"#ff5a2c"],[.32,.82,"#ffb52c"],[.16,.45,"#fff6c8"]]){const j=(Math.random()-.5)*B*.12;c.fillStyle=col;c.beginPath();c.moveTo(x-B*w*.48,Y);c.bezierCurveTo(x-B*w,Y+B*h*.45,x-B*w*.3,Y+B*h*.55,x+j,Y+B*h);c.bezierCurveTo(x+B*w*.3,Y+B*h*.55,x+B*w,Y+B*h*.45,x+B*w*.48,Y);c.arc(x,Y,B*w*.48,0,Math.PI,true);c.fill()}}}
   if(q.bu>now)kaBubble(c,p[0],y-1.55*U,U*1.95*(1+Math.sin(now/300)*.015));
   kaFx(c,V,p[0],y,U,now,mine)}
 function kaBubble(c,x,y,r){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"#bff3ff0d");g.addColorStop(.7,"#9fe4ff2e");g.addColorStop(.93,"#c9f6ff8c");g.addColorStop(1,"#ffffffcc");bsArc(c,x,y,r,g,"#e8fcff",Math.max(1.2,r*.03));c.lineCap="round";c.globalAlpha=.9;bsArc(c,x,y,r*.76,null,"#ffffff",r*.08,Math.PI*1.08,Math.PI*1.42);c.globalAlpha=.8;bsArc(c,x,y,r*.76,null,"#ffb8e8",r*.05,.4,1.25);c.globalAlpha=1;bsArc(c,x+r*.52,y-r*.5,r*.07,"#ffffff")}
-function kaFx(c,V,x,y,U,now,mine){for(const e of V.fx||[]){if(!!e.me!==!!mine)continue;const u=(now-e.t)/e.d,H=i=>{const v=Math.sin(i*127.1+3)*43758.5;return v-Math.floor(v)};
+function kaFx(c,V,x,y,U,now,mine){for(const e of V.fx||[]){if(!!e.me!==!!mine)continue;const u=(now-e.t)/e.d;if(u<0)continue;const H=i=>{const v=Math.sin(i*127.1+3)*43758.5;return v-Math.floor(v)};
     if(e.k==="choc"){const X=x-e.dir*U*1.1,Y=y-U*1.1,r=U*(.6+u*.5);c.globalAlpha=1-u*u;bsGlow(c,X,Y,U*1.3,"#fff3b0",.9*(1-u));c.globalAlpha=1-u*u;const st=(R,r2,col,s)=>{c.beginPath();for(let i=0;i<20;i++){const a=i*Math.PI/10,q=i%2?r2:R;c.lineTo(X+Math.cos(a)*q,Y+Math.sin(a)*q)}c.closePath();c.fillStyle=col;c.fill();if(s){c.strokeStyle="#0b0f22";c.lineWidth=2.4;c.lineJoin="round";c.stroke()}};st(r,r*.42,"#ffd23f",1);st(r*.55,r*.22,"#ffffff");
       for(let i=0;i<16;i++){const a=H(i)*6.3,d=U*(.6+u*2.2)*(.5+H(i+40));c.fillStyle=["#f0483a","#c9d6dc","#1d2a33","#ffd23f"][i%4];c.fillRect(X+Math.cos(a)*d,Y+Math.sin(a)*d*.8+u*u*U*1.4,3+H(i+9)*5,3+H(i+5)*3)}}
     if(e.k==="pop"||e.k==="nei"||e.k==="cad")for(let i=0;i<18;i++){const a=H(i)*6.3,d=U*(.5+u*1.9)*(.5+H(i+20)*.8);c.globalAlpha=1-u;c.fillStyle=e.k==="cad"?["#ffd23f","#3ec1a6","#ff6b57","#fff4dc"][i%4]:"#f4fbff";if(e.k==="cad")kaStar(c,x+Math.cos(a)*d,y-U*1.6+Math.sin(a)*d*.8,U*.2*(1-u*.5),c.fillStyle);else bsArc(c,x+Math.cos(a)*d,y-U*1.4+Math.sin(a)*d*.8+u*u*U,U*(.05+H(i+3)*.1),"#f4fbff","#8fb6d0",1)}
+    if(e.k==="spl"||e.k==="pou")for(let i=0;i<26;i++){const a=Math.PI*(.08+H(i)*.84),d=U*(.7+u*3)*(.5+H(i+20)*.8);c.globalAlpha=(1-u)*(e.k==="spl"?1:.7);bsArc(c,x+Math.cos(a)*d*.8,y-Math.sin(a)*d+u*u*U*2.4,U*(e.k==="spl"?.1+H(i+3)*.22:.25+H(i+3)*.4)*(e.k==="spl"?1-u*.4:.6+u),e.k==="spl"?["#e8fbff","#9fd8f0","#ffffff"][i%3]:["#e9d9b4","#c9b58c","#fff1e0"][i%3])}
     if(e.k==="bul")for(let i=0;i<9;i++){c.globalAlpha=1;kaBubble(c,x+(H(i)-.5)*U*4.4,y-U*(.3+H(i+7)*2.4+u*1.4),U*(.13+H(i+2)*.14)*(1-u*.6))}c.globalAlpha=1}}
 function kaDraw(cv,Q,L,now,dt){const W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!W)return;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
   const c=cv.getContext("2d"),sc=Math.min(H/375,W/(W>H?600:440)),ox=(W-667*sc)/2,oy=(H-375*sc)/2;Object.assign(L,{sc,ox,oy});c.setTransform(d*sc,0,0,d*sc,ox*d,oy*d);const X0=-ox/sc,X1=(W-ox)/sc,Y0=-oy/sc,Y1=(H-oy)/sc,z=kaZ(),f=L.me,o=L.o;c.imageSmoothingEnabled=true;
   if(L.ph==="vs"){kaVs(c,L,now-L.t0,z,X0,X1,Y0,Y1);return}
   if(L.ph==="end"&&now-L.t0>900){kaScene(c,Q,L,now,{X0,X1,Y0,Y1,z});return}
-  const cu=L.T.at(f.s+14);L.sh+=(Math.max(-230,Math.min(230,-cu*110))-L.sh)*(1-Math.exp(-dt*1.6));const tb=f.tb>now&&!f.st;L.fv=(L.fv||420)+((tb?372:420)-(L.fv||420))*(1-Math.exp(-dt*6));
-  const V={key:Q.key,T:L.T,s:f.s-KA_ZK,f:L.fv,H:3.25,X0,X1,Y0,Y1,sh:L.sh,z,fx:L.fx,smoke:L.ph==="lights",gate:L.ph==="lights"?L.li:f.s<60?4:f.s>KA_LAP*(KA_N-1)+60?5:0};
+  const cu=L.T.at(f.s+14);L.sh+=(Math.max(-230,Math.min(230,-cu*110))-L.sh)*(1-Math.exp(-dt*1.6));const tb=(f.tb>now||f.bo)&&!f.st;L.fv=(L.fv||420)+((tb?372:420)-(L.fv||420))*(1-Math.exp(-dt*6));
+  const V={key:Q.key,T:L.T,s:f.s-KA_CZ,f:L.fv,H:KA_CH,X0,X1,Y0,Y1,sh:L.sh,z,fx:L.fx,smoke:L.ph==="lights",gate:L.ph==="lights"?L.li:f.s<60?4:f.s>KA_LAP*(KA_N-1)+60?5:0};
   // la caméra suit le kart, un peu en retard ; dans un virage elle garde le kart au même endroit
-  L.cam+=((L.ph==="lights"?0:f.l*(X1-X0<500?.92:.72))-L.cam)*(1-Math.exp(-dt*(L.ph==="race"&&now-L.t0<1500?2.5:7)));let sl=0,sx=0;for(let i=1;i<=8;i++){sl+=2*L.T.at(V.s+i)/100;sx+=i<8?sl:sl*(KA_ZK-7)}V.l=L.cam+sx;
+  L.cam+=((L.ph==="lights"?0:Math.max(-4.4,Math.min(4.4,(L.du?L.du.c:f.l)*(X1-X0<500?.92:.72)))+f.yaw*(f.dr?1.3:0))-L.cam)*(1-Math.exp(-dt*(L.ph==="race"&&now-L.t0<1500?2.5:7)));let sl=0,sx=0;for(let i=1;i<=KA_CZ;i++){sl+=2*L.T.at(V.s+i)/100;sx+=sl}V.l=L.cam+sx;
   // celui que je viens de renverser reste un instant à côté de moi, le temps de voir sa cabriole
-  const it=[],add=(z,d)=>{if(z>1.6&&z<95)it.push({z,d})},ho=o.st&&o.st.k==="flip"&&o.mine&&now-o.mine<1000?Math.min(1,(1000-(now-o.mine))/300):0,zo=o.s-V.s+ho*Math.max(0,f.s+.9-o.s),lo=o.l+(ho?o.st.dir*ho*Math.max(0,2.9-o.st.dir*(o.l-f.l)):0),shk=now-(L.shk||0)<160?Math.sin(now)*2:0;c.save();c.translate(shk,shk*.6);
-  add(KA_ZK-.01,()=>kaKartAt(c,V,f,f.l,KA_ZK,now,{mine:1}));if(L.seenO||L.ph==="lights")add(zo,()=>kaKartAt(c,V,o,lo,zo,now));
+  const it=[],add=(z,d)=>{if(z>1.6&&z<95)it.push({z,d})},ho=o.st&&o.st.k==="out"&&o.mine&&now-o.mine<1300?Math.min(1,(1300-(now-o.mine))/300):0,zo=o.s-V.s+ho*Math.max(0,f.s+.9-o.s),lo=o.st&&o.st.k==="out"?kaOutAt(o.st,now-o.st.t0,Q.key).l:o.l,far=(q,l)=>q.st&&q.st.k==="out"&&Math.abs(l)>6?(kaSea(Q.key,q.st.dir)?2.4:-5):0,shk=now-(L.shk||0)<160?Math.sin(now)*2:0;c.save();c.translate(shk+(L.du?Math.sin(now/23)*.9:0),shk*.6);
+  // au sol : accélérateurs et traces de pneus
+  V.floor=(poly,at,zn)=>{const lp=Math.floor(V.s/KA_LAP),al=.65+.3*Math.sin(now/140);for(const b of[lp,lp+1])for(const[s,l]of KA_PAD){const z=b*KA_LAP+s-V.s;if(z<-4||z>85||b*KA_LAP+s>KA_END)continue;const Z=v=>Math.max(zn,z+v);if(Z(3.4)<=zn)continue;poly([at(l-1.25,0,Z(0)),at(l+1.25,0,Z(0)),at(l+1.25,0,Z(3.4)),at(l-1.25,0,Z(3.4))],"#1b1236",.8);
+      for(let i=0;i<3;i++){const y=.25+i*1.05;if(z+y<=zn)continue;poly([at(l-1.05,0,z+y),at(l,0,z+y+.75),at(l+1.05,0,z+y),at(l+1.05,0,z+y+.45),at(l,0,z+y+1.2),at(l-1.05,0,z+y+.45)],["#ff8a2c","#ffb52c","#ffe07a"][i],al)}}
+    for(const q of[f,o])if(q.sk)for(let i=1;i<q.sk.length;i++){const a=q.sk[i-1],b=q.sk[i],z0=a[0]-V.s,z1=b[0]-V.s;if(z0<=zn||z1-z0>1.6||z1<=z0||z1>80)continue;for(const e of[-.95,.95])poly([at(a[1]+e-.17,0,z0),at(a[1]+e+.17,0,z0),at(b[1]+e+.17,0,z1),at(b[1]+e-.17,0,z1)],"#0b0618",.42*Math.min(1,i/10))}};
+  add(KA_CZ-.01+far(f,f.l),()=>kaKartAt(c,V,f,f.l,KA_CZ,now,{mine:1}));if(L.seenO||L.ph==="lights")add(zo+far(o,lo),()=>kaKartAt(c,V,o,lo,zo,now));
   const lp=Math.floor(V.s/KA_LAP);for(const b of[lp,lp+1])KA_ROWS.forEach((r,i)=>{const zz=b*KA_LAP+r-V.s;if(b*KA_LAP+r<KA_END)add(zz,()=>KA_GL.forEach((l,j)=>{const g=now-(L.got[i*3+j]||-9e9);if(g<4000)return;const p=V.at(l,0,zz),U=V.k(zz),up=Math.sin(now/260+j)*.1*U,m=kaObjIm("cadeau"+(j%2),z,2),q=Math.min(1,(g-4000)/250);kaShadow(c,p[0],p[1],.95*U,.3*U,.5);bsGlow(c,p[0],p[1]-U-up,U*1.7,"#fff3b0",.6);c.save();c.translate(p[0],p[1]-up);c.scale(q*U*KA_ZK/420,q*U*KA_ZK/420);KAA.put(c,m);c.restore();kaStar(c,p[0]+U*.75,p[1]-U*1.8-up,U*(.14+.08*Math.sin(now/130+j)),"#fffdf0")}))});
   for(const b of L.ob){const zz=kaObS(b,now)-V.s;add(zz,()=>{const p=V.at(b.l,0,zz),U=V.k(zz);kaShadow(c,p[0],p[1],.95*U,.3*U,.5);if(b.v)for(let i=1;i<8;i++){const q=V.at(b.l,0,Math.max(2,zz-Math.sign(b.v)*i*.5));c.globalAlpha=.5-i*.06;c.fillStyle="#f4fbff";c.beginPath();c.ellipse(q[0],q[1],U*.34,U*.09,0,0,7);c.fill()}c.globalAlpha=1;c.save();c.translate(p[0],p[1]);const k=U*KA_ZK/420;if(b.v){c.translate(0,-.62*U);c.rotate(now/90*Math.sign(b.v));c.translate(0,.62*U)}c.scale(k,k);KAA.put(c,kaObjIm(b.k,z,2));c.restore()})}
+  // étincelles entre les deux karts pendant le duel
+  if(L.du)add(KA_CZ-.6,()=>{const u=L.du,p=V.at(u.c,.55,KA_CZ-.4),U=V.k(KA_CZ),h=Math.min(1,.5+Math.abs(u.f||0)*.5);bsGlow(c,p[0],p[1],U*1.5*h,"#ffd98a",.8);c.lineCap="round";for(let i=0;i<18;i++){const a=Math.PI*(.1+Math.random()*.8),r=U*(.3+Math.random()*1.5*h);c.strokeStyle=["#fff6c8","#ffb52c","#ff7a3c"][i%3];c.lineWidth=U*(.03+Math.random()*.05);c.beginPath();c.moveTo(p[0]+Math.cos(a)*r*.35,p[1]-Math.sin(a)*r*.35);c.lineTo(p[0]+Math.cos(a)*r,p[1]-Math.sin(a)*r);c.stroke()}kaStar(c,p[0],p[1],U*(.45+Math.random()*.3),"#ffffff")});
   kaWorld(c,V,it);c.restore();
-  const cx=333.5,cy=165;if(tb||f.v>36){c.fillStyle="#fff6dc";const n=44,al=tb?.45:.2;for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,r=215*(1+Math.random()*.5),w=.004+Math.random()*.009,e=620;c.globalAlpha=al*Math.random();c.beginPath();c.moveTo(cx+Math.cos(a)*r*1.25,cy+Math.sin(a)*r*.75);c.lineTo(cx+Math.cos(a-w)*e,cy+Math.sin(a-w)*e);c.lineTo(cx+Math.cos(a+w)*e,cy+Math.sin(a+w)*e);c.fill()}c.globalAlpha=1}
+  const cx=333.5,cy=165;if(tb||L.asp>.5||f.v>36){c.fillStyle="#fff6dc";const n=44,al=tb?.45:.2;for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,r=215*(1+Math.random()*.5),w=.004+Math.random()*.009,e=620;c.globalAlpha=al*Math.random();c.beginPath();c.moveTo(cx+Math.cos(a)*r*1.25,cy+Math.sin(a)*r*.75);c.lineTo(cx+Math.cos(a-w)*e,cy+Math.sin(a-w)*e);c.lineTo(cx+Math.cos(a+w)*e,cy+Math.sin(a+w)*e);c.fill()}c.globalAlpha=1}
   if(Q.key==="neige")kaSnow(c,X0,X1,Y0,Y1,now,f.v);
   const vg=(y,h,a,b)=>{const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,"#0a0a24"+a);g.addColorStop(1,"#0a0a24"+b);c.fillStyle=g;c.fillRect(X0,y,X1-X0,h)};vg(Y0,96,"8c","00");vg(Y1-85,85,"00","70");
   // confettis sur l'écran : ils tombent, puis s'effacent
   const ce=now-L.conf;if(L.conf&&ce<4200){const al=Math.min(1,ce/120)*Math.min(1,(4200-ce)/900),N=270;for(let i=0;i<N;i++){const h=((i*7919)%1009)/1009,g=((i*104729)%997)/997,x=X0+h*(X1-X0)+Math.sin(now/400+i)*8,Y=Y0+((g*1.1+ce/9000*(.5+h))%1.1)*(Y1-Y0);if(Math.hypot((x-585)/50,(Y-292)/50)<1||Math.hypot((x-84)/50,(Y-296)/50)<1)continue;c.save();c.translate(x,Y);c.rotate(i+now/500*(i%2?1:-1));c.globalAlpha=al;c.fillStyle=["#ffd23f","#ff6b57","#3ec1a6","#6fb1ff","#fff4dc","#ff9fc6"][i%6];c.fillRect(-7,-9,9+g*7,11+h*8);c.restore()}c.globalAlpha=1}else L.conf=0;
   kaHud(c,Q,L,X0,X1,Y0,Y1,now,z)}
 const kaSnow=(c,X0,X1,Y0,Y1,now,v)=>{c.fillStyle="#ffffff";for(let i=0;i<60;i++){const h=((i*7919)%1009)/1009,g=((i*104729)%997)/997,q=1+h*2.2,x=X0+((g+Math.sin(now/1500+i)*.02)*(X1-X0)),y=Y0+((h*7+now/9000*q*(1+v/40))%1)*(Y1-Y0);c.globalAlpha=.4+g*.5;c.beginPath();c.arc(x,y,q*.9,0,7);c.fill()}c.globalAlpha=1};
+const kaBolt=(c,x,y,k,col)=>{c.fillStyle=col;c.beginPath();[[3,-16],[-10,3],[-1,3],[-3,16],[10,-4],[1,-4]].forEach(([a,b],i)=>c[i?"lineTo":"moveTo"](x+a*k,y+b*k));c.closePath();c.fill()};
 function kaHud(c,Q,L,X0,X1,Y0,Y1,now,z){const f=L.me,o=L.o,a=Math.max(0,Math.min(1,f.s/KA_END)),b=Math.max(0,Math.min(1,o.s/KA_END));
   if(L.ph==="lights"){KAA.put(c,KAA.prets(z),333.5,176);return}
   const wd=Math.min(275,X1-X0-190),x0=333.5-wd/2,y=Y0+30,X=t=>x0+wd*t,rr=(x,y,w,h,col,al=1)=>{c.globalAlpha=al;c.strokeStyle=col;c.lineCap="round";c.lineWidth=h;c.beginPath();c.moveTo(x+h/2,y+h/2);c.lineTo(Math.max(x+h/2+.1,x+w-h/2),y+h/2);c.stroke();c.globalAlpha=1};
@@ -4250,6 +4300,8 @@ function kaHud(c,Q,L,X0,X1,Y0,Y1,now,z){const f=L.me,o=L.o,a=Math.max(0,Math.min
   if(Q.fin[me.id]!=null)return;
   const S=L.stS,bx=S?S.wx:X0+84,by=S?S.wy:Y1-79,dx=S?S.dx:L.steer*30;c.lineCap=c.lineJoin="round";bsArc(c,bx,by,42,"#0b1a2a47","#ffffff99",2.4);c.strokeStyle="#ffffffb3";c.lineWidth=2.2;c.beginPath();for(const e of[-1,1]){c.moveTo(bx+e*25,by-5);c.lineTo(bx+e*30,by);c.lineTo(bx+e*25,by+5)}c.stroke();bsArc(c,bx+Math.max(-30,Math.min(30,dx)),by,21,"#ffffff6b","#ffffff",2.4);
   const hx=X1-82,hy=Y1-83,I=L.itS,k=L.it;if(k)bsGlow(c,hx,hy,74,"#ffd23f",.45);bsArc(c,hx,hy,39,"#0f3d3ed1",k?"#ffd23f":"#ffffff73",3);if(k){if(k==="bulle")kaBubble(c,hx,hy,24);else KAA.put(c,kaObjIm(k,z,3,1),hx,hy);if(["boule","savon"].includes(k)){c.strokeStyle="#ffffff";c.lineWidth=3.4;c.beginPath();c.moveTo(hx-8,hy-49);c.lineTo(hx,hy-57);c.lineTo(hx+8,hy-49);c.moveTo(hx-8,hy+49);c.lineTo(hx,hy+57);c.lineTo(hx+8,hy+49);c.stroke()}}
+  // bouton turbo : l'anneau montre la réserve
+  const[tx,ty]=[X1-176,Y1-58],go=L.en>.12;if(f.bo||L.en>=1)bsGlow(c,tx,ty,56,"#ff8a2c",.55);bsArc(c,tx,ty,30,f.bo?"#ff6b57":"#0f3d3ed1","#ffffff40",5);if(L.en>.01)bsArc(c,tx,ty,30,null,L.en>=1?"#ffd23f":"#ff9a2c",5,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(.9999,L.en));kaBolt(c,tx,ty,1,go?"#ffd23f":"#ffffff66");
   if(I)bsArc(c,I.wx+I.dx,I.wy+I.dy,19,"#ffffff6b","#ffffff",2.4)}
 // présentation : un kart de chaque côté
 function kaVs(c,L,el,z,X0,X1,Y0,Y1){const u=1-Math.pow(1-Math.min(1,el/420),3),d=(1-u)*420,T=400,Bt=268,sl=y=>T+(Bt-T)*y/375,k=Math.max(1,(Y1-Y0)/375);
@@ -4272,21 +4324,22 @@ function kaPreviews(){const Q=G&&G.ka;if(!Q||Q.go||G.screen!=="ka")return;const 
   else{const w=my(Q.kart[me.id]);document.querySelectorAll("canvas.kaoc").forEach(cv=>{const k=cv.dataset.k,im=k==="bulle"?null:kaObjIm(k,kaZ(),1,1),go=()=>{const c=fit(cv,60,60);if(!c)return;bsGlow(c,30,30,30,"#ffd23f",.25);if(im)KAA.put(c,im,30,30,.84);else kaBubble(c,30,30,20)};go();if(im&&!im.c)im.p.then(go)});
     document.querySelectorAll("canvas.kagc").forEach(cv=>{const k=cv.dataset.k,im=k==="deraper"?kaPose(w,"y3",Q.key,kaZ(),0):k==="lancer"?kaObjIm("boule",kaZ(),0,1):null,go=()=>{const c=fit(cv,106,92);if(!c)return;c.lineCap=c.lineJoin="round";
       if(k==="tourner"){bsArc(c,53,46,40,"#0b1a2a47","#ffffff99",2.4);c.strokeStyle="#ffffffb3";c.lineWidth=2.2;c.beginPath();for(const e of[-1,1]){c.moveTo(53+e*24,41);c.lineTo(53+e*29,46);c.lineTo(53+e*24,51)}c.stroke();bsArc(c,69,46,20,"#ffffff6b","#ffffff",2.4)}
+      if(k==="turbo"){bsGlow(c,53,46,46,"#ff8a2c",.45);bsArc(c,53,46,27,"#0f3d3e","#ffffff40",5);bsArc(c,53,46,27,null,"#ffd23f",5,-Math.PI/2,Math.PI);kaBolt(c,53,46,1,"#ffd23f")}
       if(k==="deraper"){c.save();c.translate(46,72);c.scale(-.37,.37);KAA.put(c,im);c.restore();bsGlow(c,78,72,24,"#5fc4ff",.8);for(let i=0;i<14;i++){const a=(i*.37)%1.1-.1,l=12+(i*17)%24;c.strokeStyle=i%3?"#5fc4ff":"#ffffff";c.lineWidth=1.5;c.beginPath();c.moveTo(76+Math.cos(a)*5,73-Math.sin(a)*5);c.lineTo(76+Math.cos(a)*l,73-Math.sin(a)*l*.7);c.stroke()}kaStar(c,76,73,8,"#ffffff")}
       if(k==="lancer"){bsArc(c,53,46,25,"#0f3d3e","#ffd23f",2.5);KAA.put(c,im,53,46,.64);c.strokeStyle="#ffffff";c.lineWidth=3;c.beginPath();for(const e of[-1,1]){c.moveTo(45.5,46+e*34);c.lineTo(53,46+e*41);c.lineTo(60.5,46+e*34)}c.stroke()}};go();if(im&&!im.c)im.p.then(go)});
     KAA.SP.z=old;if(local.kaPre!==Q.id&&G.players.every(p=>Q.kart[p])){local.kaPre=Q.id;kaPrep(Q)}}}
 // --- gestes : pouce gauche pour tourner, pouce droit pour lancer ---
 (()=>{const cur=()=>{const Q=G&&G.ka;return Q&&Q.go&&!Q.done&&G.screen==="ka"&&local.ka&&local.ka.id===Q.id?[Q,local.ka]:[]},pt=(L,e)=>{const b=$("kac").getBoundingClientRect();return[(e.clientX-b.left-L.ox)/L.sc,(e.clientY-b.top-L.oy)/L.sc]};
-  document.addEventListener("pointerdown",e=>{if(e.target.id!=="kac")return;e.preventDefault();audio();const[Q,L]=cur();if(!Q||!L.sc)return;try{e.target.setPointerCapture(e.pointerId)}catch(x){}const p=pt(L,e),k=p[0]<333.5?"stS":"itS";if(L[k])return;L[k]={id:e.pointerId,wx:p[0],wy:p[1],dx:0,dy:0}});
-  document.addEventListener("pointermove",e=>{const[Q,L]=cur();if(!Q||!L.sc||!$("kac"))return;const p=pt(L,e);if(L.stS&&L.stS.id===e.pointerId){L.stS.dx=Math.max(-40,Math.min(40,p[0]-L.stS.wx));return}
+  document.addEventListener("pointerdown",e=>{if(e.target.id!=="kac")return;e.preventDefault();audio();const[Q,L]=cur();if(!Q||!L.sc)return;try{e.target.setPointerCapture(e.pointerId)}catch(x){}const p=pt(L,e),X=(e.target.clientWidth-L.ox)/L.sc,Y=(e.target.clientHeight-L.oy)/L.sc;if(L.btS==null&&Math.hypot(p[0]-X+176,p[1]-Y+58)<44){L.btS=e.pointerId;return}const k=p[0]<333.5?"stS":"itS";if(L[k])return;L[k]={id:e.pointerId,wx:p[0],wy:p[1],dx:0,dy:0}});
+  document.addEventListener("pointermove",e=>{const[Q,L]=cur();if(!Q||!L.sc||!$("kac"))return;const p=pt(L,e);if(L.stS&&L.stS.id===e.pointerId){const S=L.stS;S.dx=p[0]-S.wx;/* le socle suit le pouce : changer de sens répond tout de suite */if(Math.abs(S.dx)>36){S.wx=p[0]-Math.sign(S.dx)*36;S.dx=Math.sign(S.dx)*36}return}
     const s=L.itS;if(s&&s.id===e.pointerId){s.dx=Math.max(-30,Math.min(30,p[0]-s.wx));s.dy=Math.max(-60,Math.min(60,p[1]-s.wy));if(!s.done&&Math.abs(s.dy)>26){s.done=1;kaUse(Q,L,s.dy<0?1:-1,performance.now())}}});
-  const up=e=>{const L=local.ka;if(!L)return;if(L.stS&&L.stS.id===e.pointerId)L.stS=null;if(L.itS&&L.itS.id===e.pointerId){const s=L.itS,[Q]=cur();L.itS=null;if(Q&&!s.done&&e.type!=="pointercancel")kaUse(Q,L,0,performance.now())}};
+  const up=e=>{const L=local.ka;if(!L)return;if(L.btS===e.pointerId)L.btS=null;if(L.stS&&L.stS.id===e.pointerId)L.stS=null;if(L.itS&&L.itS.id===e.pointerId){const s=L.itS,[Q]=cur();L.itS=null;if(Q&&!s.done&&e.type!=="pointercancel")kaUse(Q,L,0,performance.now())}};
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);document.addEventListener("touchmove",e=>{if(e.target.id==="kac")e.preventDefault()},{passive:false});
-  // clavier : flèches gauche et droite pour tourner, haut et bas pour lancer
-  const KEY={ArrowLeft:"l",ArrowRight:"r"},US={ArrowUp:1,ArrowDown:-1," ":0};
+  // clavier : flèches gauche et droite pour tourner, haut et bas pour lancer, Maj pour le turbo
+  const KEY={ArrowLeft:"l",ArrowRight:"r",Shift:"t"},US={ArrowUp:1,ArrowDown:-1," ":0};
   document.addEventListener("keydown",e=>{const[Q,L]=cur();if(!Q)return;if(KEY[e.key]){e.preventDefault();L.keys[KEY[e.key]]=1}if(e.key in US){e.preventDefault();if(!e.repeat)kaUse(Q,L,US[e.key],performance.now())}});
   document.addEventListener("keyup",e=>{const L=local.ka;if(L&&KEY[e.key])L.keys[KEY[e.key]]=0});
-  addEventListener("blur",()=>{const L=local.ka;if(L){L.keys={};L.stS=L.itS=null}});addEventListener("resize",()=>requestAnimationFrame(kaPreviews))})();
+  addEventListener("blur",()=>{const L=local.ka;if(L){L.keys={};L.stS=L.itS=L.btS=null}});addEventListener("resize",()=>requestAnimationFrame(kaPreviews))})();
 Object.entries(XG).forEach(([k,g])=>{GAMES[k]=g.title;GAME_TITLES[k]=g.title;HDR_TITLES[k]=g.hdr||g.title;SCREEN_NAMES[k]=g.sname;if(g.ff)FF_GAMES.push(k);GAME_LIST.push([k,g.icon,g.sub,g.col])});
 MENU[0].sub=`${GAME_LIST.length} jeux à deux`;
 const rowBtn=(a,v,icn,l,sub,dis,bg)=>`<button class="rowi" data-a="${a}" data-v="${esc(v)}" ${dis?"disabled":""}><span class="ico${bg?" col":""}"${bg?` style="background:${bg}"`:""}>${ic(icn)}</span><span><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="end-r">${ic("next","s")}</span></button>`;
@@ -4635,7 +4688,7 @@ $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=cu
 $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v)return;const n=curEdit();(n.c=n.c||[]).push({l:v.slice(0,40)});$("newopt").value="";list()};
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-27.14";let updShown=false;
+const APP_V="2026-12-27.15";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
