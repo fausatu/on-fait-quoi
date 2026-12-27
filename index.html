@@ -291,9 +291,9 @@ body.arplay[data-s=ar] #top{display:none}body.arplay[data-s=ar] #reacts{right:ca
 .artt{position:absolute;left:0;right:0;top:calc(50px + env(safe-area-inset-top));text-align:center;pointer-events:none;text-shadow:0 2px 8px #0008}.artt h2{color:var(--color-primary);font-size:26px;line-height:31px;margin:0}.artt h2.big{font-size:40px;line-height:44px;margin-top:-14px}.artt h2.bad{color:var(--color-danger)}.artt p{margin:3px 0 0;font-size:14px;color:var(--color-text)}
 .arpick{font-size:18px;margin:0 0 var(--space-3)}.arcards{flex:1;display:flex;flex-direction:column;gap:var(--space-3);min-height:0}.arcards button{flex:1;max-height:164px;min-height:0;display:flex;align-items:center;gap:var(--space-4);justify-content:flex-start;padding:0 var(--space-3);border-radius:var(--radius-xl);background:var(--color-surface);color:var(--color-text);text-align:left}.arcards .arpv{width:150px;height:96px;flex:none;border-radius:12px}.arcards b{display:block;font-size:16px}.arcards small{display:block;font-size:13px;color:var(--color-text-muted);margin-top:var(--space-1);font-weight:400}
 .arcard{height:min(200px,30svh);flex:none;border-radius:var(--radius-lg);overflow:hidden}.arcard .arpv{display:block;width:100%;height:100%}
-.arpre{flex:1;display:flex;flex-direction:column;min-height:0}
+.arpre{flex:1;display:flex;flex-direction:column;gap:var(--space-3);min-height:0}
 @media (orientation:landscape) and (max-height:500px){.arcards{flex-direction:row}.arcards button{flex-direction:column;justify-content:center;gap:var(--space-2);max-height:none;padding:var(--space-3);text-align:center}.arcards .arpv{width:100%;height:110px}
-.arpre{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:var(--space-3) var(--space-5);align-items:center}.arpre .arcard{height:170px}.arpre .label,.arpre .crrot,.arpre .spacer{display:none}.arpre .pcrules{margin:0}.arpre .go{grid-column:1/3}}
+.arpre{display:grid;grid-template-columns:4fr 5fr;grid-template-rows:1fr auto;gap:var(--space-3) var(--space-5);align-items:center}.arpre .arcard{height:170px}.arpre .label,.arpre .crrot,.arpre .spacer{display:none}.arpre .pcrules{margin:0;font-size:13px;gap:5px}.arpre .pcrules li{line-height:16px;margin:0}.arpre .go{grid-column:1/3}}
 body.bsplay[data-s=bs] #top{display:none}body.bsplay[data-s=bs] #reacts{right:calc(50% - 150px);bottom:calc(var(--space-2) + env(safe-area-inset-bottom))}body.bsplay[data-s=bs] .wrap{max-width:none;padding:0;gap:0;min-height:100svh}
 .bsbox{background:#071d21}.cabox .bsly{inset:auto;left:0;top:0;width:auto;height:auto;pointer-events:none;will-change:transform;visibility:hidden}.bsbox .carot{top:23%}.bsbox .artt{top:calc(56px + env(safe-area-inset-top))}.arcards.bspw button{max-height:120px}.bspv{width:150px;height:96px;flex:none;border-radius:12px;object-fit:cover}
 .bspre{flex:1;display:flex;flex-direction:column;gap:var(--space-4);min-height:0}.bsmv{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:var(--space-2-5);min-height:0;max-height:440px}.bsmv div{position:relative;border-radius:var(--radius-lg);background:linear-gradient(#1b6265,#0c3134);overflow:hidden;min-height:0}.bsmv b{position:absolute;left:12px;top:10px;font-size:14px;z-index:1}.bsmv canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -2541,6 +2541,9 @@ const AR_T=44,AR_H=32,AR_Z=45,AR_K=.72,AR_V=150,AR_BV=640,AR_CD=480,AR_LIVES=3,A
 const AR_CO=[10,12,9],AR_RO=[5,6,5],arCx=i=>1+i+AR_CO.slice(0,i).reduce((a,b)=>a+b,0),arRy=j=>1+j+AR_RO.slice(0,j).reduce((a,b)=>a+b,0),AR_MW=35,AR_MH=20;
 const arRoom=r=>({x:arCx(r%3)*AR_T,y:arRy(r/3|0)*AR_T,w:AR_CO[r%3]*AR_T,h:AR_RO[r/3|0]*AR_T});
 // arènes : sol, murs, portes v = [colonne de gauche, rangée, décalage] et h = [colonne, rangée du haut, décalage] (8 portes : un seul chemin entre deux pièces), objets par pièce (carreaux, y = base)
+// se transformer : petits objets de chaque arène, [demi-largeur, hauteur, échelle sur le bouton, pied sur le bouton] ; 15 s au plus, puis 10 s d'attente
+const AR_OBT=15000,AR_OBC=10000,AR_OBS={entrepot:["crate","barrel","pile"],jardin:["bush","tree","pot"],manoir:["pot","armor","table"]};
+const AR_OD={crate:[20,54,.62,17],barrel:[17,47,.68,16],pile:[42,86,.4,14],bush:[30,44,.62,13],tree:[46,106,.34,18],pot:[23,60,.6,18],armor:[15,88,.5,22],table:[42,70,.5,18]};
 const AR_TH={
   entrepot:{n:"L'entrepôt",info:"Des caisses partout",top:"#2f7175",edge:"#58a39f",front:["#1f585b","#174649"],fl:["#5c8480","#547c7c","#638a80"],
     v:[[0,1,1],[1,1,2],[1,0,2],[0,2,2]],h:[[0,0,6],[2,0,5],[1,1,3],[2,1,6]],
@@ -2562,16 +2565,16 @@ const AR_FP={container:[75,44],crate:[20,22],pile:[43,26],barrel:[16,12],hedge:[
 const arRnd=s=>{s=(Math.floor(s)*7919)%2147483646+1;return()=>(s=(s*16807)%2147483647)/2147483647};
 // plan d'une arène : murs, obstacles, distances entre pièces (en portes)
 const AR_MAPS={};
-function arMap(k){if(AR_MAPS[k])return AR_MAPS[k];const A=AR_TH[k],T=AR_T,wall=Array.from({length:AR_MH},()=>Array(AR_MW).fill(1)),sol=[],items=[];
+function arMap(k){if(AR_MAPS[k])return AR_MAPS[k];const A=AR_TH[k],T=AR_T,wall=Array.from({length:AR_MH},()=>Array(AR_MW).fill(1)),sol=[],items=[],obs=[];
   for(let r=0;r<9;r++){const i=r%3,j=r/3|0;for(let y=0;y<AR_RO[j];y++)for(let x=0;x<AR_CO[i];x++)wall[arRy(j)+y][arCx(i)+x]=0}
   const adj=Array.from({length:9},()=>[]),lk=(a,b)=>{adj[a].push(b);adj[b].push(a)};
   for(const[i,j,o]of A.v){lk(j*3+i,j*3+i+1);for(let q=0;q<2;q++)wall[arRy(j)+o+q][arCx(i+1)-1]=0}
   for(const[i,j,o]of A.h){lk(j*3+i,j*3+3+i);for(let q=0;q<2;q++)wall[arRy(j+1)-1][arCx(i)+o+q]=0}
-  A.ob.forEach((l,r)=>{const R=arRoom(r);l.forEach(q=>{const x=R.x+q[1]*T,y=R.y+q[2]*T,f=AR_FP[q[0]];sol.push({r,x0:x-f[0],x1:x+f[0],y0:y-f[1],y1:y,low:!!f[2]});items.push({y,x0:x-80,x1:x+80,y0:y-112,y1:y+6,d:()=>AR_O[q[0]](x,y,...q.slice(3))})})});
+  A.ob.forEach((l,r)=>{const R=arRoom(r);l.forEach(q=>{const x=R.x+q[1]*T,y=R.y+q[2]*T,f=AR_FP[q[0]];sol.push({r,x0:x-f[0],x1:x+f[0],y0:y-f[1],y1:y,low:!!f[2]});if(AR_OBS[k].includes(q[0]))obs.push({r,x,y,t:q[0],a:q.slice(3)});items.push({y,x0:x-80,x1:x+80,y0:y-112,y1:y+6,d:()=>AR_O[q[0]](x,y,...q.slice(3))})})});
   for(let y=0;y<AR_MH;y++)items.push({y:(y+1)*T-1,x0:0,x1:AR_MW*T,y0:y*T-AR_H,y1:(y+1)*T,d:()=>arWall(A,wall,y)});
   items.sort((a,b)=>a.y-b.y);
   const dist=adj.map((_,s)=>{const d=Array(9).fill(9);d[s]=0;const q=[s];while(q.length){const a=q.shift();for(const b of adj[a])if(d[b]===9){d[b]=d[a]+1;q.push(b)}}return d});
-  return AR_MAPS[k]={wall,sol,items,dist}}
+  return AR_MAPS[k]={wall,sol,items,dist,obs}}
 const arWallAt=(M,x,y)=>{const r=M.wall[Math.floor(y/AR_T)];return!r||r[Math.floor(x/AR_T)]!==0};
 function arRoomAt(x,y){for(let r=0;r<9;r++){const R=arRoom(r);if(x>=R.x&&x<R.x+R.w&&y>=R.y&&y<R.y+R.h)return r}return-1}
 // les pieds peuvent-ils être là ? (le mur du bas cache le bord du sol : on s'arrête avant)
@@ -2580,6 +2583,11 @@ const arFree=(M,x,y)=>{for(const dx of[-11,11])for(const dy of[-8,2,AR_H-4])if(a
 function arCut(s,x,y,X,Y){let a=0,b=1;for(const[p,d,lo,hi]of[[x,X-x,s.x0,s.x1],[y,Y-y,s.y0,s.y1]]){if(Math.abs(d)<1e-6){if(p<=lo||p>=hi)return false;continue}let t=(lo-p)/d,u=(hi-p)/d;if(t>u)[t,u]=[u,t];a=Math.max(a,t);b=Math.min(b,u);if(a>=b)return false}return true}
 const arSees=(M,a,b)=>a.r===b.r&&!M.sol.some(s=>!s.low&&s.r===a.r&&arCut(s,a.x,a.y,b.x,b.y));
 const arStop=(M,x,y)=>arWallAt(M,x,y)||M.sol.some(s=>!s.low&&x>s.x0&&x<s.x1&&y>s.y0&&y<s.y1);
+// l'objet que je deviendrais : le plus proche dans ma pièce, sinon le premier de l'arène (numéro dans M.obs)
+function arNear(M,p){let b=0,d=1e9;M.obs.forEach((o,i)=>{const e=o.r===p.r?Math.hypot(o.x-p.x,o.y-p.y):1e6;if(e<d){d=e;b=i}});return b}
+// place au sol d'un joueur transformé
+const arObSol=(M,q)=>{const f=AR_FP[M.obs[q.ob].t];return{r:q.r,x0:q.x-f[0],x1:q.x+f[0],y0:q.y-f[1],y1:q.y,low:!!f[2]}};
+const arIsOb=(M,q)=>!!M.obs[q.ob??-1];
 function arSpot(M,r,rnd){const R=arRoom(r);for(let i=0;i<200;i++){const x=R.x+30+rnd()*(R.w-60),y=R.y+30+rnd()*(R.h-70);if(arFree(M,x,y)&&!M.sol.some(s=>x+22>s.x0&&x-22<s.x1&&y+14>s.y0&&y-16<s.y1))return{x,y,r}}return{x:R.x+R.w/2,y:R.y+R.h/2,r}}
 // départ : deux pièces tirées au hasard, éloignées d'au moins 3 portes (même tirage sur les deux téléphones)
 function arStartSpots(Q){const M=arMap(Q.key),rnd=arRnd(crHash(Q.id)%1e6+3),c=[];for(let a=0;a<9;a++)for(let b=0;b<9;b++)if(M.dist[a][b]>=3)c.push([a,b]);for(let i=0;i<5;i++)rnd();const p=c[Math.floor(rnd()*c.length)];return p.map(r=>arSpot(M,r,rnd))}
@@ -2605,13 +2613,13 @@ XG.ar={title:"Duel dans le noir",short:"Duel dans le noir",sname:"le duel dans l
     if(Q.done&&local.arEnd===Q.id){const w=Q.winner===me.id,n=esc(name(o));return endView(Q.winner,endPts("ar",Q.winner),"ar",Q.last&&Q.last.head?(w?"Headshot !":`Headshot de ${n}`):w?`${n} a été touché 3 fois`:"Tu as été touché 3 fois")}
     if(!Q.go){const rdy=Q.ready[me.id];requestAnimationFrame(arPreviews);
       return`<div class="arpre"><div class="arcard"><canvas class="arpv" data-k="${Q.key}" data-big="1" aria-hidden="true"></canvas></div><p class="label">En bref</p>
-        <ul class="pcrules"><li>On se voit seulement dans la même pièce</li><li>Caché derrière un objet, on ne te voit pas</li><li>Pouce gauche : marcher</li><li>Pouce droit : viser, lâcher pour tirer</li><li>La carte dit si l'autre est loin ou proche</li><li>3 touches ou 1 headshot : gagné</li></ul>
+        <ul class="pcrules"><li>On se voit seulement dans la même pièce</li><li>Caché derrière un objet, on ne te voit pas</li><li>Bouton objet : transformé, tu ne tires plus</li><li>Pouce gauche : marcher</li><li>Pouce droit : viser, lâcher pour tirer</li><li>La carte dit si l'autre est loin ou proche</li><li>3 touches ou 1 headshot : gagné</li></ul>
         <p class="crrot"><svg viewBox="0 0 28 28" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="10" height="18" rx="2.5" transform="rotate(-30 14 12)"/><path d="M4 20a11 11 0 0 0 9 5"/><path d="m11 23 2 2-2.5 1.5"/></svg>Tourne ton téléphone pour jouer</p>
         <div class="spacer"></div>
         <button class="go penok" data-a="ar:ready" ${rdy?"disabled":""}>${rdy?"En attente de "+esc(name(o))+"…":"C'est parti"}</button></div>`}
     document.body.classList.add("arplay");requestAnimationFrame(arStart);
     const hearts=id=>Array.from({length:AR_LIVES},(_,i)=>`<svg class="hrt${(id===me.id?i:AR_LIVES-1-i)<arLives(Q,id)?" on":""}" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5 2.2 8.6A3.6 3.6 0 0 1 8 3.6a3.6 3.6 0 0 1 5.8 5Z"/></svg>`).join("");
-    return`<div class="cabox arbox"><canvas id="arc" aria-label="L'arène : pouce gauche pour marcher, pouce droit pour viser, lâche pour tirer"></canvas>
+    return`<div class="cabox arbox"><canvas id="arc" aria-label="L'arène : pouce gauche pour marcher, pouce droit pour viser, lâche pour tirer, bouton objet pour te transformer"></canvas>
       <div class="catop"><button class="ib" data-a="home" aria-label="Retour">${ic("back")}</button>
         <span class="cahp" aria-label="Tes vies : ${arLives(Q,me.id)}">${avEl(me.id)}${hearts(me.id)}</span>
         <span id="armap" class="armap">${local.arPill||""}</span>
@@ -2623,37 +2631,42 @@ function arStart(){if(!arRaf){arLast=performance.now();arRaf=requestAnimationFra
 function arL(Q){if(local.ar&&local.ar.id===Q.id)return local.ar;const s=arStartSpots(Q),i=Math.max(0,G.players.indexOf(me.id)),k=Q.k[me.id]||0,now=performance.now(),M=arMap(Q.key);
   if(!(local.arO&&local.arO.id===Q.id))local.arO=null;
   const p=k||Object.keys(Q.k).length?arFar(M,local.arO?local.arO.r:s[1-i].r):s[i],o=s[1-i];
-  return local.ar={id:Q.id,p:{...p,a:0,ph:0,mv:0},o:{...o,a:180,ph:0,mv:0,k:Q.k[other(me.id)]||0},k,down:0,oDown:0,safe:0,balls:[],stains:[],fx:[],mvS:null,aimS:null,keys:{},cd:0,sent:0,still:now,seen:0,cam:null,kO:Q.k[other(me.id)]||0,msg:null,sceneT:0}}
+  return local.ar={id:Q.id,p:{...p,a:0,ph:0,mv:0},o:{...o,a:180,ph:0,mv:0,k:Q.k[other(me.id)]||0},k,down:0,oDown:0,obT:0,obCd:0,balls:[],stains:[],fx:[],mvS:null,aimS:null,keys:{},cd:0,sent:0,still:now,seen:0,cam:null,kO:Q.k[other(me.id)]||0,msg:null,sceneT:0}}
 const arFar=(M,from)=>{const c=[];for(const m of[3,2,1]){for(let r=0;r<9;r++)if(M.dist[from][r]>=m&&M.dist[from][r]<9)c.push(r);if(c.length)break}return arSpot(M,c[rnd(c.length)],Math.random)};
 function arFire(L,x,y,a,by){const r=a*Math.PI/180;L.balls.push({x,y,vx:Math.cos(r),vy:Math.sin(r),d:0,by,c:penWho(by).c});if(by===me.id||(L.o.r===L.p.r)){beep(420,0,.05,.22,"square");beep(170,.01,.09,.25,"triangle")}else beep(110,0,.08,.1,"sine")}
-function arShoot(Q,L,a,now){if(Q.done||L.down||now<L.cd)return;L.cd=now+AR_CD;L.p.a=a;const d={id:Q.id,x:Math.round(L.p.x),y:Math.round(L.p.y),a:+a.toFixed(1)};arFire(L,d.x,d.y,d.a,me.id);send({type:"ar:shot",data:d,from:me.id,mid:rid(),at:Date.now()});buzz(15)}
+function arShoot(Q,L,a,now){if(Q.done||L.down||now<L.cd||L.p.ob!=null)return;L.cd=now+AR_CD;L.p.a=a;const d={id:Q.id,x:Math.round(L.p.x),y:Math.round(L.p.y),a:+a.toFixed(1)};arFire(L,d.x,d.y,d.a,me.id);send({type:"ar:shot",data:d,from:me.id,mid:rid(),at:Date.now()});buzz(15)}
+// devenir un objet, ou redevenir soi
+function arMorph(Q,L,now){if(Q.done||L.down)return;const M=arMap(Q.key),p=L.p;if(arIsOb(M,p)){p.ob=null;L.obCd=now+AR_OBC}else{if(now<L.obCd)return;p.ob=arNear(M,p);L.obT=now;L.aimS=null}
+  L.sent=0;L.fx.push({x:p.x,y:p.y-28,t:now,puff:1});buzz(20);beep(p.ob==null?330:520,0,.07,.2,"triangle");beep(p.ob==null?520:330,.07,.1,.2,"triangle")}
 // touche : la bille est dessinée à AR_Z du sol ; la tête compte si la ligne de tir passe plus près d'elle que du corps
-function arTouch(b,x,y,t){const lx=t.x-x,ly=t.y-y,near=(px,py)=>{const ax=px-b.vx*4-x,ay=py-b.vy*4-y;return Math.hypot(ax,ay)};
+function arTouch(b,x,y,t,M){if(M&&arIsOb(M,t)){const d=AR_OD[M.obs[t.ob].t];return Math.abs(x-t.x)<=d[0]+4&&y>=t.y-Math.max(6,d[1]-AR_Z+4)&&y<=t.y+34?1:0}
+  const lx=t.x-x,ly=t.y-y,near=(px,py)=>{const ax=px-b.vx*4-x,ay=py-b.vy*4-y;return Math.hypot(ax,ay)};
   const by=Math.max(t.y-6,Math.min(t.y+34,y)),head=Math.hypot(lx,ly-21)<=14,body=Math.hypot(lx,by-y)<=15;if(!head&&!body)return 0;
   const line=(px,py)=>Math.abs((px-x)*b.vy-(py-y)*b.vx),h=line(t.x,t.y-21),c=line(t.x,t.y+8);return h<=13&&h<c-6?2:1}
 function arTick(now){arRaf=0;const Q=G&&G.ar,cv=$("arc");if(!Q||!Q.go||!cv||G.screen!=="ar")return;now=performance.now();
   const L=arL(Q),M=arMap(Q.key),o=other(me.id),dt=Math.min(.05,(now-arLast)/1000),p=L.p,t=L.o;arLast=now;
   // une touche vient d'arriver (la mienne ou la sienne)
-  for(const id of[me.id,o]){const mine=id===me.id,h=(Q.h[id]||[])[mine?L.k:L.kO];if(!h)continue;const w=mine?p:t;if(mine)L.k++;else L.kO++;w.hd=h.head;
+  for(const id of[me.id,o]){const mine=id===me.id,h=(Q.h[id]||[])[mine?L.k:L.kO];if(!h)continue;const w=mine?p:t;if(mine)L.k++;else L.kO++;w.hd=h.head;if(arIsOb(M,w)){L.fx.push({x:w.x,y:w.y-42,t:now,bits:M.obs[w.ob].t});if(mine)L.obCd=now+AR_OBC}w.ob=null;
     L.stains.push({x:w.x+8,y:w.y+4,r:24,c:penWho(h.by).c,s:h.k+5});if(!mine)L.fx.push({x:w.x,y:w.y-(h.head?66:42),t:now,big:h.head});L.balls=L.balls.filter(b=>b.by!==h.by);
     if(mine){L.down=now+AR_DOWN;L.mvS=L.aimS=null;buzz([80,40,120]);beep(160,0,.25,.35,"sawtooth")}else{L.oDown=now+AR_DOWN+AR_SAFE;buzz(50);beep(660,0,.08,.2,"triangle");beep(990,.08,.14,.2,"triangle")}
     L.msg={t:now,mine}}
   if(L.down&&now>L.down&&!Q.done){L.down=0;p.hd=0;Object.assign(p,arFar(M,t.r));L.cam=null;L.sent=0;L.still=now}
+  if(L.p.ob!=null&&(now-L.obT>AR_OBT||Q.done)){if(Q.done)p.ob=null;else arMorph(Q,L,now)}if(Q.done)t.ob=null;
   // mes pas : pouce gauche ou clavier
   if(!Q.done&&!L.down){let vx=0,vy=0;const K=L.keys;if(L.mvS){vx=L.mvS.dx/42;vy=L.mvS.dy/42}else{vx=(K.r?1:0)-(K.l?1:0);vy=(K.d?1:0)-(K.u?1:0)}
     const m=Math.hypot(vx,vy);if(m>1){vx/=m;vy/=m}p.mv=m>.15?Math.min(1,m):0;
-    if(p.mv){const sx=vx*AR_V*dt,sy=vy*AR_V*dt,n=Math.ceil(Math.max(Math.abs(sx),Math.abs(sy))/4)||1;for(let i=0;i<n;i++){if(arFree(M,p.x+sx/n,p.y))p.x+=sx/n;if(arFree(M,p.x,p.y+sy/n))p.y+=sy/n}
+    if(p.mv){const S=arIsOb(M,t)&&t.r===p.r?arObSol(M,t):null,on=(x,y)=>S&&x+11>S.x0&&x-11<S.x1&&y+3>S.y0&&y-7<S.y1,ok=(x,y)=>arFree(M,x,y)&&(!on(x,y)||on(p.x,p.y)),sx=vx*AR_V*dt,sy=vy*AR_V*dt,n=Math.ceil(Math.max(Math.abs(sx),Math.abs(sy))/4)||1;for(let i=0;i<n;i++){if(ok(p.x+sx/n,p.y))p.x+=sx/n;if(ok(p.x,p.y+sy/n))p.y+=sy/n}
       p.ph+=dt*11*p.mv;L.still=now;if(!L.aimS)p.a=Math.atan2(vy,vx)*180/Math.PI;const r=arRoomAt(p.x,p.y);if(r>=0)p.r=r}
     if(L.aimS&&Math.hypot(L.aimS.dx,L.aimS.dy)>10)p.a=Math.atan2(L.aimS.dy,L.aimS.dx)*180/Math.PI}else p.mv=0;
   // l'autre : dernière position reçue, adoucie ; saut direct s'il est reparti ailleurs
-  const O=local.arO;if(O&&O.id===Q.id&&O.k===(Q.k[o]||0)&&now>L.oDown-AR_SAFE){const D=Math.hypot(O.x-t.x,O.y-t.y);if(D>160||t.k!==O.k){t.x=O.x;t.y=O.y;t.hd=0}else{const e=1-Math.exp(-dt*13);t.x+=(O.x-t.x)*e;t.y+=(O.y-t.y)*e}t.k=O.k;t.r=O.r;t.a=O.a;t.mv=O.m&&D>1?1:0;if(t.mv)t.ph+=dt*11}
-  if(!Q.done&&!L.down){const s=[Math.round(p.x),Math.round(p.y),Math.round(p.a),p.mv?1:0].join();if(now-L.sent>85&&(s!==L.last||now-L.sent>900)){L.sent=now;L.last=s;send({type:"ar:pos",data:{id:Q.id,x:Math.round(p.x),y:Math.round(p.y),a:Math.round(p.a),m:p.mv?1:0,r:p.r,k:L.k},from:me.id,mid:rid(),at:Date.now()})}}
+  const O=local.arO;if(O&&O.id===Q.id&&O.k===(Q.k[o]||0)&&now>L.oDown-AR_SAFE){const D=Math.hypot(O.x-t.x,O.y-t.y);if(D>160||t.k!==O.k){t.x=O.x;t.y=O.y;t.hd=0}else{const e=1-Math.exp(-dt*13);t.x+=(O.x-t.x)*e;t.y+=(O.y-t.y)*e}if((t.ob??-1)!==(O.o??-1)&&t.r===O.r&&O.r===p.r&&(O.o!=null||arIsOb(M,t)))L.fx.push({x:t.x,y:t.y-28,t:now,puff:1});t.ob=O.o??null;t.k=O.k;t.r=O.r;t.a=O.a;t.mv=O.m&&D>1?1:0;if(t.mv)t.ph+=dt*11}
+  if(!Q.done&&!L.down){const s=[Math.round(p.x),Math.round(p.y),Math.round(p.a),p.mv?1:0,p.ob].join();if(now-L.sent>85&&(s!==L.last||now-L.sent>900)){L.sent=now;L.last=s;send({type:"ar:pos",data:{id:Q.id,x:Math.round(p.x),y:Math.round(p.y),a:Math.round(p.a),m:p.mv?1:0,r:p.r,k:L.k,o:p.ob??null},from:me.id,mid:rid(),at:Date.now()})}}
   // billes
   L.balls=L.balls.filter(b=>{for(let left=AR_BV*dt;left>0;left-=5){b.x+=b.vx*5;b.y+=b.vy*5;b.d+=5;
-      if(b.by===me.id&&!Q.done&&now>L.oDown){const z=arTouch(b,b.x,b.y,t);if(z){act("ar:hit",{id:Q.id,by:me.id,to:o,head:z===2,k:Q.k[o]||0});return false}}
+      if(b.by===me.id&&!Q.done&&now>L.oDown){const z=arTouch(b,b.x,b.y,t,M);if(z){act("ar:hit",{id:Q.id,by:me.id,to:o,head:z===2,k:Q.k[o]||0});return false}}
       if(arStop(M,b.x,b.y)||b.d>1200){L.stains.push({x:b.x-b.vx*9,y:b.y-b.vy*9,r:11+(b.d%5),c:b.c,s:b.d+Math.round(b.x)});beep(240,0,.05,.08,"sine");return false}}return true});
   if(L.stains.length>70)L.stains.splice(0,L.stains.length-70);L.fx=L.fx.filter(f=>now-f.t<600);
-  const see=Q.done?p.r===t.r:!L.down&&arSees(M,p,t);if(see&&!L.was)L.seen=now;L.was=see;
+  const see=Q.done?p.r===t.r:!L.down&&!arIsOb(M,t)&&arSees(M,p,t);if(see&&!L.was)L.seen=now;L.was=see;
   const lv=p.r===t.r?3:M.dist[p.r][t.r]<=2?2:1;arSetMap(Q,p.r,Q.done?0:lv);
   // il est dans la pièce mais caché : petit battement de cœur
   if(lv===3&&!see&&!Q.done&&!L.down&&now>(L.beat||0)){L.beat=now+950;beep(62,0,.12,.35,"sine");beep(55,.17,.12,.25,"sine")}
@@ -2666,6 +2679,7 @@ function arTitles(Q,L,now,see,lv){const t=$("artt"),s=$("arsub");if(!t)return;co
   if(Q.done){const w=Q.winner===me.id,hd=Q.last&&Q.last.head;big=!!hd;a=hd?"Headshot !":w?"Gagné !":"Perdu";b=hd?"Fin de partie":"3 touches";bad=!w}
   else if(L.down){a="Aïe !";b="Tu repars ailleurs"}
   else if(m&&!m.mine&&now-m.t<1500)a="Touché !";
+  else if(L.p.ob!=null){a="Transformé !";b="Tu ne peux pas tirer"}
   else if(see)a=now-L.seen<1500?`${n} est là !`:"";
   else if(lv===3)a=now-L.still>700?"Caché !":"Où es-tu ?";
   else a=`Où est ${n} ?`;
@@ -2718,7 +2732,7 @@ function arLayers(k,s){const key=k+s.toFixed(3);if(local.arLy&&local.arLy.key===
   if(local.arLy)local.arLy.a.width=local.arLy.b.width=1;return local.arLy={key,a:mk(()=>arFloors(k)),b:mk(()=>arMap(k).items.forEach(i=>i.d()))}}
 function arHull(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),h=q=>{const r=[];for(const v of q){while(r.length>1&&c(r[r.length-2],r[r.length-1],v)<=0)r.pop();r.push(v)}r.pop();return r};return h(p).concat(h([...p].reverse()))}
 // ce que je ne vois pas derrière les objets
-function arHidden(M,p){const R=arRoom(p.r),z=new Path2D();for(const s of M.sol){if(s.low||s.r!==p.r)continue;const c=[[s.x0,s.y0],[s.x1,s.y0],[s.x1,s.y1],[s.x0,s.y1]],h=arHull(c.concat(c.map(v=>[p.x+(v[0]-p.x)*60,p.y+(v[1]-p.y)*60])));h.forEach((v,i)=>i?z.lineTo(v[0],v[1]):z.moveTo(v[0],v[1]));z.closePath()}
+function arHidden(M,p,t){const R=arRoom(p.r),z=new Path2D();for(const s of t?M.sol.concat(arObSol(M,t)):M.sol){if(s.low||s.r!==p.r)continue;const c=[[s.x0,s.y0],[s.x1,s.y0],[s.x1,s.y1],[s.x0,s.y1]],h=arHull(c.concat(c.map(v=>[p.x+(v[0]-p.x)*60,p.y+(v[1]-p.y)*60])));h.forEach((v,i)=>i?z.lineTo(v[0],v[1]):z.moveTo(v[0],v[1]));z.closePath()}
   aC.save();aC.beginPath();aC.rect(R.x,R.y,R.w,R.h-AR_H);aC.clip();aF(z,AR_DK,null,0,.5);aC.restore()}
 // tout est noir sauf ma pièce ; la lumière déborde un peu par les portes
 function arDark(k,r,x0,y0,x1,y1){const A=AR_TH[k],R=arRoom(r),i=r%3,j=r/3|0,T=AR_T,H=AR_H,L=90,W=34,X=R.x+R.w,y=R.y-H,Y=R.y+R.h-H,p=new Path2D(),sp=[],st=[[0,"rgba(4,25,26,.05)"],[.45,"rgba(4,25,26,.45)"],[1,"rgba(4,25,26,.84)"]];
@@ -2738,8 +2752,18 @@ function arMan(id,x,y,k,a,mv,ph){const w=penWho(id),r=a*Math.PI/180,f=Math.cos(r
   aC.save();aC.translate(x+f*k*(S[0]+10*c),y+k*(S[1]+10*s));aC.rotate(r);aC.scale(k,f<0?-k:k);z(2,2,7,13,3,"#2c4a52");z(-10,-7,34,12,5,AR_CR);z(24,-5,20,8,3,"#2c4a52");z(42,-7,6,12,2.5,w.d);aE(6,-13,9,9,w.c,PEN_K,2.6);aE(3,-16,2.4,2.4,"#fff",null,0,.7);aC.restore()}
 function arHurt(id,x,y,k,head,col,flip){penShadow(aC,x,y,24,.5);penMan(aC,penWho(id),"depit",x,y,k,{flip});if(head)arSplat(x-3,y-80*k,12,col,9);else arSplat(x-4,y-47*k,14,col,9)}
 // dessine un perso puis repasse les objets qui sont devant lui
-function arPut(M,x,y,f){f();aC.save();aC.beginPath();aC.rect(x-50,y-100,100,112);aC.clip();for(const i of M.items)if(i.y>y&&i.x1>x-50&&i.x0<x+50&&i.y0<y+12&&i.y1>y-100)i.d();aC.restore()}
-function arAimLine(M,p,col){const a=p.a*Math.PI/180,X=Math.cos(a),Y=Math.sin(a);for(let d=42;d<330;d+=5){const x=p.x+X*d,y=p.y+Y*d;if(arStop(M,x,y))break;if((d-42)%15===0)aE(x,y-AR_Z,3,3,col,null,0,1-.5*d/330)}}
+function arPut(M,x,y,f){f();aC.save();aC.beginPath();aC.rect(x-60,y-115,120,127);aC.clip();for(const i of M.items)if(i.y>y&&i.x1>x-60&&i.x0<x+60&&i.y0<y+12&&i.y1>y-115)i.d();aC.restore()}
+function arAimLine(M,p,col,S){const a=p.a*Math.PI/180,X=Math.cos(a),Y=Math.sin(a);for(let d=42;d<330;d+=5){const x=p.x+X*d,y=p.y+Y*d;if(arStop(M,x,y)||(S&&!S.low&&x>S.x0&&x<S.x1&&y>S.y0&&y<S.y1))break;if((d-42)%15===0)aE(x,y-AR_Z,3,3,col,null,0,1-.5*d/330)}}
+const arObj=(M,q)=>{const o=M.obs[q.ob];AR_O[o.t](q.x,q.y,...o.a)};
+const arBits=t=>["bush","tree"].includes(t)?"#4aa566":t==="pot"?"#d0694f":t==="barrel"?"#3f8f8c":t==="armor"?"#a9c0b9":"#d9a066";
+// bouton objet : ce que je deviendrais ; transformé, ma tête et le temps qui reste ; ensuite l'attente
+const arBtn=(vw,vh)=>[vw-(vw>720?92:47),vh-170];
+function arMorphBtn(M,L,now,vw,vh){const[x,y]=arBtn(vw,vh),p=L.p,ob=p.ob!=null,wait=!ob&&now<L.obCd,ring=(f,col)=>{const q=new Path2D();q.arc(x,y,27,-Math.PI/2,-Math.PI/2+2*Math.PI*f);aF(q,null,col,4)};
+  aE(x,y,27,27,"#145052",ob||wait?"rgba(255,255,255,.25)":"rgba(255,247,232,.9)",ob||wait?4:2.5);
+  if(ob){ring(Math.max(0,1-(now-L.obT)/AR_OBT),"#ffd23f");const w=penWho(me.id);aE(x,y,16,16,w.c);aC.font="21px sans-serif";aC.textAlign="center";aC.textBaseline="middle";aC.fillStyle="#000";aC.fillText(w.av,x,y+1.5);return}
+  const o=M.obs[arNear(M,p)],d=AR_OD[o.t];aC.save();if(wait)aC.globalAlpha=.4;const im=arIcon(o);aC.drawImage(im,x-24,y-24,48,48);aC.restore();if(wait)ring(1-(L.obCd-now)/AR_OBC,"#fff7e8")}
+const AR_IC={};
+function arIcon(o){const k=o.t+o.a.join();if(AR_IC[k])return AR_IC[k];const cv=document.createElement("canvas");cv.width=cv.height=144;const keep=aC,d=AR_OD[o.t];aC=cv.getContext("2d");aC.setTransform(3*d[2],0,0,3*d[2],72,72+3*d[3]);AR_O[o.t](0,0,...o.a);aC=keep;return AR_IC[k]=cv}
 function arStick(x,y,s,cross,on){aC.globalAlpha=on?1:.75;aE(x,y,42,42,"rgba(255,255,255,.1)","rgba(255,255,255,.45)",2.5);const dx=s?s.dx:0,dy=s?s.dy:0;aE(x+dx,y+dy,21,21,"rgba(255,255,255,.45)","#fff",2.5);if(cross)aL(`M${x+dx-8} ${y+dy}h16M${x+dx} ${y+dy-8}v16`,"#0f3d3e",3);aC.globalAlpha=1}
 function arDraw(cv,Q,L,now,see){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const c=cv.getContext("2d"),M=arMap(Q.key),sc=Math.min(W/667,H/375),vw=W/sc,vh=H/sc,p=L.p,t=L.o,o=other(me.id),R=arRoom(p.r),tx=R.x+R.w/2-vw/2,ty=R.y+R.h/2-236-(vh-375)/2,Ly=arLayers(Q.key,Math.min(2.2,sc*dpr));
@@ -2747,20 +2771,23 @@ function arDraw(cv,Q,L,now,see){const dpr=Math.min(2,devicePixelRatio||1),W=cv.c
   aC=c;c.setTransform(1,0,0,1,0,0);c.fillStyle=AR_DK;c.fillRect(0,0,cv.width,cv.height);const s=sc*dpr;c.setTransform(s,0,0,s,-X*s,-Y*s);
   const ww=AR_MW*AR_T,wh=AR_MH*AR_T+AR_H,sx=Math.max(0,X),sy=Math.max(-AR_H,Y),ex=Math.min(ww,X+vw),ey=Math.min(wh-AR_H,Y+vh),q=Ly.a.width/ww,lay=l=>c.drawImage(l,sx*q,(sy+AR_H)*q,(ex-sx)*q,(ey-sy)*q,sx,sy,ex-sx,ey-sy);
   lay(Ly.a);for(const z of L.stains)if(arRoomAt(z.x,z.y)===p.r)arSplat(z.x,z.y,z.r,z.c,z.s,.55);
-  if(!Q.done)arHidden(M,p);lay(Ly.b);
+  const tob=!Q.done&&arIsOb(M,t)&&t.r===p.r&&!L.down;if(!Q.done)arHidden(M,p,tob?t:null);lay(Ly.b);
   // persos du fond vers l'avant
-  const me1=()=>{const lost=L.down||(Q.done&&Q.winner!==me.id);if(lost)arHurt(me.id,p.x,p.y,AR_K,p.hd,penWho(o).c);else if(Q.done){const d=!!(Q.last&&Q.last.head);if(d)arMan(me.id,p.x,p.y,AR_K,p.a,0,0);else{penShadow(c,p.x,p.y,34,.5);penMan(c,penWho(me.id),"joie",p.x,p.y-5-Math.abs(Math.sin(now/160))*6,.95)}}else arMan(me.id,p.x,p.y,AR_K,p.a,p.mv,p.ph)};
-  const hurt=now<L.oDown-AR_SAFE||(Q.done&&Q.winner===me.id),ot=()=>{if(hurt)arHurt(o,t.x,t.y,AR_K,t.hd,penWho(me.id).c,true);else if(Q.done)penMan(c,penWho(o),"joie",t.x,t.y-5,AR_K);else arMan(o,t.x,t.y,AR_K,t.a,t.mv,t.ph)};
-  const l=[[p.x,p.y,me1]];if(see||(hurt&&t.r===p.r))l.push([t.x,t.y,ot]);l.sort((a,b)=>a[1]-b[1]).forEach(a=>arPut(M,...a));
-  const w=penWho(me.id);if(L.aimS&&Math.hypot(L.aimS.dx,L.aimS.dy)>10&&!L.down&&!Q.done)arAimLine(M,p,w.c);
+  const me1=()=>{const lost=L.down||(Q.done&&Q.winner!==me.id);if(lost)arHurt(me.id,p.x,p.y,AR_K,p.hd,penWho(o).c);else if(Q.done){const d=!!(Q.last&&Q.last.head);if(d)arMan(me.id,p.x,p.y,AR_K,p.a,0,0);else{penShadow(c,p.x,p.y,34,.5);penMan(c,penWho(me.id),"joie",p.x,p.y-5-Math.abs(Math.sin(now/160))*6,.95)}}else if(arIsOb(M,p)){arObj(M,p);const d=AR_OD[M.obs[p.ob].t],q=new Path2D(),k=penWho(me.id).c;q.roundRect(p.x-d[0]-6,p.y-d[1]-6,d[0]*2+12,d[1]+12,9);aF(q,k,null,0,.16);c.setLineDash([7,5]);aF(q,null,k,3);c.setLineDash([])}else arMan(me.id,p.x,p.y,AR_K,p.a,p.mv,p.ph)};
+  const hurt=now<L.oDown-AR_SAFE||(Q.done&&Q.winner===me.id),ot=()=>{if(hurt)arHurt(o,t.x,t.y,AR_K,t.hd,penWho(me.id).c,true);else if(Q.done)penMan(c,penWho(o),"joie",t.x,t.y-5,AR_K);else if(tob)arObj(M,t);else arMan(o,t.x,t.y,AR_K,t.a,t.mv,t.ph)};
+  const l=[[p.x,p.y,me1]];if(see||tob||(hurt&&t.r===p.r))l.push([t.x,t.y,ot]);l.sort((a,b)=>a[1]-b[1]).forEach(a=>arPut(M,...a));
+  const w=penWho(me.id);if(L.aimS&&Math.hypot(L.aimS.dx,L.aimS.dy)>10&&!L.down&&!Q.done)arAimLine(M,p,w.c,tob?arObSol(M,t):null);
   for(const b of L.balls){if(arRoomAt(b.x,b.y)!==p.r||b.d<40)continue;for(let i=8;i>0;i--){const d=i*11;if(b.d-d>42)aE(b.x-b.vx*d,b.y-b.vy*d-AR_Z,6.5*(1-i/11),6.5*(1-i/11),b.c,null,0,.6-.06*i)}aE(b.x,b.y-AR_Z,7,7,b.c,AR_INK,1.8);aE(b.x-2,b.y-AR_Z-2.4,2.1,2.1,"#fff",null,0,.8)}
-  for(const f of L.fx){const u=(now-f.t)/600,a=f.big?44:38,b=f.big?78:60;let d="";for(let i=0;i<(f.big?16:12);i++){const g=i*2*Math.PI/(f.big?16:12)+.2,k=a+(b-a)*(i%2?.72:1);d+=`M${f.x+a*Math.cos(g)} ${f.y+a*Math.sin(g)}L${f.x+k*Math.cos(g)} ${f.y+k*Math.sin(g)}`}aL(d,w.c,4,1-u*u)}
+  for(const f of L.fx){const u=(now-f.t)/600;
+    if(f.puff){for(let i=0;i<9;i++){const g=i*.698+.3,k=16+30*u;aE(f.x+k*Math.cos(g),f.y+k*.9*Math.sin(g),12*(1-u*.6),12*(1-u*.6),"#fff7e8",null,0,.75*(1-u))}continue}
+    if(f.bits){const col=arBits(f.bits);for(let i=0;i<7;i++){const g=i*.9+.4,k=26+44*u;c.save();c.globalAlpha=1-u*u;c.translate(f.x+k*Math.cos(g),f.y+k*Math.sin(g)+26*u*u);c.rotate(g*2+u*5);const q=new Path2D();q.rect(-9,-3,18,6);aF(q,col,AR_INK,2.4);c.restore()}continue}
+    const a=f.big?44:38,b=f.big?78:60;let d="";for(let i=0;i<(f.big?16:12);i++){const g=i*2*Math.PI/(f.big?16:12)+.2,k=a+(b-a)*(i%2?.72:1);d+=`M${f.x+a*Math.cos(g)} ${f.y+a*Math.sin(g)}L${f.x+k*Math.cos(g)} ${f.y+k*Math.sin(g)}`}aL(d,w.c,4,1-u*u)}
   arDark(Q.key,p.r,X-2,Y-2,X+vw+2,Y+vh+2);
   // par-dessus, en repère écran
   c.setTransform(s,0,0,s,0,0);aR(0,0,vw,92,aG(0,0,0,92,[[0,"rgba(4,25,26,.75)"],[1,"rgba(4,25,26,0)"]]));
   if(L.down||(Q.done&&Q.winner!==me.id)){const k=penWho(o).c;arSplat(28,vh-45,74,k,2);arSplat(vw-27,166,56,k,6);arSplat(vw-19,vh-35,50,k,8);arSplat(24,110,30,k,12)}
   if(Q.done&&Q.winner===me.id&&L.conf)for(const z of L.conf){const y=(z.y+(now-L.sceneT)/1000*z.v)%1;c.save();c.translate(z.x*vw,y*vh);c.rotate(z.r+now/700);c.fillStyle=z.c;c.fillRect(-3,-4,6,8);c.restore()}
-  if(!Q.done&&!L.down){const a=L.mvS,b=L.aimS;arStick(a?a.x/sc:92,a?a.y/sc:vh-79,a&&{dx:a.dx,dy:a.dy},false,!!a);arStick(b?b.x/sc:vw-92,b?b.y/sc:vh-79,b&&{dx:b.dx,dy:b.dy},true,!!b)}}
+  if(!Q.done&&!L.down){const a=L.mvS,b=L.aimS;arStick(a?a.x/sc:92,a?a.y/sc:vh-79,a&&{dx:a.dx,dy:a.dy},false,!!a);arMorphBtn(M,L,now,vw,vh);if(p.ob==null)arStick(b?b.x/sc:vw-92,b?b.y/sc:vh-79,b&&{dx:b.dx,dy:b.dy},true,!!b)}}
 // aperçus : la pièce du milieu, les deux joueurs face à face
 function arPreviews(){document.querySelectorAll(".arpv").forEach(cv=>{const W=cv.clientWidth,H=cv.clientHeight,k=cv.dataset.k,big=cv.dataset.big;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),key=[k,W,H].join();if(cv.dataset.ok===key)return;cv.dataset.ok=key;cv.width=W*dpr;cv.height=H*dpr;
   const keep=aC,M=arMap(k),R=arRoom(4),v=big?560:430,sc=W/v,X=R.x+(big?-8:33),Y=R.y-104+(big?35:65);aC=cv.getContext("2d");const s=sc*dpr;aC.setTransform(s,0,0,s,-X*s,-Y*s);arFloors(k);M.items.forEach(i=>i.d());
@@ -2770,7 +2797,8 @@ function arPreviews(){document.querySelectorAll(".arpv").forEach(cv=>{const W=cv
 // --- gestes : la moitié gauche marche, la moitié droite vise ; deux doigts à la fois ---
 (()=>{const cur=()=>{const Q=G&&G.ar;return Q&&Q.go&&!Q.done&&local.ar&&local.ar.id===Q.id?[Q,local.ar]:[]};
   document.addEventListener("pointerdown",e=>{if(e.target.id!=="arc")return;e.preventDefault();audio();const[Q,L]=cur();if(!Q||L.down)return;try{e.target.setPointerCapture(e.pointerId)}catch(x){}
-    const b=e.target.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,k=x<b.width/2?"mvS":"aimS";if(!L[k])L[k]={id:e.pointerId,x,y,dx:0,dy:0,t:performance.now()}});
+    const b=e.target.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,k=x<b.width/2?"mvS":"aimS",z=L.sc||1,q=arBtn(b.width/z,b.height/z);
+    if(Math.hypot(x/z-q[0],y/z-q[1])<34){arMorph(Q,L,performance.now());return}if(k==="aimS"&&L.p.ob!=null)return;if(!L[k])L[k]={id:e.pointerId,x,y,dx:0,dy:0,t:performance.now()}});
   document.addEventListener("pointermove",e=>{const[Q,L]=cur();if(!Q)return;const k=L.mvS&&L.mvS.id===e.pointerId?"mvS":L.aimS&&L.aimS.id===e.pointerId?"aimS":null;if(!k)return;const s=L[k],b=$("arc");if(!b)return;const r=b.getBoundingClientRect(),z=L.sc||1;let dx=(e.clientX-r.left-s.x)/z,dy=(e.clientY-r.top-s.y)/z;const m=Math.hypot(dx,dy),q=m>42?42/m:1;s.dx=dx*q;s.dy=dy*q});
   const up=e=>{const L=local.ar;if(!L)return;if(L.mvS&&L.mvS.id===e.pointerId)L.mvS=null;if(L.aimS&&L.aimS.id===e.pointerId){const s=L.aimS,[Q]=cur(),now=performance.now();L.aimS=null;if(!Q||e.type==="pointercancel")return;
     // pouce ramené au centre = tir annulé ; simple appui = tir droit devant
@@ -2778,7 +2806,7 @@ function arPreviews(){document.querySelectorAll(".arpv").forEach(cv=>{const W=cv
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
   document.addEventListener("touchmove",e=>{if(e.target.id==="arc")e.preventDefault()},{passive:false});
   const KEY={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"u",ArrowDown:"d",q:"l",d:"r",z:"u",s:"d"};
-  document.addEventListener("keydown",e=>{const[Q,L]=cur();if(!Q||G.screen!=="ar")return;if(KEY[e.key]){e.preventDefault();L.keys[KEY[e.key]]=1}if(e.key===" "&&!e.repeat){e.preventDefault();arShoot(Q,L,L.p.a,performance.now())}});
+  document.addEventListener("keydown",e=>{const[Q,L]=cur();if(!Q||G.screen!=="ar")return;if(KEY[e.key]){e.preventDefault();L.keys[KEY[e.key]]=1}if(e.key===" "&&!e.repeat){e.preventDefault();arShoot(Q,L,L.p.a,performance.now())}if(e.key==="e"&&!e.repeat)arMorph(Q,L,performance.now())});
   document.addEventListener("keyup",e=>{const L=local.ar;if(L&&KEY[e.key])L.keys[KEY[e.key]]=0});
   addEventListener("blur",()=>{const L=local.ar;if(L){L.keys={};L.mvS=L.aimS=null}});addEventListener("resize",()=>requestAnimationFrame(arPreviews))})();
 /* ----- Baston : duel de profil en temps réel, dessins ----- */
