@@ -1069,6 +1069,7 @@ function setHTML(el,html){
   const t=el.cloneNode(false);t.innerHTML=html;
   window.morphdom(el,t,{onBeforeElUpdated(from,to){
     if(from===document.activeElement&&from.tagName==="INPUT"&&!/range|checkbox/.test(from.type))return false;
+    if(from.tagName==="CANVAS"&&from.id&&from.id===to.id)return false;
     return !from.isEqualNode(to);
   }});
 }
@@ -1650,7 +1651,7 @@ function ppGeo(cv,full){const W=cv.clientWidth,H=cv.clientHeight;
   const HW=v=>far+(near-far)*Math.max(-.05,Math.min(1.07,t(v)));return{W,H,top,bot,full,vmin:-1,t,Y:v=>top+(bot-top)*t(v),HW,X:(u,v)=>W/2+(u-.5)*2*HW(v),V:y=>2*(y-top)/(bot-top)-1,k:v=>.24+.72*t(v),zs:H*.085,nh:H*.045}}
 // hauteur de la balle au-dessus de la table (0 au rebond) ; même courbe des deux côtés du filet
 function ppZ(b){const v=Math.abs(b.v),inc=b.v>=0?b.vv>0:b.vv<0;return inc?(v<.5?.5*(1-(v/.5)**2):.3*Math.sin(Math.PI*Math.min(1,(v-.5)/.9))):.3+.25*v}
-let ppRaf=0,ppLast=0;
+let ppRaf=0,ppLast=0,ppPal=null;
 // vitesse du geste : déplacement du doigt sur les 120 dernières ms (0 si le doigt ne bouge plus)
 function ppSwing(L,now){const h=(L.hs||[]).filter(p=>now-p.t<120);L.hs=h;if(h.length<2){L.vel=0;L.vv=0;return}const a=h[0],b=h[h.length-1],dt=Math.max(.03,(b.t-a.t)/1000);L.vel=(b.u-a.u)/dt;L.vv=(b.v-a.v)/dt}
 // bruit de balle : un « toc » court et sec (plus doux quand c'est l'autre qui frappe)
@@ -1664,7 +1665,7 @@ function ppStart(){if(ppRaf)return;ppLast=performance.now();ppRaf=requestAnimati
 function ppTick(now){ppRaf=0;now=now||performance.now();const Q=G&&G.pp,cv=$("ppc");if(!Q||Q.done||!Q.cfg||!cv||G.screen!=="pp")return;
   const L=ppL(),dt=Math.min(.05,(now-ppLast)/1000),full=Q.view==="full";ppLast=now;ppSwing(L,now);
   // la balle arrive chez moi (ou c'est mon service)
-  if(Q.at===me.id&&L.n!==Q.n){L.n=Q.n;L.ghost=null;if(Q.inb)beep(900,0,.02,.12,"triangle");L.ball=Q.inb?{u:Q.inb.u,v:0,vu:Q.inb.vu,vv:Math.max(.5,Q.inb.vv)}:{u:L.pad.u,v:L.pad.v-.03,vu:0,vv:0,wait:now+2500}}
+  if(Q.at===me.id&&L.n!==Q.n){L.n=Q.n;const gh0=L.ghost&&L.ghost.vv>0&&L.ghost.v>0?L.ghost:null;L.ghost=null;if(Q.inb&&!gh0)beep(900,0,.02,.12,"triangle");L.ball=Q.inb?{u:gh0?gh0.u:Q.inb.u,v:gh0?gh0.v:0,vu:Q.inb.vu,vv:Math.max(.5,Q.inb.vv)}:{u:L.pad.u,v:L.pad.v-.03,vu:0,vv:0,wait:now+2500}}
   if(Q.at!==me.id){L.ball=null;if(L.n!==Q.n){L.n=Q.n;if(!Q.inb)L.ghost=null}}
   const b=L.ball,hit=x=>{L.hit=now;ppPock(x.vv);ppSend({hit:{u:x.u,v:x.v,vu:x.vu,vv:x.vv}})};
   if(b&&b.wait){b.u=L.pad.u;b.v=L.pad.v-.03;const fl=Math.max(0,-L.vv);if(now>b.wait||(fl>1&&now>b.wait-1900)){delete b.wait;b.vv=-Math.min(3,.8+fl*.4);b.vu=Math.max(-.5,Math.min(.5,L.vel*.25));hit(b)}}
@@ -1674,12 +1675,12 @@ function ppTick(now){ppRaf=0;now=now||performance.now();const Q=G&&G.pp,cv=$("pp
     if(b.vv<0&&b.v<0){L.ball=null;if(full)L.ghost={u:b.u,v:b.v,vu:b.vu,vv:b.vv};act("pp:pass",{by:me.id,n:Q.n,u:b.u,vu:b.vu,vv:b.vv})}
     else if(b.v>1.15){L.ball=null;beep(220,0,.18,.12);act("pp:point",{by:me.id,n:Q.n})}}
   // la balle chez l'autre (vue « table ») : on la fait avancer en attendant sa frappe ou le point
-  const gh=L.ghost;if(gh){gh.u+=gh.vu*dt;gh.v+=gh.vv*dt;if(gh.u<.03){gh.u=.03;gh.vu=Math.abs(gh.vu)}if(gh.u>.97){gh.u=.97;gh.vu=-Math.abs(gh.vu)}if(gh.v<-1.2||(gh.vv>0&&gh.v>=0))L.ghost=null}
+  const gh=L.ghost;if(gh){gh.u+=gh.vu*dt;gh.v+=gh.vv*dt;if(gh.u<.03){gh.u=.03;gh.vu=Math.abs(gh.vu)}if(gh.u>.97){gh.u=.97;gh.vu=-Math.abs(gh.vu)}if(gh.vv>0&&gh.v>=0&&gh.v>L.pad.v-.15){gh.v=L.pad.v-.15;gh.vv=.01}if(gh.v<-1.2)L.ghost=null}
   if(full&&now-L.sent>66){L.sent=now;ppSend({pad:L.pad,yaw:Math.max(-1,Math.min(1,(L.pad.u-.5)*2.4+L.vel*.15))})}
   ppRaf=requestAnimationFrame(ppTick);try{ppDraw(cv,L,now,Q)}catch(e){}}
 function ppDraw(cv,L,now,Q){now=now||performance.now();const full=Q&&Q.view==="full",dpr=devicePixelRatio||1,g=ppGeo(cv,full);if(cv.width!==Math.round(g.W*dpr)||cv.height!==Math.round(g.H*dpr)){cv.width=Math.round(g.W*dpr);cv.height=Math.round(g.H*dpr)}
-  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,g.W,g.H);const S=getComputedStyle(document.documentElement),K=n=>S.getPropertyValue(n).trim();
-  const P={blue:K("--color-wheel-4"),white:K("--color-text"),deep:K("--color-surface-deep"),red:K("--color-danger"),wood:K("--color-block")};
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,g.W,g.H);
+  const P=ppPal||(ppPal=(S=>{const K=n=>S.getPropertyValue(n).trim();return{blue:K("--color-wheel-4"),white:K("--color-text"),deep:K("--color-surface-deep"),red:K("--color-danger"),wood:K("--color-block")}})(getComputedStyle(document.documentElement)));
   const{X,Y,W}=g,v0=g.vmin,t0=Y(v0),t1=Y(1),tn=Y(0);
   // table
   c.fillStyle=P.deep;c.beginPath();c.moveTo(X(0,1),t1);c.lineTo(X(1,1),t1);c.lineTo(X(1,1),t1+g.H*.03);c.lineTo(X(0,1),t1+g.H*.03);c.fill();
