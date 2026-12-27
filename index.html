@@ -273,6 +273,8 @@ body.crplay[data-s=cr] #top{display:none}body.crplay[data-s=cr] #reacts{bottom:c
 .crcard{position:relative;height:184px;flex:none;margin:var(--space-3) 0 var(--space-4);border-radius:var(--radius-lg);overflow:hidden}.crcard .crpv{inset:0;width:100%;height:100%}
 .crfin{position:absolute;left:0;right:0;top:calc(54px + env(safe-area-inset-top));text-align:center;pointer-events:none;text-shadow:0 2px 8px #0008}.crfin h2{color:var(--color-primary);font-size:var(--font-size-2xl);margin:0}.crfin p{margin:var(--space-1) 0 0}
 .crrot{display:flex;align-items:center;gap:var(--space-3);font-weight:var(--font-weight-semibold);margin:var(--space-4) 0 0}.crrot svg{width:28px;height:28px;flex:none;stroke:var(--color-primary)}
+.pplab{font-size:var(--font-size-md);font-weight:var(--font-weight-semibold);margin:var(--space-3) 0 var(--space-2)}.ppto{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-3)}.ppto button{min-height:var(--size-btn);border-radius:var(--radius-lg);background:var(--color-surface);color:var(--color-text);font-size:var(--font-size-2xl);font-weight:var(--font-weight-semibold)}.ppto .on{background:var(--color-primary);color:var(--color-on-primary)}
+.ppvw{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}.ppvw button{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-1);padding:var(--space-3) var(--space-4) var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface);color:var(--color-text);text-align:left;min-height:0}.ppvw .on{box-shadow:inset 0 0 0 3px var(--color-primary)}.ppvw svg{height:19vh;width:100%}.ppvw b{font-size:var(--font-size-md)}.ppvw small{font-size:var(--font-size-xs);color:var(--color-text-muted)}
 .ppsc{display:flex;justify-content:center;align-items:baseline;gap:var(--space-2);font-size:var(--font-size-xl);font-weight:600;margin-top:var(--space-1)}.ppsc i{font-style:normal;color:var(--color-text-muted)}.ppbox{flex:1;position:relative;min-height:0;margin:0 calc(-1 * var(--space-5))}.ppbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .towbox{flex:1;position:relative;min-height:0;margin:var(--space-2) calc(-1 * var(--space-5)) 0}.towbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .towhint{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:var(--space-3)}
@@ -607,6 +609,7 @@ function connect(code,host){
   try{ch=sb.channel("ofq-"+code,{config:{broadcast:{self:false},presence:{key:me.id}}});
   ch.on("broadcast",{event:"m"},({payload})=>apply(payload));
   ch.on("broadcast",{event:"rtc"},({payload})=>rtcIn(payload));
+  ch.on("broadcast",{event:"pp"},({payload})=>ppIn(payload));
   ch.on("presence",{event:"sync"},onPresence);
   ch.subscribe(st=>{
     connected=st==="SUBSCRIBED";
@@ -1610,82 +1613,112 @@ function towSpin(){const V=towView();if(Math.abs(V.va)<.0005)return;V.a+=V.va;V.
   document.addEventListener("wheel",e=>{if(e.target.id!=="towc")return;e.preventDefault();const V=towView();V.z=Math.max(.7,Math.min(3,V.z*(e.deltaY<0?1.1:.9)));towPaint()},{passive:false});
   addEventListener("resize",()=>towPaint())})();
 /* ----- Ping-pong : chaque téléphone tient sa moitié de table, la balle passe par le filet ----- */
-// repère d'une moitié : u = de gauche à droite (0..1), v = du filet (0) à mon bord (1)
-const PP_WIN=5,PP_PAD=.14;
-XG.pp={title:"Ping-pong",short:"Ping-pong",sname:"le ping-pong",icon:"paddle",col:"var(--color-danger)",sub:"Chacun sa moitié de table",ff:true,noReacts:true,
-  init:d=>({id:d.id,at:d.first,serve:d.first,n:0,inb:null,sc:{},done:false,winner:null}),
+// repère d'une moitié : u = de gauche à droite (0..1), v = du filet (0) à mon bord (1) ; la moitié de l'autre a v négatif
+const PP_PAD=.14,PP_TO=[3,5,7,11];
+XG.pp={title:"Ping-pong",short:"Ping-pong",sname:"le ping-pong",icon:"paddle",col:"var(--color-danger)",sub:"Ta moitié ou toute la table",ff:true,noReacts:true,
+  // celui qui lance la partie choisit le score et la vue ; par défaut 5 points, chacun sa moitié
+  init:d=>({id:d.id,host:d.by||d.first,cfg:false,to:5,view:"half",at:d.first,serve:d.first,n:0,inb:null,sc:{},done:false,winner:null}),
   done:Q=>Q.done,
-  on:{pass(Q,d){if(Q.done||d.by!==Q.at||d.n!==Q.n)return false;Q.at=other(d.by);Q.n++;Q.inb={u:1-d.u,vu:-d.vu,vv:-d.vv}},
+  on:{cfg(Q,d){if(Q.cfg||d.by!==Q.host)return false;Q.cfg=true;Q.to=PP_TO.includes(d.to)?d.to:5;Q.view=d.view==="full"?"full":"half"},
+    pass(Q,d){if(Q.done||d.by!==Q.at||d.n!==Q.n)return false;Q.at=other(d.by);Q.n++;Q.inb={u:1-d.u,vu:-d.vu,vv:-d.vv}},
     point(Q,d){if(Q.done||d.by!==Q.at||d.n!==Q.n)return false;const w=other(d.by);Q.sc[w]=(Q.sc[w]||0)+1;Q.n++;Q.inb=null;Q.at=Q.serve=d.by;
-      if(Q.sc[w]>=PP_WIN){Q.done=true;Q.winner=w;const[a,b]=G.players;xEnd(Q.id,"pp",w,`${name(w)} gagne au ping-pong (${Q.sc[a]||0} – ${Q.sc[b]||0})`)}}},
+      if(Q.sc[w]>=(Q.to||5)){Q.done=true;Q.winner=w;const[a,b]=G.players;xEnd(Q.id,"pp",w,`${name(w)} gagne au ping-pong (${Q.sc[a]||0} – ${Q.sc[b]||0})`)}}},
+  act:{to(Q,v){local.ppTo=+v;render()},view(Q,v){local.ppView=v;render()},
+    go(Q){if(!Q.cfg&&Q.host===me.id)act("pp:cfg",{by:me.id,to:local.ppTo||5,view:local.ppView||"half"})}},
   view(Q){const o=other(me.id),a=Q.sc[me.id]||0,b=Q.sc[o]||0;
     if(Q.done)return endView(Q.winner,endPts("pp",Q.winner),"pp",`${a} – ${b}`);
+    if(!Q.cfg){if(Q.host!==me.id)return`<div class="ddmid"><p class="label">Ping-pong</p><h2>${esc(name(Q.host))} règle la partie…</h2></div>`;
+      const to=local.ppTo||5,vw=local.ppView||"half";
+      return`<p class="pplab">Points pour gagner</p><div class="ppto">${PP_TO.map(n=>`<button class="${n===to?"on":""}" data-a="pp:to" data-v="${n}">${n}</button>`).join("")}</div><p class="small center">5 par défaut</p>
+        <p class="pplab">Vue du terrain</p><div class="ppvw">${[["half","Ma moitié","Plus grand, la balle arrive par le filet"],["full","Toute la table",`Tu vois aussi ${esc(name(o))} et sa raquette`]].map(([k,t,s])=>
+          `<button class="${k===vw?"on":""}" data-a="pp:view" data-v="${k}">${ppMini(k==="full")}<b>${t}</b><small>${s}</small></button>`).join("")}</div>
+        <p class="small center">Ma moitié par défaut</p><button class="go" data-a="pp:go">C'est parti</button>`}
     requestAnimationFrame(ppStart);
     return`<div class="ppsc"><b>${a}</b><i>–</i><b>${b}</b></div>
-      <div class="ppbox"><canvas id="ppc" aria-label="Ta moitié de table, glisse le doigt pour bouger la raquette"></canvas></div>`}};
-function ppL(){const Q=G&&G.pp;if(!Q)return null;if(!local.pp||local.pp.id!==Q.id)local.pp={id:Q.id,n:-1,ball:null,pad:{u:.5,v:.86},pu:.5,pt:0,vel:0,vv:0,hit:0};return local.pp}
-function ppGeo(cv){const W=cv.clientWidth,H=cv.clientHeight,top=H*.13,bot=H*.92,far=W*.31,near=W*.48;
-  const Y=v=>top+(bot-top)*v,HW=v=>far+(near-far)*Math.max(0,Math.min(1.15,v)),X=(u,v)=>W/2+(u-.5)*2*HW(v);return{W,H,top,bot,Y,HW,X}}
-function ppZ(b){return b.vv>0?(b.v<.5?.5*(1-(b.v/.5)**2):.3*Math.sin(Math.PI*Math.min(1,(b.v-.5)/.9))):.3+.25*Math.max(0,b.v)}
+      <div class="ppbox"><canvas id="ppc" aria-label="${Q.view==="full"?"Toute la table":"Ta moitié de table"}, glisse le doigt pour bouger la raquette"></canvas></div>`}};
+// petit aperçu de chaque vue, aux couleurs de l'appli
+function ppMini(full){const t="var(--color-wheel-4)",w="var(--color-text)",d="var(--color-surface-deep)",r="var(--color-danger)",b="var(--color-block)";
+  return`<svg viewBox="0 0 127 170" aria-hidden="true">${full?`<path d="M38 8H89L117 160H10Z" fill="${t}" stroke="${w}" stroke-width="2.5" stroke-linejoin="round"/><path d="M63.5 8V160" stroke="${w}" stroke-width="1.2" opacity=".8"/><rect x="24" y="76" width="79" height="8" fill="${d}" opacity=".5"/><path d="M24 76H103" stroke="${w}" stroke-width="3"/><ellipse cx="74" cy="24" rx="9" ry="8" fill="${d}" stroke="${b}" stroke-width="2"/><circle cx="58" cy="60" r="4" fill="${w}"/>`
+    :`<path d="M30 30H97L117 160H10Z" fill="${t}" stroke="${w}" stroke-width="2.5" stroke-linejoin="round"/><path d="M63.5 30V160" stroke="${w}" stroke-width="1.2" opacity=".8"/><rect x="24" y="12" width="79" height="18" fill="${d}" opacity=".5"/><path d="M24 12H103" stroke="${w}" stroke-width="3"/><circle cx="72" cy="80" r="5" fill="${w}"/>`}
+    <ellipse cx="${full?54:58}" cy="${full?138:134}" rx="${full?13:16}" ry="${full?12:15}" fill="${r}" stroke="${b}" stroke-width="2"/><rect x="${full?51:55}" y="${full?149:148}" width="6" height="${full?14:16}" rx="3" fill="${b}"/></svg>`}
+function ppL(){const Q=G&&G.pp;if(!Q)return null;if(!local.pp||local.pp.id!==Q.id)local.pp={id:Q.id,n:-1,ball:null,ghost:null,opp:null,pad:{u:.5,v:.86},pt:0,vel:0,vv:0,hit:0,sent:0};return local.pp}
+// perspective : en vue « moitié » la table va du filet (v=0) à mon bord (v=1) ; en vue « table » elle va du bord de l'autre (v=-1) au mien
+function ppGeo(cv,full){const W=cv.clientWidth,H=cv.clientHeight;
+  if(!full){const top=H*.13,bot=H*.92,far=W*.31,near=W*.48,t=v=>v;
+    const HW=v=>far+(near-far)*Math.max(0,Math.min(1.15,v));return{W,H,top,bot,full,vmin:0,t,Y:v=>top+(bot-top)*v,HW,X:(u,v)=>W/2+(u-.5)*2*HW(v),V:y=>(y-top)/(bot-top),k:v=>.52+.48*v,zs:H*.11,nh:H*.075}}
+  const top=H*.05,bot=H*.93,far=W*.17,near=W*.48,t=v=>(v+1)/2;
+  const HW=v=>far+(near-far)*Math.max(-.05,Math.min(1.07,t(v)));return{W,H,top,bot,full,vmin:-1,t,Y:v=>top+(bot-top)*t(v),HW,X:(u,v)=>W/2+(u-.5)*2*HW(v),V:y=>2*(y-top)/(bot-top)-1,k:v=>.24+.72*t(v),zs:H*.085,nh:H*.045}}
+// hauteur de la balle au-dessus de la table (0 au rebond) ; même courbe des deux côtés du filet
+function ppZ(b){const v=Math.abs(b.v),inc=b.v>=0?b.vv>0:b.vv<0;return inc?(v<.5?.5*(1-(v/.5)**2):.3*Math.sin(Math.PI*Math.min(1,(v-.5)/.9))):.3+.25*v}
 let ppRaf=0,ppLast=0;
 // vitesse du geste : déplacement du doigt sur les 120 dernières ms (0 si le doigt ne bouge plus)
 function ppSwing(L,now){const h=(L.hs||[]).filter(p=>now-p.t<120);L.hs=h;if(h.length<2){L.vel=0;L.vv=0;return}const a=h[0],b=h[h.length-1],dt=Math.max(.03,(b.t-a.t)/1000);L.vel=(b.u-a.u)/dt;L.vv=(b.v-a.v)/dt}
-// bruit de balle : un « toc » court et sec
-function ppPock(vv){const f=Math.min(1,Math.abs(vv||0)/3);audio();beep(1150-f*250,0,.035,.4+f*.2,"sine");beep(2300,0,.012,.12,"sine");beep(280,0,.03+f*.03,.22+f*.2,"sine")}
+// bruit de balle : un « toc » court et sec (plus doux quand c'est l'autre qui frappe)
+function ppPock(vv,soft){const f=Math.min(1,Math.abs(vv||0)/3),s=soft?.45:1;audio();beep(1150-f*250,0,.035,(.4+f*.2)*s,"sine");beep(2300,0,.012,.12*s,"sine");beep(280,0,.03+f*.03,(.22+f*.2)*s,"sine")}
+// vue « toute la table » : on s'envoie la raquette et les frappes en direct, sans toucher à la partie
+function ppSend(p){const Q=G&&G.pp;if(!Q||Q.view!=="full"||!ch||!connected)return;ch.send({type:"broadcast",event:"pp",payload:{...p,id:Q.id,from:me.id}})}
+function ppIn(p){const L=local.pp;if(!p||p.from===me.id||!L||L.id!==p.id)return;const now=performance.now();
+  if(p.pad)L.opp={u:1-p.pad.u,v:-p.pad.v,yaw:-(p.yaw||0),hit:L.opp?L.opp.hit:0};
+  if(p.hit){L.ghost={u:1-p.hit.u,v:-p.hit.v,vu:-p.hit.vu,vv:-p.hit.vv};if(L.opp)L.opp.hit=now;ppPock(p.hit.vv,true)}}
 function ppStart(){if(ppRaf)return;ppLast=performance.now();ppRaf=requestAnimationFrame(ppTick)}
-function ppTick(now){ppRaf=0;now=now||performance.now();const Q=G&&G.pp,cv=$("ppc");if(!Q||Q.done||!cv||G.screen!=="pp")return;
-  const L=ppL(),dt=Math.min(.05,(now-ppLast)/1000);ppLast=now;ppSwing(L,now);
+function ppTick(now){ppRaf=0;now=now||performance.now();const Q=G&&G.pp,cv=$("ppc");if(!Q||Q.done||!Q.cfg||!cv||G.screen!=="pp")return;
+  const L=ppL(),dt=Math.min(.05,(now-ppLast)/1000),full=Q.view==="full";ppLast=now;ppSwing(L,now);
   // la balle arrive chez moi (ou c'est mon service)
-  if(Q.at===me.id&&L.n!==Q.n){L.n=Q.n;if(Q.inb)beep(900,0,.02,.12,"triangle");L.ball=Q.inb?{u:Q.inb.u,v:0,vu:Q.inb.vu,vv:Math.max(.5,Q.inb.vv)}:{u:L.pad.u,v:L.pad.v-.03,vu:0,vv:0,wait:now+2500}}
-  if(Q.at!==me.id)L.ball=null;
-  const b=L.ball;
-  if(b&&b.wait){b.u=L.pad.u;b.v=L.pad.v-.03;const fl=Math.max(0,-L.vv);if(now>b.wait||(fl>1&&now>b.wait-1900)){delete b.wait;b.vv=-Math.min(3,.8+fl*.4);b.vu=Math.max(-.5,Math.min(.5,L.vel*.25));L.hit=now;ppPock(b.vv)}}
+  if(Q.at===me.id&&L.n!==Q.n){L.n=Q.n;L.ghost=null;if(Q.inb)beep(900,0,.02,.12,"triangle");L.ball=Q.inb?{u:Q.inb.u,v:0,vu:Q.inb.vu,vv:Math.max(.5,Q.inb.vv)}:{u:L.pad.u,v:L.pad.v-.03,vu:0,vv:0,wait:now+2500}}
+  if(Q.at!==me.id){L.ball=null;if(L.n!==Q.n){L.n=Q.n;if(!Q.inb)L.ghost=null}}
+  const b=L.ball,hit=x=>{L.hit=now;ppPock(x.vv);ppSend({hit:{u:x.u,v:x.v,vu:x.vu,vv:x.vv}})};
+  if(b&&b.wait){b.u=L.pad.u;b.v=L.pad.v-.03;const fl=Math.max(0,-L.vv);if(now>b.wait||(fl>1&&now>b.wait-1900)){delete b.wait;b.vv=-Math.min(3,.8+fl*.4);b.vu=Math.max(-.5,Math.min(.5,L.vel*.25));hit(b)}}
   else if(b){const pv=b.v;b.u+=b.vu*dt;b.v+=b.vv*dt;
     if(b.u<.03){b.u=.03;b.vu=Math.abs(b.vu)}if(b.u>.97){b.u=.97;b.vu=-Math.abs(b.vu)}
-    if(b.vv>0&&b.v>=L.pad.v-.07&&pv<L.pad.v+.05&&Math.abs(b.u-L.pad.u)<PP_PAD){const smash=Math.max(0,-L.vv);b.vv=-Math.min(3,Math.max(.75,b.vv*1.04+smash*.45));b.vu=Math.max(-.9,Math.min(.9,(b.u-L.pad.u)*4+L.vel*.25));b.v=L.pad.v-.08;L.hit=now;ppPock(b.vv);buzz(b.vv<-1.8?50:25)}
-    if(b.vv<0&&b.v<0){L.ball=null;act("pp:pass",{by:me.id,n:Q.n,u:b.u,vu:b.vu,vv:b.vv})}
+    if(b.vv>0&&b.v>=L.pad.v-.07&&pv<L.pad.v+.05&&Math.abs(b.u-L.pad.u)<PP_PAD){const smash=Math.max(0,-L.vv);b.vv=-Math.min(3,Math.max(.75,b.vv*1.04+smash*.45));b.vu=Math.max(-.9,Math.min(.9,(b.u-L.pad.u)*4+L.vel*.25));b.v=L.pad.v-.08;hit(b);buzz(b.vv<-1.8?50:25)}
+    if(b.vv<0&&b.v<0){L.ball=null;if(full)L.ghost={u:b.u,v:b.v,vu:b.vu,vv:b.vv};act("pp:pass",{by:me.id,n:Q.n,u:b.u,vu:b.vu,vv:b.vv})}
     else if(b.v>1.15){L.ball=null;beep(220,0,.18,.12);act("pp:point",{by:me.id,n:Q.n})}}
-  ppRaf=requestAnimationFrame(ppTick);try{ppDraw(cv,L,now)}catch(e){}}
-function ppDraw(cv,L,now){now=now||performance.now();const dpr=devicePixelRatio||1,g=ppGeo(cv);if(cv.width!==Math.round(g.W*dpr)||cv.height!==Math.round(g.H*dpr)){cv.width=Math.round(g.W*dpr);cv.height=Math.round(g.H*dpr)}
+  // la balle chez l'autre (vue « table ») : on la fait avancer en attendant sa frappe ou le point
+  const gh=L.ghost;if(gh){gh.u+=gh.vu*dt;gh.v+=gh.vv*dt;if(gh.u<.03){gh.u=.03;gh.vu=Math.abs(gh.vu)}if(gh.u>.97){gh.u=.97;gh.vu=-Math.abs(gh.vu)}if(gh.v<-1.2||(gh.vv>0&&gh.v>=0))L.ghost=null}
+  if(full&&now-L.sent>66){L.sent=now;ppSend({pad:L.pad,yaw:Math.max(-1,Math.min(1,(L.pad.u-.5)*2.4+L.vel*.15))})}
+  ppRaf=requestAnimationFrame(ppTick);try{ppDraw(cv,L,now,Q)}catch(e){}}
+function ppDraw(cv,L,now,Q){now=now||performance.now();const full=Q&&Q.view==="full",dpr=devicePixelRatio||1,g=ppGeo(cv,full);if(cv.width!==Math.round(g.W*dpr)||cv.height!==Math.round(g.H*dpr)){cv.width=Math.round(g.W*dpr);cv.height=Math.round(g.H*dpr)}
   const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,g.W,g.H);const S=getComputedStyle(document.documentElement),K=n=>S.getPropertyValue(n).trim();
-  const blue=K("--color-wheel-4"),white=K("--color-text"),deep=K("--color-surface-deep"),red=K("--color-danger"),wood=K("--color-block");
-  const{X,Y,W}=g,t0=Y(0),t1=Y(1);
+  const P={blue:K("--color-wheel-4"),white:K("--color-text"),deep:K("--color-surface-deep"),red:K("--color-danger"),wood:K("--color-block")};
+  const{X,Y,W}=g,v0=g.vmin,t0=Y(v0),t1=Y(1),tn=Y(0);
   // table
-  c.fillStyle=deep;c.beginPath();c.moveTo(X(0,1),t1);c.lineTo(X(1,1),t1);c.lineTo(X(1,1),t1+g.H*.03);c.lineTo(X(0,1),t1+g.H*.03);c.fill();
-  c.fillStyle=blue;c.beginPath();c.moveTo(X(0,0),t0);c.lineTo(X(1,0),t0);c.lineTo(X(1,1),t1);c.lineTo(X(0,1),t1);c.closePath();c.fill();
-  c.strokeStyle=white;c.lineWidth=W*.012;c.lineJoin="round";c.stroke();
+  c.fillStyle=P.deep;c.beginPath();c.moveTo(X(0,1),t1);c.lineTo(X(1,1),t1);c.lineTo(X(1,1),t1+g.H*.03);c.lineTo(X(0,1),t1+g.H*.03);c.fill();
+  c.fillStyle=P.blue;c.beginPath();c.moveTo(X(0,v0),t0);c.lineTo(X(1,v0),t0);c.lineTo(X(1,1),t1);c.lineTo(X(0,1),t1);c.closePath();c.fill();
+  c.strokeStyle=P.white;c.lineWidth=W*.012;c.lineJoin="round";c.stroke();
   c.globalAlpha=.8;c.lineWidth=W*.006;c.beginPath();c.moveTo(W/2,t0);c.lineTo(W/2,t1);c.stroke();c.globalAlpha=1;
-  // filet
-  const nl=X(-.05,0),nr=X(1.05,0),nh=g.H*.075;c.fillStyle=deep;c.globalAlpha=.55;c.fillRect(nl,t0-nh,nr-nl,nh);c.globalAlpha=.35;c.strokeStyle=white;c.lineWidth=1;c.beginPath();
-  for(let x=nl+8;x<nr;x+=11){c.moveTo(x,t0-nh);c.lineTo(x,t0)}for(let y=t0-nh+10;y<t0;y+=11){c.moveTo(nl,y);c.lineTo(nr,y)}c.stroke();c.globalAlpha=1;
-  c.lineWidth=W*.012;c.lineCap="round";c.beginPath();c.moveTo(nl,t0-nh);c.lineTo(nr,t0-nh);c.moveTo(nl,t0-nh-4);c.lineTo(nl,t0+4);c.moveTo(nr,t0-nh-4);c.lineTo(nr,t0+4);c.stroke();
-  // balle et son ombre
-  const b=L.ball;if(b&&b.wait){const v=L.pad.v,R=W*(.075+.04*v),zc=ppZ({v,vv:1})*g.H*.11*(.6+.4*v),r=W*(.022+.02*v),hop=Math.abs(Math.sin(now/260))*R*.7;
-    c.fillStyle=white;c.beginPath();c.arc(X(L.pad.u,v),Y(v)-zc*.7-R*.55-r-hop,r,0,7);c.fill()}
-  else if(b){const v=Math.max(0,b.v),x=X(b.u,v),y=Y(v),r=W*(.022+.02*v),z=ppZ(b)*g.H*.11*(.6+.4*v),sp=Math.hypot(b.vv,b.vu);
-    c.fillStyle=deep;c.globalAlpha=.45;c.beginPath();c.ellipse(x,y,r*1.1,r*.4,0,0,7);c.fill();c.globalAlpha=1;
-    if(sp>1.5){c.fillStyle=white;for(let k=1;k<=4;k++){const t=k*.022,v2=Math.max(0,b.v-b.vv*t),u2=b.u-b.vu*t;c.globalAlpha=.22*(1-k/5)*Math.min(1,(sp-1.5)/1);c.beginPath();c.arc(X(u2,v2),Y(v2)-ppZ({v:v2,vv:b.vv})*g.H*.11*(.6+.4*v2),r*(1-k*.12),0,7);c.fill()}c.globalAlpha=1}
-    c.fillStyle=white;c.beginPath();c.arc(x,y-z,r,0,7);c.fill()}
-  // raquette en 3D : face rouge en coup droit (à droite), noire en revers (à gauche) ; elle se tourne avec le geste
-  // et part vers le filet à la frappe. On la dessine à la hauteur de la balle pour la toucher à plat.
-  const hf=Math.max(0,1-(now-(L.hit||0))/220),sw=Math.sin(hf*Math.PI),yaw=Math.max(-1,Math.min(1,(L.pad.u-.5)*2.4+L.vel*.15)),side=yaw>=0?1:-1,
-    R=W*(.075+.04*L.pad.v),zc=ppZ({v:L.pad.v,vv:1})*g.H*.11*(.6+.4*L.pad.v),px=X(L.pad.u,L.pad.v),py=Y(L.pad.v)-zc*.7-sw*R*.6,
+  const op=full&&L.opp,ball=(b,wait)=>ppBall(c,g,P,b,L,now,wait);
+  if(full){if(op){ppPaddle(c,g,P,op,now,true);c.fillStyle=P.white;c.globalAlpha=.75;c.font=`600 ${Math.round(W*.032)}px Fredoka,sans-serif`;c.textAlign="center";c.fillText(name(other(me.id)),X(op.u,op.v)+W*.1,Y(op.v)-W*.02);c.globalAlpha=1}if(L.ghost&&L.ghost.v<0)ball(L.ghost);else if(G.pp.at!==me.id&&!G.pp.inb&&op)ppBall(c,g,P,{u:op.u,v:op.v},{pad:op},now,true,true)}
+  ppNet(c,g,P,tn);
+  if(full&&L.ghost&&L.ghost.v>=0)ball(L.ghost);
+  if(L.ball)ball(L.ball,!!L.ball.wait);
+  ppPaddle(c,g,P,{u:L.pad.u,v:L.pad.v,yaw:Math.max(-1,Math.min(1,(L.pad.u-.5)*2.4+L.vel*.15)),hit:L.hit},now,false)}
+function ppNet(c,g,P,tn){const{X,W}=g,nl=X(-.05,0),nr=X(1.05,0),nh=g.nh;c.fillStyle=P.deep;c.globalAlpha=.55;c.fillRect(nl,tn-nh,nr-nl,nh);c.globalAlpha=.35;c.strokeStyle=P.white;c.lineWidth=1;c.beginPath();
+  for(let x=nl+8;x<nr;x+=11){c.moveTo(x,tn-nh);c.lineTo(x,tn)}for(let y=tn-nh+10;y<tn;y+=11){c.moveTo(nl,y);c.lineTo(nr,y)}c.stroke();c.globalAlpha=1;
+  c.lineWidth=W*.012;c.lineCap="round";c.beginPath();c.moveTo(nl,tn-nh);c.lineTo(nr,tn-nh);c.moveTo(nl,tn-nh-4);c.lineTo(nl,tn+4);c.moveTo(nr,tn-nh-4);c.lineTo(nr,tn+4);c.stroke()}
+// la balle, son ombre et sa traînée ; au service elle rebondit sur la raquette de celui qui sert
+function ppBall(c,g,P,b,L,now,wait,opp){const{X,Y,W}=g;
+  if(wait){const pd=opp?L.pad:L.pad,v=pd.v,R=W*.115*g.k(v),zc=ppZ({v,vv:v>=0?1:-1})*g.zs*g.k(v),r=W*.042*g.k(v),hop=Math.abs(Math.sin(now/260))*R*.7;
+    c.fillStyle=P.white;c.beginPath();c.arc(X(pd.u,v),Y(v)-zc*.7-R*.55-r-hop,r,0,7);c.fill();return}
+  const v=Math.max(g.vmin,b.v),x=X(b.u,v),y=Y(v),r=W*.042*g.k(v),z=ppZ(b)*g.zs*g.k(v),sp=Math.hypot(b.vv,b.vu);
+  c.fillStyle=P.deep;c.globalAlpha=.45;c.beginPath();c.ellipse(x,y,r*1.1,r*.4,0,0,7);c.fill();c.globalAlpha=1;
+  if(sp>1.5){c.fillStyle=P.white;for(let k=1;k<=4;k++){const t=k*.022,v2=Math.max(g.vmin,b.v-b.vv*t),u2=b.u-b.vu*t;c.globalAlpha=.22*(1-k/5)*Math.min(1,(sp-1.5)/1);c.beginPath();c.arc(X(u2,v2),Y(v2)-ppZ({v:v2,vv:b.vv})*g.zs*g.k(v2),r*(1-k*.12),0,7);c.fill()}c.globalAlpha=1}
+  c.fillStyle=P.white;c.beginPath();c.arc(x,y-z,r,0,7);c.fill()}
+// raquette en 3D : face rouge en coup droit, noire en revers ; elle se tourne avec le geste et part vers le filet à la frappe.
+// On la dessine à la hauteur de la balle pour la toucher à plat. Celle de l'autre est vue de face, manche vers le fond.
+function ppPaddle(c,g,P,p,now,opp){const{X,Y,W}=g,hf=Math.max(0,1-(now-(p.hit||0))/220),sw=Math.sin(hf*Math.PI),yaw=p.yaw||0,side=yaw>=0?1:-1,
+    k=g.k(p.v),R=W*.115*k,zc=ppZ({v:p.v,vv:opp?-1:1})*g.zs*k,px=X(p.u,p.v),py=Y(p.v)-zc*.7+(opp?sw*R*.6:-sw*R*.6),
     open=.5+.4*(1-Math.abs(yaw))+sw*.25,rx=R*Math.min(1,open+.1),ry=R*(.82+sw*.12),edge=R*.16*(1-open*.6)+R*.05;
-  c.save();c.translate(px,py);c.rotate(-yaw*.45+sw*side*.2);
-  // manche vers le joueur, du côté de la main
-  c.fillStyle=wood;c.beginPath();c.moveTo(-R*.17,ry*.82);c.lineTo(R*.17,ry*.82);c.lineTo(R*.15,ry*.82+R*1.05);c.quadraticCurveTo(0,ry*.82+R*1.18,-R*.15,ry*.82+R*1.05);c.closePath();c.fill();
-  c.fillStyle=deep;c.globalAlpha=.25;c.fillRect(-R*.17,ry*.82,R*.34,R*.12);c.globalAlpha=1;
-  // épaisseur (le bord en bois qu'on voit de biais), puis la face
-  c.fillStyle=wood;c.beginPath();c.ellipse(-side*edge,R*.04,rx,ry,0,0,7);c.fill();
-  c.fillStyle=side>0?red:deep;c.beginPath();c.ellipse(0,0,rx,ry,0,0,7);c.fill();
-  c.strokeStyle=wood;c.lineWidth=R*.05;c.stroke();
-  // reflet du caoutchouc, plus vif au moment de la frappe
-  c.fillStyle=white;c.globalAlpha=.12+sw*.2;c.beginPath();c.ellipse(-rx*.3,-ry*.35,rx*.38,ry*.18,-.3,0,7);c.fill();c.globalAlpha=1;c.restore();
-  // trace du geste
-  if(sw>.05){c.strokeStyle=white;c.globalAlpha=sw*.35;c.lineWidth=R*.12;c.lineCap="round";c.beginPath();c.arc(px,py+R*.9,R*1.5,Math.PI*1.25,Math.PI*1.75);c.stroke();c.globalAlpha=1}}
+  c.save();c.translate(px,py);c.rotate((opp?Math.PI:0)-yaw*.45+sw*side*.2);
+  c.fillStyle=P.wood;c.beginPath();c.moveTo(-R*.17,ry*.82);c.lineTo(R*.17,ry*.82);c.lineTo(R*.15,ry*.82+R*1.05);c.quadraticCurveTo(0,ry*.82+R*1.18,-R*.15,ry*.82+R*1.05);c.closePath();c.fill();
+  c.fillStyle=P.deep;c.globalAlpha=.25;c.fillRect(-R*.17,ry*.82,R*.34,R*.12);c.globalAlpha=1;
+  c.fillStyle=P.wood;c.beginPath();c.ellipse(-side*edge,R*.04,rx,ry,0,0,7);c.fill();
+  c.fillStyle=(side>0)!==opp?P.red:P.deep;c.beginPath();c.ellipse(0,0,rx,ry,0,0,7);c.fill();
+  c.strokeStyle=P.wood;c.lineWidth=R*.05;c.stroke();
+  c.fillStyle=P.white;c.globalAlpha=.12+sw*.2;c.beginPath();c.ellipse(-rx*.3,-ry*.35,rx*.38,ry*.18,-.3,0,7);c.fill();c.globalAlpha=1;c.restore();
+  if(sw>.05&&!opp){c.strokeStyle=P.white;c.globalAlpha=sw*.35;c.lineWidth=R*.12;c.lineCap="round";c.beginPath();c.arc(px,py+R*.9,R*1.5,Math.PI*1.25,Math.PI*1.75);c.stroke();c.globalAlpha=1}}
 // la raquette suit le doigt (un peu au-dessus, pour qu'on la voie)
-(()=>{const mv=e=>{if(e.target.id!=="ppc")return;e.preventDefault();const cv=e.target,L=ppL();if(!L)return;const r=cv.getBoundingClientRect(),g=ppGeo(cv),y=e.clientY-r.top-g.W*.03;
-    const v=Math.max(.6,Math.min(1,(y-g.top)/(g.bot-g.top))),u=Math.max(0,Math.min(1,.5+(e.clientX-r.left-g.W/2)/(2*g.HW(v)))),now=performance.now();
+(()=>{const mv=e=>{if(e.target.id!=="ppc")return;e.preventDefault();const cv=e.target,L=ppL();if(!L)return;const r=cv.getBoundingClientRect(),g=ppGeo(cv,G.pp&&G.pp.view==="full"),y=e.clientY-r.top-g.W*.03;
+    const v=Math.max(.6,Math.min(1,g.V(y))),u=Math.max(0,Math.min(1,.5+(e.clientX-r.left-g.W/2)/(2*g.HW(v)))),now=performance.now();
     L.pt=now;L.pad={u,v};(L.hs=L.hs||[]).push({t:now,u,v});if(L.hs.length>40)L.hs.shift();if(!ppRaf)ppStart()};
   document.addEventListener("pointerdown",e=>{if(e.target.id==="ppc"){audio();try{e.target.setPointerCapture(e.pointerId)}catch(x){}mv(e)}});
   document.addEventListener("touchmove",e=>{if(e.target.id==="ppc")e.preventDefault()},{passive:false});
@@ -2816,7 +2849,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-27.15";let updShown=false;
+const APP_V="2026-12-27.3";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
