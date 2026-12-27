@@ -52,7 +52,8 @@ input:focus{border-color:var(--color-primary);outline:none}
 #view,#viewTop{display:flex;flex-direction:column;gap:var(--space-4)}#view{flex:1}#viewTop:empty,#view:empty{display:none}
 .stack{display:flex;flex-direction:column;gap:var(--space-3)}
 .grow{flex:1;display:flex;flex-direction:column;justify-content:center;gap:var(--space-4)}
-[hidden]{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* barre du haut */
 .hdr{display:flex;align-items:center;gap:var(--space-3);min-height:var(--size-icon-btn)}
 .hdr .ttl{font-size:var(--font-size-xl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -428,7 +429,7 @@ input[type=range]::-moz-range-thumb{width:var(--size-icon);height:var(--size-ico
 .rpanel{display:none;background:var(--color-surface);border-radius:var(--radius-full);height:var(--size-react);padding:0 var(--space-4);gap:var(--space-5);align-items:center;box-shadow:var(--shadow-sm)}
 #reacts.open .rpanel{display:flex}
 .rpanel button{background:none;font-size:26px;line-height:1;touch-action:manipulation;width:var(--size-avatar-sm);height:var(--size-avatar-sm);min-height:0;padding:0}.rpanel svg{width:var(--size-chip);height:var(--size-chip)}.fly svg{width:var(--size-icon-2xl);height:var(--size-icon-2xl)}
-.fly{position:fixed;line-height:1;font-size:var(--font-size-5xl);z-index:6;pointer-events:none;will-change:transform,opacity;animation:fly 1.8s cubic-bezier(.35,.1,.6,1) both!important} /* !important : la règle générale « animation:none » plus haut la bloquait */
+.fly{position:fixed;line-height:1;font-size:var(--font-size-5xl);z-index:6;pointer-events:none;will-change:transform,opacity;animation:fly 1.8s cubic-bezier(.35,.1,.6,1) both!important} /* !important : l'envol reste même avec « Réduire les animations » */
 @keyframes fly{0%{transform:translateY(0) scale(.5);opacity:0}10%{transform:translateY(-12px) scale(1);opacity:1}75%{opacity:1}100%{transform:translateY(var(--fly-y,-100vh)) scale(1.3);opacity:0}}
 #toast{position:fixed;left:var(--space-5);right:var(--space-5);top:calc(var(--space-3) + env(safe-area-inset-top));z-index:7;display:flex;flex-direction:column;gap:var(--space-2-5);align-items:center;pointer-events:none}
 .t{display:flex;align-items:center;gap:var(--space-3);width:100%;max-width:var(--size-sheet-max);min-height:var(--size-btn-sm);background:var(--color-surface-2);border-radius:var(--radius-full);padding:0 var(--space-5) 0 18px;font-weight:var(--font-weight-medium);font-size:var(--font-size-sm);box-shadow:var(--shadow-lg)}
