@@ -286,6 +286,14 @@ body.penplay[data-s=pen] #top{display:none}body.penplay[data-s=pen] .wrap{max-wi
 .pensc{display:flex;align-items:center;gap:var(--space-1);pointer-events:none}.pensc.r{margin-left:auto}.pensc .av{width:var(--size-pill);height:var(--size-pill);font-size:var(--font-size-sm);margin:0 var(--space-0-5)}.pensc i{position:relative;width:10px;height:10px;border-radius:50%;flex:none}.pensc i::before{content:"";position:absolute;inset:1.4px;border-radius:50%;background:#ffffff40}.pensc .in::before{inset:0;background:var(--pc)}.pensc .on::before{inset:0;background:none;border:var(--border-2) solid var(--pc)}
 .pensc .no::before,.pensc .no::after{content:"";position:absolute;left:0;right:0;top:4px;bottom:auto;height:2.2px;border-radius:2px;background:var(--color-text-muted);opacity:.75;transform:rotate(45deg)}.pensc .no::after{transform:rotate(-45deg)}
 .pentt{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top));text-align:center;pointer-events:none;text-shadow:0 2px 8px #0008}.pentt h2{color:var(--color-primary);font-size:var(--font-size-3xl)}.pentt .bad{color:var(--color-danger)}.pentt p{font-weight:var(--font-weight-medium);margin-top:var(--space-0-5)}
+body.arplay[data-s=ar] #top{display:none}body.arplay[data-s=ar] #reacts{right:calc(50% - 150px);bottom:calc(var(--space-2) + env(safe-area-inset-bottom))}body.arplay[data-s=ar] .wrap{max-width:none;padding:0;gap:0;min-height:100svh}
+.arbox .catop{pointer-events:none}.arbox .catop .cahp,.arbox .armap{pointer-events:none}.armap{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:150px;height:42px}.armap svg{display:block;width:150px;height:42px}.armap text{font:600 14px var(--font-family)}
+.artt{position:absolute;left:0;right:0;top:calc(50px + env(safe-area-inset-top));text-align:center;pointer-events:none;text-shadow:0 2px 8px #0008}.artt h2{color:var(--color-primary);font-size:26px;line-height:31px;margin:0}.artt h2.big{font-size:40px;line-height:44px;margin-top:-14px}.artt h2.bad{color:var(--color-danger)}.artt p{margin:3px 0 0;font-size:14px;color:var(--color-text)}
+.arpick{font-size:18px;margin:0 0 var(--space-3)}.arcards{flex:1;display:flex;flex-direction:column;gap:var(--space-3);min-height:0}.arcards button{flex:1;max-height:164px;min-height:0;display:flex;align-items:center;gap:var(--space-4);justify-content:flex-start;padding:0 var(--space-3);border-radius:var(--radius-xl);background:var(--color-surface);color:var(--color-text);text-align:left}.arcards .arpv{width:150px;height:96px;flex:none;border-radius:12px}.arcards b{display:block;font-size:16px}.arcards small{display:block;font-size:13px;color:var(--color-text-muted);margin-top:var(--space-1);font-weight:400}
+.arcard{height:min(200px,30svh);flex:none;border-radius:var(--radius-lg);overflow:hidden}.arcard .arpv{display:block;width:100%;height:100%}
+.arpre{flex:1;display:flex;flex-direction:column;min-height:0}
+@media (orientation:landscape) and (max-height:500px){.arcards{flex-direction:row}.arcards button{flex-direction:column;justify-content:center;gap:var(--space-2);max-height:none;padding:var(--space-3);text-align:center}.arcards .arpv{width:100%;height:110px}
+.arpre{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:var(--space-3) var(--space-5);align-items:center}.arpre .arcard{height:170px}.arpre .label,.arpre .crrot,.arpre .spacer{display:none}.arpre .pcrules{margin:0}.arpre .go{grid-column:1/3}}
 body.caplay[data-s=cata] #top{display:none}body.caplay[data-s=cata] #reacts{right:calc(50% - var(--size-react)/2);bottom:calc(var(--space-2) + env(safe-area-inset-bottom))}body.caplay[data-s=cata] .wrap{max-width:none;padding:0;gap:0;min-height:100svh}
 .cabox{position:relative;flex:1;height:100svh;min-height:0;overflow:hidden;background:#0a2b2c;user-select:none;-webkit-user-select:none}.cabox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .catop{position:absolute;left:calc(var(--space-4) + env(safe-area-inset-left));right:calc(var(--space-4) + env(safe-area-inset-right));top:calc(var(--space-2) + env(safe-area-inset-top));display:flex;align-items:center;gap:var(--space-3);pointer-events:none}.catop>*{pointer-events:auto}
@@ -375,10 +383,10 @@ input[type=range]::-moz-range-thumb{width:var(--size-icon);height:var(--size-ico
 .end h2{font-size:var(--font-size-4xl)}.end .yes{color:var(--color-primary)}.end .pill{margin-top:var(--space-4)}
 .end .word{margin:var(--space-2-5) 0 var(--space-3)}
 /* fin de partie en paysage (course, catapultes) : joueurs à gauche, résultat à droite, sans défilement */
-@media (orientation:landscape) and (max-height:500px){:is(body[data-s=cr],body[data-s=cata]) .end{display:grid;grid-template-columns:auto 1fr;column-gap:var(--space-7);row-gap:var(--space-1);align-items:center;justify-items:start;text-align:left;margin-top:0}
-:is(body[data-s=cr],body[data-s=cata]) .end .pair{grid-row:1/4;margin:0;gap:var(--space-4)}:is(body[data-s=cr],body[data-s=cata]) .end .pl{width:72px}
-:is(body[data-s=cr],body[data-s=cata]) .end .win .av{width:72px;height:72px;font-size:40px}:is(body[data-s=cr],body[data-s=cata]) .end .lose .av{width:56px;height:56px;font-size:32px}
-:is(body[data-s=cr],body[data-s=cata]) .end h2{font-size:var(--font-size-2xl);margin:0}:is(body[data-s=cr],body[data-s=cata]) .end .pill{margin-top:var(--space-1)}:is(body[data-s=cr],body[data-s=cata]) .tot{margin-top:var(--space-2);min-height:40px}}
+@media (orientation:landscape) and (max-height:500px){:is(body[data-s=cr],body[data-s=cata],body[data-s=ar]) .end{display:grid;grid-template-columns:auto 1fr;column-gap:var(--space-7);row-gap:var(--space-1);align-items:center;justify-items:start;text-align:left;margin-top:0}
+:is(body[data-s=cr],body[data-s=cata],body[data-s=ar]) .end .pair{grid-row:1/4;margin:0;gap:var(--space-4)}:is(body[data-s=cr],body[data-s=cata],body[data-s=ar]) .end .pl{width:72px}
+:is(body[data-s=cr],body[data-s=cata],body[data-s=ar]) .end .win .av{width:72px;height:72px;font-size:40px}:is(body[data-s=cr],body[data-s=cata],body[data-s=ar]) .end .lose .av{width:56px;height:56px;font-size:32px}
+:is(body[data-s=cr],body[data-s=cata],body[data-s=ar]) .end h2{font-size:var(--font-size-2xl);margin:0}:is(body[data-s=cr],body[data-s=cata],body[data-s=ar]) .end .pill{margin-top:var(--space-1)}:is(body[data-s=cr],body[data-s=cata],body[data-s=ar]) .tot{margin-top:var(--space-2);min-height:40px}}
 .tot{display:flex;align-items:center;gap:var(--space-2);background:var(--color-surface);border-radius:var(--radius-lg);min-height:var(--size-row);padding:0 var(--space-4);width:100%;margin-top:var(--space-7)}
 .tot .av{width:var(--size-avatar-xs);height:var(--size-avatar-xs);font-size:var(--font-size-emoji-sm);background:none!important}.tot b{font-size:var(--font-size-xl)}.tot .w{color:var(--color-primary)}.tot i{font-style:normal;color:var(--color-text-muted);margin:0 var(--space-3)}
 .tot>span:nth-of-type(1){flex:1}.tot>span:nth-of-type(2){flex:1;text-align:right}
@@ -487,7 +495,7 @@ const DEF={l:"Ce soir",q:"Qu'est-ce qu'on fait ce soir ?",c:[
  {l:"Jeu vidéo",q:"En équipe ou l'un contre l'autre ?",c:[
   {l:"Coop",q:"Quel jeu coop ?",c:["It Takes Two","Split Fiction","Overcooked 2","Minecraft","Unravel Two","Portal 2"]},
   {l:"1 contre 1",q:"Quel jeu ?",c:["FC / FIFA","Mario Kart","Smash Bros","Rocket League","Street Fighter","Tekken"]}]},
- {l:"Jeu dans l'appli",q:"Quel jeu ?",c:[{l:"Bataille navale",game:"naval"},{l:"Esprit commun",game:"esprit"},{l:"Chrono à l'aveugle",game:"chrono"},{l:"4 à la suite",game:"p4"},{l:"Duel de réflexes",game:"rx"},{l:"Morpion géant",game:"mg"},{l:"Mémoire musicale",game:"mm"},{l:"Petits chevaux",game:"pc"},{l:"Mots croisés",game:"cw"},{l:"Labyrinthe aveugle",game:"lab"},{l:"La tour",game:"tow"},{l:"Ping-pong",game:"pp"},{l:"Dessine, je devine",game:"dd"},{l:"Course des toits",game:"cr"},{l:"Catapultes",game:"cata"},{l:"Tirs au but",game:"pen"}]},
+ {l:"Jeu dans l'appli",q:"Quel jeu ?",c:[{l:"Bataille navale",game:"naval"},{l:"Esprit commun",game:"esprit"},{l:"Chrono à l'aveugle",game:"chrono"},{l:"4 à la suite",game:"p4"},{l:"Duel de réflexes",game:"rx"},{l:"Morpion géant",game:"mg"},{l:"Mémoire musicale",game:"mm"},{l:"Petits chevaux",game:"pc"},{l:"Mots croisés",game:"cw"},{l:"Labyrinthe aveugle",game:"lab"},{l:"La tour",game:"tow"},{l:"Ping-pong",game:"pp"},{l:"Dessine, je devine",game:"dd"},{l:"Course des toits",game:"cr"},{l:"Catapultes",game:"cata"},{l:"Tirs au but",game:"pen"},{l:"Duel dans le noir",game:"ar"}]},
  {l:"Jeu de cartes",q:"Quel jeu à deux ?",c:["Speed","Rami","Uno","Bataille corse","Poker","Belote à 2","Skyjo"]},
  {l:"Commander",q:"On commande quoi ?",c:["Pizza","Sushi","Burger","Kebab","Thaï","Indien","Tacos"]},
  {l:"Défi !",defi:true}
@@ -553,7 +561,7 @@ function confetti(){
 // Les deux téléphones calculent la fin chacun de leur côté. Si deux messages se croisent (deux appuis en même temps),
 // ils peuvent conclure différemment : le premier joueur de la partie fait foi et envoie son résultat, l'autre le reprend.
 // Points d'une victoire, selon la durée et la difficulté du jeu (égalité : la moitié chacun, au moins 1)
-const WIN_PTS={cata:4,pen:3,rx:1,pp:3,dd:3,mm:2,p4:2,chrono:2,mg:3,naval:5,pc:5,cw:{f:2,m:3,d:4,g:6},tow:{facile:2,moyen:3,difficile:4,expert:5,penchee:3,cristal:4},cr:{toits:2,chantier:3,port:3,gratte:4,tempete:4,neons:5}};
+const WIN_PTS={cata:4,ar:4,pen:3,rx:1,pp:3,dd:3,mm:2,p4:2,chrono:2,mg:3,naval:5,pc:5,cw:{f:2,m:3,d:4,g:6},tow:{facile:2,moyen:3,difficile:4,expert:5,penchee:3,cristal:4},cr:{toits:2,chantier:3,port:3,gratte:4,tempete:4,neons:5}};
 function winPts(game){const v=WIN_PTS[game];if(typeof v==="number")return v;const Q=G&&G[game],k=Q&&Q.key;if(v&&k)return v[k]||v[k.split("-").pop()]||3;return 3}
 const tiePts=game=>Math.max(1,Math.floor(winPts(game)/2));
 const endPts=(game,winner)=>winner?(winner===me.id?winPts(game):0):tiePts(game);
@@ -940,6 +948,7 @@ const ICONS={
   horse:'<path d="M7 21h10M8 21c0-3 1-5 3-6.5-1.6-.2-3 .4-4 1.5L5.5 14l3.5-5c.8-2.4 2.6-4.5 5-5l.5-1.5 1.2 1.6c2 1 3.3 3.5 3.3 6.4V21"/>',
   rocket:'<path d="M12 2c3 2.5 4.5 6 4.5 10v4h-9v-4C7.5 8 9 4.5 12 2zM7.5 13 5 16v3l2.5-1.5M16.5 13l2.5 3v3l-2.5-1.5M10 19.5l2 2 2-2"/><circle cx="12" cy="9" r="1.6"/>',
   crossword:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h12V3M9 9v12M15 9v6h6"/>',
+  aim:'<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
   zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   send:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   brush:'<path d="M18.4 3.6a2 2 0 0 1 2.9 2.9L12 15.8l-2.9-2.9z"/><path d="M9.1 12.9c-2.2-.2-3.8 1.3-3.9 3.4-.1 1.6-.9 2.7-2.2 3.2 3.3 1.2 7.6.3 8.9-3z"/>',
@@ -2520,6 +2529,253 @@ function penPt(e){const cv=$("penc"),T=local.penT;if(!cv||!T)return null;const r
   document.addEventListener("pointercancel",e=>{if(e.pointerId===pid){pid=null;if(local.pen)local.pen.aim=null}});
   document.addEventListener("touchmove",e=>{if(e.target.id==="penc")e.preventDefault()},{passive:false});
   addEventListener("resize",()=>{if(G&&G.screen==="pen"&&G.pen&&!G.pen.go)penPreview()})})();
+/* ----- Duel dans le noir : tir à la peinture dans une arène de 9 pièces ; on ne se voit que dans la même pièce, sans objet entre les deux ----- */
+// Monde en unités fixes (carreaux de 44), vu de dessus en biais : les murs montent de AR_H. Chaque téléphone calcule son perso ;
+// le tireur décide de la touche (ce qu'il voit est ce qu'il touche), l'autre l'apprend par "ar:hit".
+const AR_T=44,AR_H=32,AR_Z=45,AR_K=.72,AR_V=150,AR_BV=640,AR_CD=480,AR_LIVES=3,AR_DOWN=1700,AR_SAFE=1200,AR_END=4200,AR_DK="#04191a",AR_INK="#0b2324",AR_CR="#fff7e8";
+const AR_CO=[10,12,9],AR_RO=[5,6,5],arCx=i=>1+i+AR_CO.slice(0,i).reduce((a,b)=>a+b,0),arRy=j=>1+j+AR_RO.slice(0,j).reduce((a,b)=>a+b,0),AR_MW=35,AR_MH=20;
+const arRoom=r=>({x:arCx(r%3)*AR_T,y:arRy(r/3|0)*AR_T,w:AR_CO[r%3]*AR_T,h:AR_RO[r/3|0]*AR_T});
+// arènes : sol, murs, portes v = [colonne de gauche, rangée, décalage] et h = [colonne, rangée du haut, décalage] (8 portes : un seul chemin entre deux pièces), objets par pièce (carreaux, y = base)
+const AR_TH={
+  entrepot:{n:"L'entrepôt",info:"Des caisses partout",top:"#2f7175",edge:"#58a39f",front:["#1f585b","#174649"],fl:["#5c8480","#547c7c","#638a80"],
+    v:[[0,1,1],[1,1,2],[1,0,2],[0,2,2]],h:[[0,0,6],[2,0,5],[1,1,3],[2,1,6]],
+    ob:[[["shelf",2,1.1],["pile",6,3.4]],[["shelf",2,1.1],["shelf",5.4,1.1],["crate",9,3.2],["pile",3,4]],[["container",5,2.6,"#3a6f9a","#5389b3"],["barrel",1.2,4]],
+      [["container",3,2.5,"#3a6f9a","#5389b3"],["crate",8,4.5],["barrel",5,5]],[["container",3,1.9],["crate",8.6,1.1],["crate",9.6,1.1],["barrel",11.4,1.1],["pile",6.2,4.6],["barrel",1,5.1,"#d9a21b"],["crate",10.8,4.5]],[["shelf",3.2,1.1],["pile",4.6,3.7],["barrel",7.8,1.1],["crate",1.8,5]],
+      [["pile",3,2.6],["barrel",7,3.6]],[["container",7,2.8],["crate",2,3.5],["crate",3,3.5]],[["shelf",4,1.1],["pile",5,4]]]},
+  jardin:{n:"Le jardin",info:"Entre les haies",top:"#3f9a5d",edge:"#7fcf8c",front:["#2c7a4a","#1f6039"],fl:["#5ea35f","#66a862","#589b5e"],
+    v:[[0,1,2],[1,1,2],[0,0,2],[1,0,2],[1,2,2]],h:[[1,0,5],[0,1,6],[2,1,5]],
+    ob:[[["hedge",3,2.5],["tree",7.5,3.5]],[["hedge",3,2],["hedge",7,3.6],["bush",10,1.6]],[["tree",3,3],["hedge",6,4]],
+      [["hedge",5,2.6],["bush",8,5],["tree",2,3.6]],[["fountain",6,3.9],["hedge",2,2.1],["hedge",10,2.1],["bush",1.2,5.2],["tree",11,5.2]],[["hedge",4,2.3],["tree",7.4,4.6],["bush",2,5]],
+      [["hedge",3,2.4],["bush",7,4]],[["hedge",4,2],["hedge",8,3.4]],[["tree",4,3],["pot",7,4]]]},
+  manoir:{n:"Le manoir",info:"Des pièces bien remplies",top:"#7a4a37",edge:"#b57d5a",front:["#8a4650","#6d3440"],fl:["#a5713f","#9d6a3c","#ab7746"],
+    v:[[0,1,1],[0,2,2],[1,2,2],[1,0,2]],h:[[0,0,6],[1,1,3],[1,0,8],[2,1,1]],
+    ob:[[["books",3,1.1],["table",6,3.4]],[["books",3,1.1],["sofa",6,3.4,"#3a6f9a","#2c587c"],["armor",10.6,1.1]],[["table",4,3],["pot",8,1.4]],
+      [["sofa",4,2.6],["armor",8.6,1.1],["table",7,4.5]],[["books",2.2,1.1],["books",5.4,1.1],["armor",11.3,1.1],["sofa",3,4.2],["table",7.6,5.4],["pot",.8,5.4],["pot",11.4,5.2]],[["sofa",5,2.4,"#3a6f9a","#2c587c"],["books",3,1.1],["pot",8,5]],
+      [["books",4,1.1],["sofa",5,4]],[["table",6,3.4],["books",3,1.1]],[["sofa",4,3],["armor",7,1.2]]]}};
+// place au sol des objets [demi-largeur, profondeur] ; 1 en plus = trop bas ou contre le mur : arrête les pas, pas la vue ni les billes
+const AR_FP={container:[75,44],crate:[20,22],pile:[43,26],barrel:[16,12],hedge:[66,20],bush:[24,14],tree:[9,8],fountain:[58,40],sofa:[54,22],table:[36,16],shelf:[61,16,1],books:[62,12,1],armor:[15,12,1],pot:[12,8,1]};
+const arRnd=s=>{s=(Math.floor(s)*7919)%2147483646+1;return()=>(s=(s*16807)%2147483647)/2147483647};
+// plan d'une arène : murs, obstacles, distances entre pièces (en portes)
+const AR_MAPS={};
+function arMap(k){if(AR_MAPS[k])return AR_MAPS[k];const A=AR_TH[k],T=AR_T,wall=Array.from({length:AR_MH},()=>Array(AR_MW).fill(1)),sol=[],items=[];
+  for(let r=0;r<9;r++){const i=r%3,j=r/3|0;for(let y=0;y<AR_RO[j];y++)for(let x=0;x<AR_CO[i];x++)wall[arRy(j)+y][arCx(i)+x]=0}
+  const adj=Array.from({length:9},()=>[]),lk=(a,b)=>{adj[a].push(b);adj[b].push(a)};
+  for(const[i,j,o]of A.v){lk(j*3+i,j*3+i+1);for(let q=0;q<2;q++)wall[arRy(j)+o+q][arCx(i+1)-1]=0}
+  for(const[i,j,o]of A.h){lk(j*3+i,j*3+3+i);for(let q=0;q<2;q++)wall[arRy(j+1)-1][arCx(i)+o+q]=0}
+  A.ob.forEach((l,r)=>{const R=arRoom(r);l.forEach(q=>{const x=R.x+q[1]*T,y=R.y+q[2]*T,f=AR_FP[q[0]];sol.push({r,x0:x-f[0],x1:x+f[0],y0:y-f[1],y1:y,low:!!f[2]});items.push({y,x0:x-80,x1:x+80,y0:y-112,y1:y+6,d:()=>AR_O[q[0]](x,y,...q.slice(3))})})});
+  for(let y=0;y<AR_MH;y++)items.push({y:(y+1)*T-1,x0:0,x1:AR_MW*T,y0:y*T-AR_H,y1:(y+1)*T,d:()=>arWall(A,wall,y)});
+  items.sort((a,b)=>a.y-b.y);
+  const dist=adj.map((_,s)=>{const d=Array(9).fill(9);d[s]=0;const q=[s];while(q.length){const a=q.shift();for(const b of adj[a])if(d[b]===9){d[b]=d[a]+1;q.push(b)}}return d});
+  return AR_MAPS[k]={wall,sol,items,dist}}
+const arWallAt=(M,x,y)=>{const r=M.wall[Math.floor(y/AR_T)];return!r||r[Math.floor(x/AR_T)]!==0};
+function arRoomAt(x,y){for(let r=0;r<9;r++){const R=arRoom(r);if(x>=R.x&&x<R.x+R.w&&y>=R.y&&y<R.y+R.h)return r}return-1}
+// les pieds peuvent-ils être là ? (le mur du bas cache le bord du sol : on s'arrête avant)
+const arFree=(M,x,y)=>{for(const dx of[-11,11])for(const dy of[-8,2,AR_H-4])if(arWallAt(M,x+dx,y+dy))return false;return!M.sol.some(s=>x+11>s.x0&&x-11<s.x1&&y+3>s.y0&&y-7<s.y1)};
+// un objet coupe-t-il la ligne entre les deux ?
+function arCut(s,x,y,X,Y){let a=0,b=1;for(const[p,d,lo,hi]of[[x,X-x,s.x0,s.x1],[y,Y-y,s.y0,s.y1]]){if(Math.abs(d)<1e-6){if(p<=lo||p>=hi)return false;continue}let t=(lo-p)/d,u=(hi-p)/d;if(t>u)[t,u]=[u,t];a=Math.max(a,t);b=Math.min(b,u);if(a>=b)return false}return true}
+const arSees=(M,a,b)=>a.r===b.r&&!M.sol.some(s=>!s.low&&s.r===a.r&&arCut(s,a.x,a.y,b.x,b.y));
+const arStop=(M,x,y)=>arWallAt(M,x,y)||M.sol.some(s=>!s.low&&x>s.x0&&x<s.x1&&y>s.y0&&y<s.y1);
+function arSpot(M,r,rnd){const R=arRoom(r);for(let i=0;i<200;i++){const x=R.x+30+rnd()*(R.w-60),y=R.y+30+rnd()*(R.h-70);if(arFree(M,x,y)&&!M.sol.some(s=>x+22>s.x0&&x-22<s.x1&&y+14>s.y0&&y-16<s.y1))return{x,y,r}}return{x:R.x+R.w/2,y:R.y+R.h/2,r}}
+// départ : deux pièces tirées au hasard, éloignées d'au moins 3 portes (même tirage sur les deux téléphones)
+function arStartSpots(Q){const M=arMap(Q.key),rnd=arRnd(crHash(Q.id)%1e6+3),c=[];for(let a=0;a<9;a++)for(let b=0;b<9;b++)if(M.dist[a][b]>=3)c.push([a,b]);for(let i=0;i<5;i++)rnd();const p=c[Math.floor(rnd()*c.length)];return p.map(r=>arSpot(M,r,rnd))}
+const arLives=(Q,i)=>Q.lives[i]??AR_LIVES;
+XG.ar={title:"Duel dans le noir",short:"Duel dans le noir",sname:"le duel dans le noir",icon:"aim",col:"var(--color-wheel-7)",sub:"Trouve l'autre et tire",ff:true,endReacts:true,
+  get noReacts(){const Q=G&&G.ar;return!Q||!Q.done||local.arScene!==Q.id},
+  init:d=>({id:d.id,key:null,ready:{},go:false,lives:{},k:{},h:{},last:null,done:false,winner:null}),
+  done:Q=>Q.done,over:Q=>Q.done&&local.arEnd===Q.id,
+  on:{pick(Q,d){if(Q.key||!AR_TH[d.key])return false;Q.key=d.key},
+    ready(Q,d){if(!Q.key||Q.go||Q.ready[d.by])return false;Q.ready[d.by]=true;if(G.players.every(i=>Q.ready[i]))Q.go=true},
+    // position et tirs de l'autre : rien n'est enregistré, pas de rendu (c'est l'animation qui les lit)
+    pos(Q,d,at,from){if(from===me.id||d.id!==Q.id)return false;local.arO=d;
+      // il lui manque une touche (message perdu) : on la renvoie
+      const l=Q.h[from]||[],now=performance.now();if(d.k<l.length&&now-(local.arRe||0)>400){local.arRe=now;if(l[d.k].by===me.id)send({type:"ar:hit",data:l[d.k],from:me.id,mid:rid(),at:Date.now()})}return false},
+    shot(Q,d,at,from){if(from!==me.id&&d.id===Q.id&&Q.go&&!Q.done&&local.ar&&local.ar.id===Q.id)arFire(local.ar,d.x,d.y,d.a,from);return false},
+    // k = nombre de fois où il a déjà été touché : un même tir ne compte jamais deux fois
+    hit(Q,d){if(Q.done||!Q.go||d.id!==Q.id||d.k!==(Q.k[d.to]||0))return false;Q.k[d.to]=d.k+1;Q.lives[d.to]=d.head?0:Math.max(0,arLives(Q,d.to)-1);(Q.h[d.to]=Q.h[d.to]||[]).push(d);Q.last=d;
+      if(!Q.lives[d.to]){Q.done=true;Q.winner=d.by;xEnd(Q.id,"ar",d.by,`${name(d.by)} gagne le duel dans le noir${d.head?" (headshot)":""}`)}}},
+  act:{pick(Q,v){act("ar:pick",{key:v})},ready(){audio();act("ar:ready",{by:me.id})}},
+  view(Q){const o=other(me.id);document.body.classList.remove("arplay");
+    if(!Q.key){requestAnimationFrame(arPreviews);
+      return`<h2 class="towpick arpick">Choisis l'arène</h2><div class="arcards">${Object.entries(AR_TH).map(([k,A])=>`<button data-a="ar:pick" data-v="${k}"><canvas class="arpv" data-k="${k}" aria-hidden="true"></canvas><span><b>${A.n}</b><small>${A.info}</small></span></button>`).join("")}</div>`}
+    if(Q.done&&local.arEnd===Q.id){const w=Q.winner===me.id,n=esc(name(o));return endView(Q.winner,endPts("ar",Q.winner),"ar",Q.last&&Q.last.head?(w?"Headshot !":`Headshot de ${n}`):w?`${n} a été touché 3 fois`:"Tu as été touché 3 fois")}
+    if(!Q.go){const rdy=Q.ready[me.id];requestAnimationFrame(arPreviews);
+      return`<div class="arpre"><div class="arcard"><canvas class="arpv" data-k="${Q.key}" data-big="1" aria-hidden="true"></canvas></div><p class="label">En bref</p>
+        <ul class="pcrules"><li>On se voit seulement dans la même pièce</li><li>Caché derrière un objet, on ne te voit pas</li><li>Pouce gauche : marcher</li><li>Pouce droit : viser, lâcher pour tirer</li><li>La carte dit si l'autre est loin ou proche</li><li>3 touches ou 1 headshot : gagné</li></ul>
+        <p class="crrot"><svg viewBox="0 0 28 28" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="10" height="18" rx="2.5" transform="rotate(-30 14 12)"/><path d="M4 20a11 11 0 0 0 9 5"/><path d="m11 23 2 2-2.5 1.5"/></svg>Tourne ton téléphone pour jouer</p>
+        <div class="spacer"></div>
+        <button class="go penok" data-a="ar:ready" ${rdy?"disabled":""}>${rdy?"En attente de "+esc(name(o))+"…":"C'est parti"}</button></div>`}
+    document.body.classList.add("arplay");requestAnimationFrame(arStart);
+    const hearts=id=>Array.from({length:AR_LIVES},(_,i)=>`<svg class="hrt${(id===me.id?i:AR_LIVES-1-i)<arLives(Q,id)?" on":""}" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5 2.2 8.6A3.6 3.6 0 0 1 8 3.6a3.6 3.6 0 0 1 5.8 5Z"/></svg>`).join("");
+    return`<div class="cabox arbox"><canvas id="arc" aria-label="L'arène : pouce gauche pour marcher, pouce droit pour viser, lâche pour tirer"></canvas>
+      <div class="catop"><button class="ib" data-a="home" aria-label="Retour">${ic("back")}</button>
+        <span class="cahp" aria-label="Tes vies : ${arLives(Q,me.id)}">${avEl(me.id)}${hearts(me.id)}</span>
+        <span id="armap" class="armap">${local.arPill||""}</span>
+        <span class="cahp r" aria-label="Vies de ${esc(name(o))} : ${arLives(Q,o)}">${hearts(o)}${avEl(o)}</span></div>
+      <div class="artt" aria-live="polite"><h2 id="artt"></h2><p id="arsub"></p></div><p class="carot">Tourne ton téléphone pour mieux jouer</p></div>`}};
+// --- déroulé ---
+let arRaf=0,arLast=0;
+function arStart(){if(!arRaf){arLast=performance.now();arRaf=requestAnimationFrame(arTick)}}
+function arL(Q){if(local.ar&&local.ar.id===Q.id)return local.ar;const s=arStartSpots(Q),i=Math.max(0,G.players.indexOf(me.id)),k=Q.k[me.id]||0,now=performance.now(),M=arMap(Q.key);
+  if(!(local.arO&&local.arO.id===Q.id))local.arO=null;
+  const p=k||Object.keys(Q.k).length?arFar(M,local.arO?local.arO.r:s[1-i].r):s[i],o=s[1-i];
+  return local.ar={id:Q.id,p:{...p,a:0,ph:0,mv:0},o:{...o,a:180,ph:0,mv:0,k:Q.k[other(me.id)]||0},k,down:0,oDown:0,safe:0,balls:[],stains:[],fx:[],mvS:null,aimS:null,keys:{},cd:0,sent:0,still:now,seen:0,cam:null,kO:Q.k[other(me.id)]||0,msg:null,sceneT:0}}
+const arFar=(M,from)=>{const c=[];for(const m of[3,2,1]){for(let r=0;r<9;r++)if(M.dist[from][r]>=m&&M.dist[from][r]<9)c.push(r);if(c.length)break}return arSpot(M,c[rnd(c.length)],Math.random)};
+function arFire(L,x,y,a,by){const r=a*Math.PI/180;L.balls.push({x,y,vx:Math.cos(r),vy:Math.sin(r),d:0,by,c:penWho(by).c});if(by===me.id||(L.o.r===L.p.r)){beep(420,0,.05,.22,"square");beep(170,.01,.09,.25,"triangle")}else beep(110,0,.08,.1,"sine")}
+function arShoot(Q,L,a,now){if(Q.done||L.down||now<L.cd)return;L.cd=now+AR_CD;L.p.a=a;const d={id:Q.id,x:Math.round(L.p.x),y:Math.round(L.p.y),a:+a.toFixed(1)};arFire(L,d.x,d.y,d.a,me.id);send({type:"ar:shot",data:d,from:me.id,mid:rid(),at:Date.now()});buzz(15)}
+// touche : la bille est dessinée à AR_Z du sol ; la tête compte si la ligne de tir passe plus près d'elle que du corps
+function arTouch(b,x,y,t){const lx=t.x-x,ly=t.y-y,near=(px,py)=>{const ax=px-b.vx*4-x,ay=py-b.vy*4-y;return Math.hypot(ax,ay)};
+  const by=Math.max(t.y-6,Math.min(t.y+34,y)),head=Math.hypot(lx,ly-21)<=14,body=Math.hypot(lx,by-y)<=15;if(!head&&!body)return 0;
+  const line=(px,py)=>Math.abs((px-x)*b.vy-(py-y)*b.vx),h=line(t.x,t.y-21),c=line(t.x,t.y+8);return h<=13&&h<c-6?2:1}
+function arTick(now){arRaf=0;const Q=G&&G.ar,cv=$("arc");if(!Q||!Q.go||!cv||G.screen!=="ar")return;now=performance.now();
+  const L=arL(Q),M=arMap(Q.key),o=other(me.id),dt=Math.min(.05,(now-arLast)/1000),p=L.p,t=L.o;arLast=now;
+  // une touche vient d'arriver (la mienne ou la sienne)
+  for(const id of[me.id,o]){const mine=id===me.id,h=(Q.h[id]||[])[mine?L.k:L.kO];if(!h)continue;const w=mine?p:t;if(mine)L.k++;else L.kO++;w.hd=h.head;
+    L.stains.push({x:w.x+8,y:w.y+4,r:24,c:penWho(h.by).c,s:h.k+5});if(!mine)L.fx.push({x:w.x,y:w.y-(h.head?66:42),t:now,big:h.head});L.balls=L.balls.filter(b=>b.by!==h.by);
+    if(mine){L.down=now+AR_DOWN;L.mvS=L.aimS=null;buzz([80,40,120]);beep(160,0,.25,.35,"sawtooth")}else{L.oDown=now+AR_DOWN+AR_SAFE;buzz(50);beep(660,0,.08,.2,"triangle");beep(990,.08,.14,.2,"triangle")}
+    L.msg={t:now,mine}}
+  if(L.down&&now>L.down&&!Q.done){L.down=0;p.hd=0;Object.assign(p,arFar(M,t.r));L.cam=null;L.sent=0;L.still=now}
+  // mes pas : pouce gauche ou clavier
+  if(!Q.done&&!L.down){let vx=0,vy=0;const K=L.keys;if(L.mvS){vx=L.mvS.dx/42;vy=L.mvS.dy/42}else{vx=(K.r?1:0)-(K.l?1:0);vy=(K.d?1:0)-(K.u?1:0)}
+    const m=Math.hypot(vx,vy);if(m>1){vx/=m;vy/=m}p.mv=m>.15?Math.min(1,m):0;
+    if(p.mv){const sx=vx*AR_V*dt,sy=vy*AR_V*dt,n=Math.ceil(Math.max(Math.abs(sx),Math.abs(sy))/4)||1;for(let i=0;i<n;i++){if(arFree(M,p.x+sx/n,p.y))p.x+=sx/n;if(arFree(M,p.x,p.y+sy/n))p.y+=sy/n}
+      p.ph+=dt*11*p.mv;L.still=now;if(!L.aimS)p.a=Math.atan2(vy,vx)*180/Math.PI;const r=arRoomAt(p.x,p.y);if(r>=0)p.r=r}
+    if(L.aimS&&Math.hypot(L.aimS.dx,L.aimS.dy)>10)p.a=Math.atan2(L.aimS.dy,L.aimS.dx)*180/Math.PI}else p.mv=0;
+  // l'autre : dernière position reçue, adoucie ; saut direct s'il est reparti ailleurs
+  const O=local.arO;if(O&&O.id===Q.id&&O.k===(Q.k[o]||0)&&now>L.oDown-AR_SAFE){const D=Math.hypot(O.x-t.x,O.y-t.y);if(D>160||t.k!==O.k){t.x=O.x;t.y=O.y;t.hd=0}else{const e=1-Math.exp(-dt*13);t.x+=(O.x-t.x)*e;t.y+=(O.y-t.y)*e}t.k=O.k;t.r=O.r;t.a=O.a;t.mv=O.m&&D>1?1:0;if(t.mv)t.ph+=dt*11}
+  if(!Q.done&&!L.down){const s=[Math.round(p.x),Math.round(p.y),Math.round(p.a),p.mv?1:0].join();if(now-L.sent>85&&(s!==L.last||now-L.sent>900)){L.sent=now;L.last=s;send({type:"ar:pos",data:{id:Q.id,x:Math.round(p.x),y:Math.round(p.y),a:Math.round(p.a),m:p.mv?1:0,r:p.r,k:L.k},from:me.id,mid:rid(),at:Date.now()})}}
+  // billes
+  L.balls=L.balls.filter(b=>{for(let left=AR_BV*dt;left>0;left-=5){b.x+=b.vx*5;b.y+=b.vy*5;b.d+=5;
+      if(b.by===me.id&&!Q.done&&now>L.oDown){const z=arTouch(b,b.x,b.y,t);if(z){act("ar:hit",{id:Q.id,by:me.id,to:o,head:z===2,k:Q.k[o]||0});return false}}
+      if(arStop(M,b.x,b.y)||b.d>1200){L.stains.push({x:b.x-b.vx*9,y:b.y-b.vy*9,r:11+(b.d%5),c:b.c,s:b.d+Math.round(b.x)});beep(240,0,.05,.08,"sine");return false}}return true});
+  if(L.stains.length>70)L.stains.splice(0,L.stains.length-70);L.fx=L.fx.filter(f=>now-f.t<600);
+  const see=Q.done?p.r===t.r:!L.down&&arSees(M,p,t);if(see&&!L.was)L.seen=now;L.was=see;
+  const lv=p.r===t.r?3:M.dist[p.r][t.r]<=2?2:1;arSetMap(Q,p.r,Q.done?0:lv);
+  // il est dans la pièce mais caché : petit battement de cœur
+  if(lv===3&&!see&&!Q.done&&!L.down&&now>(L.beat||0)){L.beat=now+950;beep(62,0,.12,.35,"sine");beep(55,.17,.12,.25,"sine")}
+  arTitles(Q,L,now,see,lv);
+  if(Q.done&&local.arScene!==Q.id){local.arScene=Q.id;L.sceneT=now;L.conf=Array.from({length:60},(_,i)=>({x:Math.random(),y:Math.random(),r:Math.random()*3,v:.05+Math.random()*.08,c:["#ffd23f","#ff6b57","#3ec1a6","#6fb1ff","#fff7e8","#f78fb3"][i%6]}));
+    requestAnimationFrame(()=>{render();$("reacts").classList.add("open")});setTimeout(()=>{if(local.arEnd!==Q.id){local.arEnd=Q.id;local.arScene=null;render()}},AR_END)}
+  try{arDraw(cv,Q,L,now,see)}catch(e){console.error(e)}
+  arRaf=requestAnimationFrame(arTick)}
+function arTitles(Q,L,now,see,lv){const t=$("artt"),s=$("arsub");if(!t)return;const n=name(other(me.id)),m=L.msg;let a="",b="",bad=false,big=false;
+  if(Q.done){const w=Q.winner===me.id,hd=Q.last&&Q.last.head;big=!!hd;a=hd?"Headshot !":w?"Gagné !":"Perdu";b=hd?"Fin de partie":"3 touches";bad=!w}
+  else if(L.down){a="Aïe !";b="Tu repars ailleurs"}
+  else if(m&&!m.mine&&now-m.t<1500)a="Touché !";
+  else if(see)a=now-L.seen<1500?`${n} est là !`:"";
+  else if(lv===3)a=now-L.still>700?"Caché !":"Où es-tu ?";
+  else a=`Où est ${n} ?`;
+  if(t.textContent!==a)t.textContent=a;if(s.textContent!==b)s.textContent=b;t.classList.toggle("bad",bad);t.classList.toggle("big",big)}
+// carte : ma pièce, les portes, et loin / proche / tout près (jamais où il est)
+function arSetMap(Q,r,lv){const key=Q.key+r+lv;if(local.arPk===key&&$("armap")&&$("armap").innerHTML)return;local.arPk=key;
+  const px=[0,18,39],pw=[14,17,14],py=[0,11.5,24],ph=[7.5,8.5,7.5],A=AR_TH[Q.key],[w,c]=[["",""],["Loin","#6fb1ff"],["Proche","#ffd23f"],["Tout près","#ff6b57"]][lv],R=(x,y,w,h,f,rx,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${rx||0}"${o?` opacity="${o}"`:""}/>`;
+  let m="";for(const[i,j]of A.v)m+=R(px[i]+pw[i]-1,py[j]+2.2,6,3.6,AR_CR);for(const[i,j]of A.h)m+=R(px[i]+pw[i]/2-2,py[j]+ph[j]-1,4,6,AR_CR);
+  for(let q=0;q<9;q++)m+=R(px[q%3],py[q/3|0],pw[q%3],ph[q/3|0],q===r?esc(penWho(me.id).c):"#3f8f8c",2);
+  local.arPill=lv?`<svg viewBox="0 0 150 42" role="img" aria-label="${w}">${`<rect x="1" y="1" width="148" height="40" rx="20" fill="#145052" stroke="${c}" stroke-width="2"/>`}<g transform="translate(15 5)">${m}</g><text x="78" y="21" fill="${c}">${w}</text>${[1,2,3].map(i=>R(78+(i-1)*17,28,14,4.5,i<=lv?c:"#fff",2.2,i<=lv?0:.22)).join("")}</svg>`:"";
+  const e=$("armap");if(e)e.innerHTML=local.arPill}
+// --- dessin (aC = contexte en cours) ---
+let aC=null;
+function aF(p,f,st,w,o){if(o!=null)aC.globalAlpha=o;if(f){aC.fillStyle=f;aC.fill(p)}if(st){aC.strokeStyle=st;aC.lineWidth=w||2.4;aC.lineJoin="round";aC.lineCap="round";aC.stroke(p)}if(o!=null)aC.globalAlpha=1}
+function aR(x,y,w,h,f,r,st,sw,o){if(!r&&!st){if(o!=null)aC.globalAlpha=o;aC.fillStyle=f;aC.fillRect(x,y,w,h);if(o!=null)aC.globalAlpha=1;return}const p=new Path2D();p.roundRect(x,y,w,h,r||0);aF(p,f,st,sw,o)}
+function aE(x,y,a,b,f,st,w,o){const p=new Path2D();p.ellipse(x,y,a,b,0,0,7);aF(p,f,st,w,o)}
+const aP=(d,f,st,w,o)=>aF(new Path2D(d),f,st,w,o),aL=(d,st,w,o)=>aP(d,null,st,w,o);
+function aG(x0,y0,x1,y1,s){const g=aC.createLinearGradient(x0,y0,x1,y1);s.forEach(q=>g.addColorStop(q[0],q[1]));return g}
+function aGr(x,y,r,s){const g=aC.createRadialGradient(x,y,0,x,y,r);s.forEach(q=>g.addColorStop(q[0],q[1]));return g}
+const aSh=(x,y,a,b)=>aE(x,y,a,b,"#021011",null,0,.3);
+function aBox(x,y,w,d,h,top,front,r){aR(x-w/2-4,y-6,w+16,10,"#021011",5,null,0,.3);aR(x-w/2,y-h-d,w,d+4,top,r||3,AR_INK);aR(x-w/2,y-h,w,h,front,r||2,AR_INK)}
+const AR_O={
+  crate(x,y,s){s=s||40;const h=s*.8,d=s*.55,l=x-s/2;aBox(x,y,s,d,h,"#e8b57f","#d9a066");aL(`M${l+5} ${y-h-d/2}H${l+s-5}`,"#b57d45",2);aL(`M${l+6} ${y-h+6}L${l+s-6} ${y-6}M${l+s-6} ${y-h+6}L${l+6} ${y-6}`,"#9c6633",3);aR(l+4,y-h+4,s-8,h-8,null,1,"#9c6633")},
+  pile(x,y){AR_O.crate(x-22,y);AR_O.crate(x+22,y);AR_O.crate(x,y-32,38)},
+  barrel(x,y,c){aSh(x+3,y-3,20,7);aP(`M${x-16} ${y-40}V${y-6}A16 6 0 0 0 ${x+16} ${y-6}V${y-40}Z`,c||"#3f8f8c",AR_INK);aL(`M${x-16} ${y-28}A16 6 0 0 0 ${x+16} ${y-28}M${x-16} ${y-15}A16 6 0 0 0 ${x+16} ${y-15}`,AR_INK,2,.5);aR(x-11,y-34,4,26,"#fff",2,null,0,.25);aE(x,y-40,16,6.5,"#63b5ae",AR_INK);aE(x+5,y-40,3,1.4,AR_INK)},
+  container(x,y,c,c2){c=c||"#c25a4c";const w=150,h=52,d=44,l=x-75;aBox(x,y,w,d,h,c2||"#d9705f",c);let r="",t="";for(let i=1;i<12;i++){r+=`M${l+i*12.5} ${y-h+6}V${y-6}`;t+=`M${l+i*12.5} ${y-h-d+5}V${y-h-5}`}aL(r,AR_INK,3,.22);aL(t,"#fff",2,.16);aR(l+54,y-h+14,42,22,AR_CR,3,null,0,.85);aL(`M${l+63} ${y-h+20}l6 5l-6 5M${l+75} ${y-h+20}l6 5l-6 5`,c,3)},
+  shelf(x,y){const w=122,h=62,l=x-w/2,cs=["#d9a066","#ffd23f","#4d9c92","#c25a4c","#a9cfc6","#d9a066"];aBox(x,y,w,16,h,"#2f6f73","#0c2f30");for(let r=0;r<2;r++){let X=l+8;for(let i=0;i<5;i++){const a=[18,14,22,16,18][(i+r*2)%5],b=[18,13,20,15,17][(i*2+r)%5];aR(X,y-6-r*29-b,a,b,cs[(i+r*3)%6],1.5,AR_INK,1.4);X+=a+4}aR(l,y-6-r*29,w,4,"#3f8f8c")}},
+  hedge(x,y){const w=132,h=36,d=20,l=x-w/2,r=arRnd(x*7+y);let a="",b="";aBox(x,y,w,d,h,"#4aa566","#2b7a4b",9);for(let i=0;i<26;i++){a+=`M${l+5+r()*(w-10)} ${y-h-d+3+r()*(d-4)}h.1`;b+=`M${l+5+r()*(w-10)} ${y-h+6+r()*(h-10)}h.1`}aL(b,"#3c9259",7);aL(a,"#79c783",6)},
+  bush(x,y){aSh(x+3,y-3,26,8);aP(`M${x-24} ${y-6}C${x-34} ${y-22} ${x-20} ${y-34} ${x-12} ${y-32}C${x-6} ${y-46} ${x+12} ${y-44} ${x+15} ${y-32}C${x+30} ${y-30} ${x+32} ${y-12} ${x+22} ${y-5}Q${x} ${y+2} ${x-24} ${y-6}Z`,"#358a55",AR_INK);aL(`M${x-12} ${y-24}h.1M${x+2} ${y-34}h.1M${x+14} ${y-22}h.1M${x-2} ${y-17}h.1`,"#6fc07f",8);aE(x-14,y-14,3.4,3.4,"#f78fb3");aE(x+9,y-28,3.4,3.4,"#f78fb3");aE(x+17,y-12,3.4,3.4,AR_CR)},
+  tree(x,y){aSh(x+4,y-3,34,10);aR(x-7,y-38,14,36,"#8a5a35",3,AR_INK);aP(`M${x-34} ${y-46}C${x-50} ${y-70} ${x-30} ${y-92} ${x-16} ${y-88}C${x-6} ${y-110} ${x+22} ${y-106} ${x+24} ${y-88}C${x+48} ${y-86} ${x+48} ${y-50} ${x+30} ${y-42}Q${x} ${y-30} ${x-34} ${y-46}Z`,"#2f8450",AR_INK);aL(`M${x-20} ${y-70}h.1M${x+2} ${y-88}h.1M${x+24} ${y-68}h.1`,"#5fb573",15);aL(`M${x+4} ${y-58}h.1`,"#46a062",12)},
+  fountain(x,y){aE(x,y-14,62,26,"#021011",null,0,.25);aP(`M${x-58} ${y-34}V${y-20}A58 22 0 0 0 ${x+58} ${y-20}V${y-34}Z`,"#8fa8a2",AR_INK);aE(x,y-34,58,22,"#c3d6cf",AR_INK);aE(x,y-34,48,17,"#58b7cf");aE(x,y-34,32,10,null,"#c9f1f7",2,.7);aR(x-7,y-68,14,36,"#a9c0b9",3,AR_INK);aE(x,y-69,20,7,"#c3d6cf",AR_INK);aL(`M${x} ${y-74}V${y-88}M${x-3} ${y-86}Q${x-20} ${y-92} ${x-26} ${y-46}M${x+3} ${y-86}Q${x+20} ${y-92} ${x+26} ${y-46}`,"#c9f1f7",3.4,.9)},
+  pot(x,y){aSh(x+2,y-2,15,5);aP(`M${x} ${y-20}Q${x-24} ${y-30} ${x-20} ${y-48}Q${x-6} ${y-42} ${x} ${y-24}Q${x-4} ${y-48} ${x+3} ${y-60}Q${x+12} ${y-46} ${x+2} ${y-24}Q${x+8} ${y-42} ${x+23} ${y-44}Q${x+22} ${y-26} ${x} ${y-20}Z`,"#3c9a5f",AR_INK);aP(`M${x-14} ${y-24}H${x+14}L${x+10} ${y-1}H${x-10}Z`,"#d0694f",AR_INK)},
+  sofa(x,y,c,d){d=d||"#a3463b";aBox(x,y,104,12,46,c?"#5f93bd":"#e08373",c||"#c25a4c",8);for(const a of[-40,1])aR(x+a,y-28,39,17,c?"#5389b3":"#df7f70",5,AR_INK);for(const a of[-54,38])aR(x+a,y-36,16,35,d,6,AR_INK);aC.save();aC.translate(x-24,y-33);aC.rotate(-.17);aR(-10,-8,20,16,"#ffd23f",4,AR_INK);aC.restore()},
+  books(x,y){const w=124,h=76,l=x-w/2,cs=["#c25a4c","#ffd23f","#4d9c92","#e9dcc0","#6f8fbf","#d9a066"],r=arRnd(x+y*3);aBox(x,y,w,12,h,"#a06a3e","#5b3820");for(let k=0;k<3;k++){let X=l+6;while(X<l+w-12){const a=5+r()*5,b=14+r()*6;if(r()>.1)aR(X,y-6-k*24-b,a,b,cs[Math.floor(r()*6)],1);X+=a+1}aR(l+2,y-6-k*24,w-4,4,"#a06a3e")}},
+  table(x,y){aSh(x+2,y-2,34,9);aR(x-5,y-28,10,26,"#6d4425",0,AR_INK);aE(x,y-32,42,17,"#a06a3e",AR_INK);aE(x,y-34,34,12,"#b87d4c");aR(x-5,y-54,10,18,AR_CR,2,AR_INK,1.6);aP(`M${x} ${y-68}q6 7 0 13q-6 -6 0 -13`,"#ffd23f");aE(x,y-60,20,20,aGr(x,y-60,20,[[0,"rgba(255,224,138,.55)"],[1,"rgba(255,224,138,0)"]]))},
+  armor(x,y){aSh(x+2,y-2,18,6);aR(x-15,y-12,30,11,"#6d4425",2,AR_INK);aR(x-11,y-52,22,42,"#a9c0b9",7,AR_INK);aL(`M${x} ${y-48}V${y-14}M${x-10} ${y-32}H${x+10}`,"#6f8a84",2);aR(x-10,y-74,20,22,"#c3d6cf",8,AR_INK);aR(x-6,y-66,12,3.4,AR_INK);aP(`M${x} ${y-74}q-3 -13 12 -13q-3 9 -8 13Z`,"#ff6b57",AR_INK)}};
+const AR_FLOOR={
+  entrepot(r,i){let d="";for(let x=r.x+88;x<r.x+r.w;x+=88)d+=`M${x} ${r.y}V${r.y+r.h}`;for(let y=r.y+88;y<r.y+r.h;y+=88)d+=`M${r.x} ${y}H${r.x+r.w}`;aL(d,"#3f6664",1.6,.6);if(i%2===0){aC.save();aC.setLineDash([20,12]);aC.lineCap="butt";aC.strokeStyle="#ffd23f";aC.globalAlpha=.55;aC.lineWidth=4;aC.strokeRect(r.x+16,r.y+16,r.w-32,r.h-62);aC.restore()}},
+  jardin(r){const q=arRnd(r.x+r.y);let d="",f="",p="";for(let i=0;i<r.w*r.h/1700;i++){const x=r.x+8+q()*(r.w-16),y=r.y+10+q()*(r.h-16);d+=`M${x} ${y}l-3 -6M${x} ${y}l1 -8M${x} ${y}l4 -5`;if(i%7===0)f+=`M${x+11} ${y}h.1`;if(i%9===0)p+=`M${x+19} ${y-6}h.1`}aR(r.x+r.w/2-34,r.y,68,r.h,"#d8c391",0,null,0,.55);aR(r.x,r.y+r.h/2-28,r.w,56,"#d8c391",0,null,0,.55);aL(d,"#3f8450",1.8,.7);aL(f,AR_CR,6);aL(p,"#f78fb3",5)},
+  manoir(r,i){let d="",k=0;for(let y=r.y+22;y<r.y+r.h;y+=22)d+=`M${r.x} ${y}H${r.x+r.w}`;for(let y=r.y;y<r.y+r.h;y+=22,k++)for(let x=r.x+(k%3)*50+30;x<r.x+r.w;x+=150)d+=`M${x} ${y}v22`;aL(d,"#7c5029",1.6,.7);const a=r.x+r.w/2,b=r.y+r.h/2,w=r.w*.56,h=r.h*.54;aR(a-w/2,b-h/2,w,h,["#2f6f73","#8f3f45","#3f5f8a"][i%3],8,AR_INK,2);aR(a-w/2+8,b-h/2+8,w-16,h-16,null,4,"#e3bf72",3);aP(`M${a} ${b-26}L${a+44} ${b}L${a} ${b+26}L${a-44} ${b}Z`,null,"#e3bf72",3)}};
+const AR_DECO={entrepot(x,y){aL(`M${x+10} ${y-7}h.1M${x+34} ${y-7}h.1`,"#58a39f",3)},jardin(x,y){aL(`M${x+8} ${y-20}h.1M${x+30} ${y-12}h.1`,"#469c60",9);if((x/44*7+y/44*3)%5<2)aE(x+20,y-15,3.4,3.4,AR_CR)},manoir(x,y){aR(x,y-9,44,7,"#5b2a33");aL(`M${x+22} ${y-30}v18`,"#a85b62",2,.6)}};
+function arFloors(k){const A=AR_TH[k];aR(0,0,AR_MW*AR_T,AR_MH*AR_T,A.fl[0]);for(let r=0;r<9;r++){const R=arRoom(r);aR(R.x,R.y,R.w,R.h,A.fl[(r%3+(r/3|0)*2)%3]);AR_FLOOR[k](R,r%3+(r/3|0)*3);aR(R.x,R.y,R.w,16,aG(0,R.y,0,R.y+16,[[0,"rgba(2,16,17,.35)"],[1,"rgba(2,16,17,0)"]]));aR(R.x,R.y,12,R.h,aG(R.x,0,R.x+12,0,[[0,"rgba(2,16,17,.28)"],[1,"rgba(2,16,17,0)"]]))}}
+// une rangée de murs : dessus clair, face avant là où le sol est devant
+function arWall(A,wall,y){const T=AR_T,H=AR_H,k=Object.keys(AR_TH).find(q=>AR_TH[q]===A),runs=(row,ok)=>{const o=[];for(let x=0;x<AR_MW;){if(!ok(x)){x++;continue}let e=x;while(e<AR_MW&&ok(e))e++;o.push([x,e]);x=e}return o},W=(X,Y)=>Y<0||Y>=AR_MH?1:wall[Y][X];
+  for(const[a,b]of runs(y,x=>W(x,y))){aR(a*T,y*T-H,(b-a)*T,T+.5,A.top);if(a>0)aR(a*T,y*T-H,2.5,T,A.edge,0,null,0,.5);if(b<AR_MW)aR(b*T-2.5,y*T-H,2.5,T,A.edge,0,null,0,.5)}
+  for(const[a,b]of runs(y,x=>W(x,y)&&!W(x,y-1)))aR(a*T,y*T-H,(b-a)*T,3,A.edge);
+  for(const[a,b]of runs(y,x=>W(x,y)&&!W(x,y+1))){const Y=(y+1)*T;aR(a*T,Y-H,(b-a)*T,H,aG(0,Y-H,0,Y,[[0,A.front[0]],[1,A.front[1]]]));aR(a*T,Y-H,(b-a)*T,2.5,A.edge,0,null,0,.8);for(let v=a;v<b;v++)AR_DECO[k](v*T,Y)}}
+// sols et objets, dessinés une fois par taille d'écran
+function arLayers(k,s){const key=k+s.toFixed(3);if(local.arLy&&local.arLy.key===key)return local.arLy;const mk=f=>{const cv=document.createElement("canvas");cv.width=Math.ceil(AR_MW*AR_T*s);cv.height=Math.ceil((AR_MH*AR_T+AR_H)*s);const keep=aC;aC=cv.getContext("2d");aC.setTransform(s,0,0,s,0,AR_H*s);f();aC=keep;return cv};
+  if(local.arLy)local.arLy.a.width=local.arLy.b.width=1;return local.arLy={key,a:mk(()=>arFloors(k)),b:mk(()=>arMap(k).items.forEach(i=>i.d()))}}
+function arHull(p){p=[...p].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),h=q=>{const r=[];for(const v of q){while(r.length>1&&c(r[r.length-2],r[r.length-1],v)<=0)r.pop();r.push(v)}r.pop();return r};return h(p).concat(h([...p].reverse()))}
+// ce que je ne vois pas derrière les objets
+function arHidden(M,p){const R=arRoom(p.r),z=new Path2D();for(const s of M.sol){if(s.low||s.r!==p.r)continue;const c=[[s.x0,s.y0],[s.x1,s.y0],[s.x1,s.y1],[s.x0,s.y1]],h=arHull(c.concat(c.map(v=>[p.x+(v[0]-p.x)*60,p.y+(v[1]-p.y)*60])));h.forEach((v,i)=>i?z.lineTo(v[0],v[1]):z.moveTo(v[0],v[1]));z.closePath()}
+  aC.save();aC.beginPath();aC.rect(R.x,R.y,R.w,R.h-AR_H);aC.clip();aF(z,AR_DK,null,0,.5);aC.restore()}
+// tout est noir sauf ma pièce ; la lumière déborde un peu par les portes
+function arDark(k,r,x0,y0,x1,y1){const A=AR_TH[k],R=arRoom(r),i=r%3,j=r/3|0,T=AR_T,H=AR_H,L=90,W=34,X=R.x+R.w,y=R.y-H,Y=R.y+R.h-H,p=new Path2D(),sp=[],st=[[0,"rgba(4,25,26,.05)"],[.45,"rgba(4,25,26,.45)"],[1,"rgba(4,25,26,.84)"]];
+  aR(R.x,y,R.w,R.h,(()=>{aC.save();aC.restore();return aGr(R.x+R.w/2,y+R.h/2,R.w*.56,[[0,"rgba(255,243,196,.2)"],[.6,"rgba(255,243,196,.06)"],[1,"rgba(2,16,17,.22)"]])})());
+  p.rect(x0,y0,x1-x0,y1-y0);p.rect(R.x,y,R.w,R.h);
+  const add=(q,g)=>{const z=new Path2D();q.forEach((v,n)=>{z[n?"lineTo":"moveTo"](v[0],v[1]);p[n?"lineTo":"moveTo"](v[0],v[1])});z.closePath();p.closePath();sp.push([z,g])};
+  for(const[a,b,c]of A.v)if(b===j){const u=R.y+c*T-H,v=u+2*T;if(a===i)add([[X,u],[X+T,u],[X+T+L,u-W],[X+T+L,v+W],[X+T,v],[X,v]],aG(X,0,X+T+L,0,st));if(a+1===i)add([[R.x,u],[R.x-T,u],[R.x-T-L,u-W],[R.x-T-L,v+W],[R.x-T,v],[R.x,v]],aG(R.x,0,R.x-T-L,0,st))}
+  for(const[a,b,c]of A.h)if(a===i){const u=R.x+c*T,v=u+2*T;if(b===j)add([[u,Y],[u,Y+T],[u-W,Y+T+L],[v+W,Y+T+L],[v,Y+T],[v,Y]],aG(0,Y,0,Y+T+L,st));if(b+1===j)add([[u,y],[u,y-T],[u-W,y-T-L],[v+W,y-T-L],[v,y-T],[v,y]],aG(0,y,0,y-T-L,st))}
+  aC.globalAlpha=.84;aC.fillStyle=AR_DK;aC.fill(p,"evenodd");aC.globalAlpha=1;sp.forEach(([z,g])=>aF(z,g))}
+function arSplat(x,y,r,col,s,sq){const q=arRnd(s*131+7),m=11,a0=q()*6,p=[],z=new Path2D(),M=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];sq=sq||1;for(let i=0;i<m*2;i++){const a=a0+i*Math.PI/m,k=i%2?.6+q()*.12:.85+q()*.5;p.push([x+r*k*Math.cos(a),y+r*k*Math.sin(a)*sq])}
+  z.moveTo(...M(p[p.length-1],p[0]));p.forEach((v,i)=>z.quadraticCurveTo(...v,...M(v,p[(i+1)%p.length])));z.closePath();for(let i=0;i<6;i++){const a=q()*6.28,k=1.2+q()*.6,rx=r*(.07+q()*.09),cx=x+r*k*Math.cos(a),cy=y+r*k*Math.sin(a)*sq;z.moveTo(cx+rx,cy);z.ellipse(cx,cy,rx,rx*sq,0,0,7)}aF(z,col);aE(x-r*.25,y-r*.3*sq,r*.22,r*.09*sq,"#fff",null,0,.45)}
+// perso avec son lanceur de peinture ; a = direction en degrés, ph = avancée des pas
+function arMan(id,x,y,k,a,mv,ph){const w=penWho(id),r=a*Math.PI/180,f=Math.cos(r)<0?-1:1,c=Math.cos(r)*f,s=Math.sin(r),n=Math.sin(ph||0),q=Math.cos(ph||0),b=mv?Math.abs(q)*3:0;
+  const p=mv?{h:[0,-46-b],s:[5,-76-b],hd:[8,-92-b],ll:[[4+14*n,-28+3*n],[17*n-6*Math.max(0,q),-3-14*Math.max(0,q)]],rl:[[4-14*n,-28-3*n],[-17*n-6*Math.max(0,-q),-3-14*Math.max(0,-q)]]}:{h:[0,-46],s:[0,-76],hd:[0,-92],ll:[[-13,-26],[-13,-3]],rl:[[13,-26],[14,-3]]};
+  const S=[p.s[0],p.s[1]+13],z=(X,Y,W,H,R,F,sw)=>aR(X,Y,W,H,F,R,PEN_K,sw||2.6);p.ra=[[S[0]+8,S[1]+10],[S[0]+13*c,S[1]+13*s+3]];p.la=[[S[0]+14,S[1]+12],[S[0]+31*c,S[1]+31*s+3]];
+  penShadow(aC,x,y+1,30*k,.5);penMan(aC,w,p,x,y,k,{flip:f<0});
+  aC.save();aC.translate(x+f*k*(S[0]+10*c),y+k*(S[1]+10*s));aC.rotate(r);aC.scale(k,f<0?-k:k);z(2,2,7,13,3,"#2c4a52");z(-10,-7,34,12,5,AR_CR);z(24,-5,20,8,3,"#2c4a52");z(42,-7,6,12,2.5,w.d);aE(6,-13,9,9,w.c,PEN_K,2.6);aE(3,-16,2.4,2.4,"#fff",null,0,.7);aC.restore()}
+function arHurt(id,x,y,k,head,col,flip){penShadow(aC,x,y,24,.5);penMan(aC,penWho(id),"depit",x,y,k,{flip});if(head)arSplat(x-3,y-80*k,12,col,9);else arSplat(x-4,y-47*k,14,col,9)}
+// dessine un perso puis repasse les objets qui sont devant lui
+function arPut(M,x,y,f){f();aC.save();aC.beginPath();aC.rect(x-50,y-100,100,112);aC.clip();for(const i of M.items)if(i.y>y&&i.x1>x-50&&i.x0<x+50&&i.y0<y+12&&i.y1>y-100)i.d();aC.restore()}
+function arAimLine(M,p,col){const a=p.a*Math.PI/180,X=Math.cos(a),Y=Math.sin(a);for(let d=42;d<330;d+=5){const x=p.x+X*d,y=p.y+Y*d;if(arStop(M,x,y))break;if((d-42)%15===0)aE(x,y-AR_Z,3,3,col,null,0,1-.5*d/330)}}
+function arStick(x,y,s,cross,on){aC.globalAlpha=on?1:.75;aE(x,y,42,42,"rgba(255,255,255,.1)","rgba(255,255,255,.45)",2.5);const dx=s?s.dx:0,dy=s?s.dy:0;aE(x+dx,y+dy,21,21,"rgba(255,255,255,.45)","#fff",2.5);if(cross)aL(`M${x+dx-8} ${y+dy}h16M${x+dx} ${y+dy-8}v16`,"#0f3d3e",3);aC.globalAlpha=1}
+function arDraw(cv,Q,L,now,see){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const c=cv.getContext("2d"),M=arMap(Q.key),sc=Math.min(W/667,H/375),vw=W/sc,vh=H/sc,p=L.p,t=L.o,o=other(me.id),R=arRoom(p.r),tx=R.x+R.w/2-vw/2,ty=R.y+R.h/2-236-(vh-375)/2,Ly=arLayers(Q.key,Math.min(2.2,sc*dpr));
+  if(!L.cam)L.cam={x:tx,y:ty};else{const e=1-Math.exp(-Math.min(.05,(now-(L.cam.t||now))/1000)*9);L.cam.x+=(tx-L.cam.x)*e;L.cam.y+=(ty-L.cam.y)*e}L.cam.t=now;const X=L.cam.x,Y=L.cam.y;L.sc=sc;
+  aC=c;c.setTransform(1,0,0,1,0,0);c.fillStyle=AR_DK;c.fillRect(0,0,cv.width,cv.height);const s=sc*dpr;c.setTransform(s,0,0,s,-X*s,-Y*s);
+  const ww=AR_MW*AR_T,wh=AR_MH*AR_T+AR_H,sx=Math.max(0,X),sy=Math.max(-AR_H,Y),ex=Math.min(ww,X+vw),ey=Math.min(wh-AR_H,Y+vh),q=Ly.a.width/ww,lay=l=>c.drawImage(l,sx*q,(sy+AR_H)*q,(ex-sx)*q,(ey-sy)*q,sx,sy,ex-sx,ey-sy);
+  lay(Ly.a);for(const z of L.stains)if(arRoomAt(z.x,z.y)===p.r)arSplat(z.x,z.y,z.r,z.c,z.s,.55);
+  if(!Q.done)arHidden(M,p);lay(Ly.b);
+  // persos du fond vers l'avant
+  const me1=()=>{const lost=L.down||(Q.done&&Q.winner!==me.id);if(lost)arHurt(me.id,p.x,p.y,AR_K,p.hd,penWho(o).c);else if(Q.done){const d=!!(Q.last&&Q.last.head);if(d)arMan(me.id,p.x,p.y,AR_K,p.a,0,0);else{penShadow(c,p.x,p.y,34,.5);penMan(c,penWho(me.id),"joie",p.x,p.y-5-Math.abs(Math.sin(now/160))*6,.95)}}else arMan(me.id,p.x,p.y,AR_K,p.a,p.mv,p.ph)};
+  const hurt=now<L.oDown-AR_SAFE||(Q.done&&Q.winner===me.id),ot=()=>{if(hurt)arHurt(o,t.x,t.y,AR_K,t.hd,penWho(me.id).c,true);else if(Q.done)penMan(c,penWho(o),"joie",t.x,t.y-5,AR_K);else arMan(o,t.x,t.y,AR_K,t.a,t.mv,t.ph)};
+  const l=[[p.x,p.y,me1]];if(see||(hurt&&t.r===p.r))l.push([t.x,t.y,ot]);l.sort((a,b)=>a[1]-b[1]).forEach(a=>arPut(M,...a));
+  const w=penWho(me.id);if(L.aimS&&Math.hypot(L.aimS.dx,L.aimS.dy)>10&&!L.down&&!Q.done)arAimLine(M,p,w.c);
+  for(const b of L.balls){if(arRoomAt(b.x,b.y)!==p.r||b.d<40)continue;for(let i=8;i>0;i--){const d=i*11;if(b.d-d>42)aE(b.x-b.vx*d,b.y-b.vy*d-AR_Z,6.5*(1-i/11),6.5*(1-i/11),b.c,null,0,.6-.06*i)}aE(b.x,b.y-AR_Z,7,7,b.c,AR_INK,1.8);aE(b.x-2,b.y-AR_Z-2.4,2.1,2.1,"#fff",null,0,.8)}
+  for(const f of L.fx){const u=(now-f.t)/600,a=f.big?44:38,b=f.big?78:60;let d="";for(let i=0;i<(f.big?16:12);i++){const g=i*2*Math.PI/(f.big?16:12)+.2,k=a+(b-a)*(i%2?.72:1);d+=`M${f.x+a*Math.cos(g)} ${f.y+a*Math.sin(g)}L${f.x+k*Math.cos(g)} ${f.y+k*Math.sin(g)}`}aL(d,w.c,4,1-u*u)}
+  arDark(Q.key,p.r,X-2,Y-2,X+vw+2,Y+vh+2);
+  // par-dessus, en repère écran
+  c.setTransform(s,0,0,s,0,0);aR(0,0,vw,92,aG(0,0,0,92,[[0,"rgba(4,25,26,.75)"],[1,"rgba(4,25,26,0)"]]));
+  if(L.down||(Q.done&&Q.winner!==me.id)){const k=penWho(o).c;arSplat(28,vh-45,74,k,2);arSplat(vw-27,166,56,k,6);arSplat(vw-19,vh-35,50,k,8);arSplat(24,110,30,k,12)}
+  if(Q.done&&Q.winner===me.id&&L.conf)for(const z of L.conf){const y=(z.y+(now-L.sceneT)/1000*z.v)%1;c.save();c.translate(z.x*vw,y*vh);c.rotate(z.r+now/700);c.fillStyle=z.c;c.fillRect(-3,-4,6,8);c.restore()}
+  if(!Q.done&&!L.down){const a=L.mvS,b=L.aimS;arStick(a?a.x/sc:92,a?a.y/sc:vh-79,a&&{dx:a.dx,dy:a.dy},false,!!a);arStick(b?b.x/sc:vw-92,b?b.y/sc:vh-79,b&&{dx:b.dx,dy:b.dy},true,!!b)}}
+// aperçus : la pièce du milieu, les deux joueurs face à face
+function arPreviews(){document.querySelectorAll(".arpv").forEach(cv=>{const W=cv.clientWidth,H=cv.clientHeight,k=cv.dataset.k,big=cv.dataset.big;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),key=[k,W,H].join();if(cv.dataset.ok===key)return;cv.dataset.ok=key;cv.width=W*dpr;cv.height=H*dpr;
+  const keep=aC,M=arMap(k),R=arRoom(4),v=big?560:430,sc=W/v,X=R.x+(big?-8:33),Y=R.y-104+(big?35:65);aC=cv.getContext("2d");const s=sc*dpr;aC.setTransform(s,0,0,s,-X*s,-Y*s);arFloors(k);M.items.forEach(i=>i.d());
+  const a={x:R.x+(big?133:128),y:R.y+(big?146:134),a:-1,r:4},b={x:R.x+(big?428:368),y:R.y+(big?141:134)},z=big?.8:.85;arPut(M,a.x,a.y,()=>arMan(me.id,a.x,a.y,z,0,0,0));arPut(M,b.x,b.y,()=>arMan(other(me.id),b.x,b.y,z,180,1,.9));
+  if(big)for(let d=60;d<235;d+=15)aE(a.x+d,a.y-52,3,3,penWho(me.id).c,null,0,1-.5*d/235);
+  arDark(k,4,X-2,Y-2,X+v+2,Y+H/sc+2);aC=keep})}
+// --- gestes : la moitié gauche marche, la moitié droite vise ; deux doigts à la fois ---
+(()=>{const cur=()=>{const Q=G&&G.ar;return Q&&Q.go&&!Q.done&&local.ar&&local.ar.id===Q.id?[Q,local.ar]:[]};
+  document.addEventListener("pointerdown",e=>{if(e.target.id!=="arc")return;e.preventDefault();audio();const[Q,L]=cur();if(!Q||L.down)return;try{e.target.setPointerCapture(e.pointerId)}catch(x){}
+    const b=e.target.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,k=x<b.width/2?"mvS":"aimS";if(!L[k])L[k]={id:e.pointerId,x,y,dx:0,dy:0,t:performance.now()}});
+  document.addEventListener("pointermove",e=>{const[Q,L]=cur();if(!Q)return;const k=L.mvS&&L.mvS.id===e.pointerId?"mvS":L.aimS&&L.aimS.id===e.pointerId?"aimS":null;if(!k)return;const s=L[k],b=$("arc");if(!b)return;const r=b.getBoundingClientRect(),z=L.sc||1;let dx=(e.clientX-r.left-s.x)/z,dy=(e.clientY-r.top-s.y)/z;const m=Math.hypot(dx,dy),q=m>42?42/m:1;s.dx=dx*q;s.dy=dy*q});
+  const up=e=>{const L=local.ar;if(!L)return;if(L.mvS&&L.mvS.id===e.pointerId)L.mvS=null;if(L.aimS&&L.aimS.id===e.pointerId){const s=L.aimS,[Q]=cur(),now=performance.now();L.aimS=null;if(!Q||e.type==="pointercancel")return;
+    // pouce ramené au centre = tir annulé ; simple appui = tir droit devant
+    if(Math.hypot(s.dx,s.dy)>10)arShoot(Q,L,Math.atan2(s.dy,s.dx)*180/Math.PI,now);else if(now-s.t<220)arShoot(Q,L,L.p.a,now)}};
+  document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+  document.addEventListener("touchmove",e=>{if(e.target.id==="arc")e.preventDefault()},{passive:false});
+  const KEY={ArrowLeft:"l",ArrowRight:"r",ArrowUp:"u",ArrowDown:"d",q:"l",d:"r",z:"u",s:"d"};
+  document.addEventListener("keydown",e=>{const[Q,L]=cur();if(!Q||G.screen!=="ar")return;if(KEY[e.key]){e.preventDefault();L.keys[KEY[e.key]]=1}if(e.key===" "&&!e.repeat){e.preventDefault();arShoot(Q,L,L.p.a,performance.now())}});
+  document.addEventListener("keyup",e=>{const L=local.ar;if(L&&KEY[e.key])L.keys[KEY[e.key]]=0});
+  addEventListener("blur",()=>{const L=local.ar;if(L){L.keys={};L.mvS=L.aimS=null}});addEventListener("resize",()=>requestAnimationFrame(arPreviews))})();
 Object.entries(XG).forEach(([k,g])=>{GAMES[k]=g.title;GAME_TITLES[k]=g.title;HDR_TITLES[k]=g.hdr||g.title;SCREEN_NAMES[k]=g.sname;if(g.ff)FF_GAMES.push(k);GAME_LIST.push([k,g.icon,g.sub,g.col])});
 MENU[0].sub=`${GAME_LIST.length} jeux à deux`;
 const rowBtn=(a,v,icn,l,sub,dis,bg)=>`<button class="rowi" data-a="${a}" data-v="${esc(v)}" ${dis?"disabled":""}><span class="ico${bg?" col":""}"${bg?` style="background:${bg}"`:""}>${ic(icn)}</span><span><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="end-r">${ic("next","s")}</span></button>`;
@@ -2869,7 +3125,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-27.6";let updShown=false;
+const APP_V="2026-12-27.7";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
