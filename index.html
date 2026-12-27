@@ -1615,7 +1615,7 @@ function towSpin(){const V=towView();if(Math.abs(V.va)<.0005)return;V.a+=V.va;V.
   addEventListener("resize",()=>towPaint())})();
 /* ----- Ping-pong : chaque téléphone tient sa moitié de table, la balle passe par le filet ----- */
 // repère d'une moitié : u = de gauche à droite (0..1), v = du filet (0) à mon bord (1) ; la moitié de l'autre a v négatif
-const PP_PAD=.14,PP_TO=[3,5,7,11];
+const PP_PAD=.15,PP_TO=[3,5,7,11];
 XG.pp={title:"Ping-pong",short:"Ping-pong",sname:"le ping-pong",icon:"paddle",col:"var(--color-danger)",sub:"Ta moitié ou toute la table",ff:true,noReacts:true,
   // celui qui lance la partie choisit le score et la vue ; par défaut 5 points, chacun sa moitié
   init:d=>({id:d.id,host:d.by||d.first,cfg:false,to:5,view:"half",at:d.first,serve:d.first,n:0,inb:null,sc:{},done:false,winner:null}),
@@ -1642,7 +1642,7 @@ function ppMini(full){const t="var(--color-wheel-4)",w="var(--color-text)",d="va
   return`<svg viewBox="0 0 127 170" aria-hidden="true">${full?`<path d="M38 8H89L117 160H10Z" fill="${t}" stroke="${w}" stroke-width="2.5" stroke-linejoin="round"/><path d="M63.5 8V160" stroke="${w}" stroke-width="1.2" opacity=".8"/><rect x="24" y="76" width="79" height="8" fill="${d}" opacity=".5"/><path d="M24 76H103" stroke="${w}" stroke-width="3"/><ellipse cx="74" cy="24" rx="9" ry="8" fill="${d}" stroke="${b}" stroke-width="2"/><circle cx="58" cy="60" r="4" fill="${w}"/>`
     :`<path d="M30 30H97L117 160H10Z" fill="${t}" stroke="${w}" stroke-width="2.5" stroke-linejoin="round"/><path d="M63.5 30V160" stroke="${w}" stroke-width="1.2" opacity=".8"/><rect x="24" y="12" width="79" height="18" fill="${d}" opacity=".5"/><path d="M24 12H103" stroke="${w}" stroke-width="3"/><circle cx="72" cy="80" r="5" fill="${w}"/>`}
     <ellipse cx="${full?54:58}" cy="${full?138:134}" rx="${full?13:16}" ry="${full?12:15}" fill="${r}" stroke="${b}" stroke-width="2"/><rect x="${full?51:55}" y="${full?149:148}" width="6" height="${full?14:16}" rx="3" fill="${b}"/></svg>`}
-function ppL(){const Q=G&&G.pp;if(!Q)return null;if(!local.pp||local.pp.id!==Q.id)local.pp={id:Q.id,n:-1,ball:null,ghost:null,opp:null,pad:{u:.5,v:.86},pt:0,vel:0,vv:0,hit:0,sent:0};return local.pp}
+function ppL(){const Q=G&&G.pp;if(!Q)return null;if(!local.pp||local.pp.id!==Q.id)local.pp={id:Q.id,n:-1,ball:null,ghost:null,opp:null,oppT:null,pad:{u:.5,v:.86},pt:0,vel:0,vv:0,hit:0,sent:0};return local.pp}
 // perspective : en vue « moitié » la table va du filet (v=0) à mon bord (v=1) ; en vue « table » elle va du bord de l'autre (v=-1) au mien
 function ppGeo(cv,full){const W=cv.clientWidth,H=cv.clientHeight;
   if(!full){const top=H*.13,bot=H*.92,far=W*.31,near=W*.48,t=v=>v;
@@ -1659,23 +1659,29 @@ function ppPock(vv,soft){const f=Math.min(1,Math.abs(vv||0)/3),s=soft?.45:1;audi
 // vue « toute la table » : on s'envoie la raquette et les frappes en direct, sans toucher à la partie
 function ppSend(p){const Q=G&&G.pp;if(!Q||Q.view!=="full"||!ch||!connected)return;ch.send({type:"broadcast",event:"pp",payload:{...p,id:Q.id,from:me.id}})}
 function ppIn(p){const L=local.pp;if(!p||p.from===me.id||!L||L.id!==p.id)return;const now=performance.now();
-  if(p.pad)L.opp={u:1-p.pad.u,v:-p.pad.v,yaw:-(p.yaw||0),hit:L.opp?L.opp.hit:0};
+  if(p.pad)L.oppT={u:1-p.pad.u,v:-p.pad.v,yaw:-(p.yaw||0)};if(!L.opp&&L.oppT)L.opp={...L.oppT,hit:0};
   if(p.hit){L.ghost={u:1-p.hit.u,v:-p.hit.v,vu:-p.hit.vu,vv:-p.hit.vv};if(L.opp)L.opp.hit=now;ppPock(p.hit.vv,true)}}
+function ppHit(b,pv,pu,p0,p1){if(b.vv<=0)return false;const a0=pv-p0.v,a1=b.v-p1.v;if(a0>.05||a1<-.07)return false;
+  const t=a0===a1?1:Math.max(0,Math.min(1,(a0+.01)/(a0-a1))),bu=pu+(b.u-pu)*t,ru=p0.u+(p1.u-p0.u)*t;return Math.abs(bu-ru)<PP_PAD}
 function ppStart(){if(ppRaf)return;ppLast=performance.now();ppRaf=requestAnimationFrame(ppTick)}
 function ppTick(now){ppRaf=0;now=now||performance.now();const Q=G&&G.pp,cv=$("ppc");if(!Q||Q.done||!Q.cfg||!cv||G.screen!=="pp")return;
-  const L=ppL(),dt=Math.min(.05,(now-ppLast)/1000),full=Q.view==="full";ppLast=now;ppSwing(L,now);
+  const L=ppL(),dt=Math.min(.05,(now-ppLast)/1000),full=Q.view==="full",p0=L.pad0||L.pad;ppLast=now;ppSwing(L,now);L.pad0={u:L.pad.u,v:L.pad.v};
   // la balle arrive chez moi (ou c'est mon service)
   if(Q.at===me.id&&L.n!==Q.n){L.n=Q.n;const gh0=L.ghost&&L.ghost.vv>0&&L.ghost.v>0?L.ghost:null;L.ghost=null;if(Q.inb&&!gh0)beep(900,0,.02,.12,"triangle");L.ball=Q.inb?{u:gh0?gh0.u:Q.inb.u,v:gh0?gh0.v:0,vu:Q.inb.vu,vv:Math.max(.5,Q.inb.vv)}:{u:L.pad.u,v:L.pad.v-.03,vu:0,vv:0,wait:now+2500}}
   if(Q.at!==me.id){L.ball=null;if(L.n!==Q.n){L.n=Q.n;if(!Q.inb)L.ghost=null}}
   const b=L.ball,hit=x=>{L.hit=now;ppPock(x.vv);ppSend({hit:{u:x.u,v:x.v,vu:x.vu,vv:x.vv}})};
   if(b&&b.wait){b.u=L.pad.u;b.v=L.pad.v-.03;const fl=Math.max(0,-L.vv);if(now>b.wait||(fl>1&&now>b.wait-1900)){delete b.wait;b.vv=-Math.min(3,.8+fl*.4);b.vu=Math.max(-.5,Math.min(.5,L.vel*.25));hit(b)}}
-  else if(b){const pv=b.v;b.u+=b.vu*dt;b.v+=b.vv*dt;
+  else if(b){const pv=b.v,pu=b.u;b.u+=b.vu*dt;b.v+=b.vv*dt;
     if(b.u<.03){b.u=.03;b.vu=Math.abs(b.vu)}if(b.u>.97){b.u=.97;b.vu=-Math.abs(b.vu)}
-    if(b.vv>0&&b.v>=L.pad.v-.07&&pv<L.pad.v+.05&&Math.abs(b.u-L.pad.u)<PP_PAD){const smash=Math.max(0,-L.vv);b.vv=-Math.min(3,Math.max(.75,b.vv*1.04+smash*.45));b.vu=Math.max(-.9,Math.min(.9,(b.u-L.pad.u)*4+L.vel*.25));b.v=L.pad.v-.08;hit(b);buzz(b.vv<-1.8?50:25)}
+    if(ppHit(b,pv,pu,p0,L.pad)){const smash=Math.max(0,-L.vv);b.vv=-Math.min(3,Math.max(.75,b.vv*1.04+smash*.45));b.vu=Math.max(-.9,Math.min(.9,(b.u-L.pad.u)*4+L.vel*.25));b.v=L.pad.v-.08;hit(b);buzz(b.vv<-1.8?50:25)}
     if(b.vv<0&&b.v<0){L.ball=null;if(full)L.ghost={u:b.u,v:b.v,vu:b.vu,vv:b.vv};act("pp:pass",{by:me.id,n:Q.n,u:b.u,vu:b.vu,vv:b.vv})}
     else if(b.v>1.15){L.ball=null;beep(220,0,.18,.12);act("pp:point",{by:me.id,n:Q.n})}}
   // la balle chez l'autre (vue « table ») : on la fait avancer en attendant sa frappe ou le point
-  const gh=L.ghost;if(gh){gh.u+=gh.vu*dt;gh.v+=gh.vv*dt;if(gh.u<.03){gh.u=.03;gh.vu=Math.abs(gh.vu)}if(gh.u>.97){gh.u=.97;gh.vu=-Math.abs(gh.vu)}if(gh.vv>0&&gh.v>=0&&gh.v>L.pad.v-.15){gh.v=L.pad.v-.15;gh.vv=.01}if(gh.v<-1.2)L.ghost=null}
+  if(L.oppT&&L.opp){const k=Math.min(1,dt*18),o=L.opp,T2=L.oppT;o.u+=(T2.u-o.u)*k;o.v+=(T2.v-o.v)*k;o.yaw+=(T2.yaw-o.yaw)*k}
+  const gh=L.ghost;if(gh){gh.u+=gh.vu*dt;gh.v+=gh.vv*dt;if(gh.u<.03){gh.u=.03;gh.vu=Math.abs(gh.vu)}if(gh.u>.97){gh.u=.97;gh.vu=-Math.abs(gh.vu)}if(gh.vv>0&&gh.v>=0&&gh.v>L.pad.v-.15){gh.v=L.pad.v-.15;gh.vv=.01}
+    // chez l'autre : la balle attend sur sa raquette le message de sa frappe (sinon on la voit traverser)
+    const op=L.opp;if(gh.vv<0&&op&&gh.v<op.v+.02&&Math.abs(gh.u-op.u)<PP_PAD+.05){gh.v=op.v+.02;gh.u=gh.u+(op.u-gh.u)*.2;gh.vv=-.01;gh.vu=0}
+    if(gh.v<-1.2)L.ghost=null}
   if(full&&now-L.sent>66){L.sent=now;ppSend({pad:L.pad,yaw:Math.max(-1,Math.min(1,(L.pad.u-.5)*2.4+L.vel*.15))})}
   ppRaf=requestAnimationFrame(ppTick);try{ppDraw(cv,L,now,Q)}catch(e){}}
 function ppDraw(cv,L,now,Q){now=now||performance.now();const full=Q&&Q.view==="full",dpr=devicePixelRatio||1,g=ppGeo(cv,full);if(cv.width!==Math.round(g.W*dpr)||cv.height!==Math.round(g.H*dpr)){cv.width=Math.round(g.W*dpr);cv.height=Math.round(g.H*dpr)}
@@ -2863,7 +2869,7 @@ $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-27.5";let updShown=false;
+const APP_V="2026-12-27.6";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
