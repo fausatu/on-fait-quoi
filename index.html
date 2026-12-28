@@ -605,14 +605,16 @@ addEventListener("pointerdown",audio,{once:false,passive:true});
 /* ================= Toasts, émojis, confettis ================= */
 function toast(txt,bad,ms){const d=document.createElement("div");d.className="t"+(bad?" bad":"");const clean=String(txt).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/\s+/g," ").trim();
   d.innerHTML=ic(bad?"alert":/pari/i.test(clean)?"target":"check")+`<span>${esc(clean)}</span>`;const T=$("toast");T.appendChild(d);while(T.children.length>2)T.firstChild.remove();setTimeout(()=>d.remove(),ms||3200)}
-// rafale : 6 émojis par appui, partent juste au-dessus de la barre et sortent par le haut de l'écran
+// rafale : 12 émojis par appui, éparpillés sur tout l'écran (une colonne et une hauteur chacun), qui s'envolent par le haut
+const FLY_N=12;
 function fly(e,mine){
-  const bar=$("reacts").getBoundingClientRect(),y0=(bar.height?bar.top:innerHeight-90)-56,x0=15+Math.random()*60;
-  for(let k=0;k<6;k++)setTimeout(()=>{
-    if(document.querySelectorAll(".fly").length>=60)return; // garde l'envol fluide si on appuie très vite
-    const d=document.createElement("div");d.className="fly";d.textContent=e;d.style.top=y0+"px";d.style.setProperty("--fly-y",-(y0+70)+"px");
-    d.style.left=Math.min(86,Math.max(3,x0+Math.random()*24-12))+"vw";d.style.fontSize=Math.round((mine?26:34)+Math.random()*14)+"px";
-    document.body.appendChild(d);setTimeout(()=>d.remove(),1900)},k*90)}
+  const w=innerWidth,h=innerHeight,bar=$("reacts").getBoundingClientRect(),mix=()=>Array.from({length:FLY_N},(_,i)=>i).sort(()=>Math.random()-.5),X=mix(),Y=mix();
+  for(let k=0;k<FLY_N;k++)setTimeout(()=>{
+    if(document.querySelectorAll(".fly").length>=72)return; // garde l'envol fluide si on appuie très vite
+    const d=document.createElement("div"),s=Math.round((mine?28:34)+Math.random()*14),at=(c,min,max)=>min+(max-min)*(c+Math.random())/FLY_N;
+    let y=at(Y[k],h*.12,h-s-24);if(bar.height&&y>bar.top-s-8&&y<bar.bottom)y=bar.top-s-8; // jamais caché par la barre
+    d.className="fly";d.textContent=e;d.style.left=at(X[k],10,w-s*1.3-10)+"px";d.style.top=y+"px";d.style.setProperty("--fly-y",-(y+70)+"px");d.style.fontSize=s+"px";
+    document.body.appendChild(d);setTimeout(()=>d.remove(),1900)},k*45)}
 const cc=$("confetti"),cx=cc.getContext("2d");let craf=0;
 function confetti(){
   if(reduced())return;const w=innerWidth,h=innerHeight,d=devicePixelRatio||1;cc.width=w*d;cc.height=h*d;cx.setTransform(d,0,0,d,0,0);
@@ -5202,7 +5204,7 @@ $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=cu
 $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v)return;const n=curEdit();(n.c=n.c||[]).push({l:v.slice(0,40)});$("newopt").value="";list()};
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-28.3";let updShown=false;
+const APP_V="2026-12-28.4";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
