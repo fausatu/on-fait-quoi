@@ -4250,8 +4250,8 @@ const KA_C={corniche:{n:"La corniche",info:"Au bord de la mer",t:[[120,0],[110,-
   ville:{n:"La ville de nuit",info:"Sous les néons",t:[[140,0],[90,2.3],[80,0],[90,-2.3],[110,0],[130,1.4],[60,0],[90,-2],[90,2],[170,0]]}};
 const KA_K={fusee:{n:"La Fusée",i:"Va plus vite",v:1.04,tu:1},puce:{n:"La Puce",i:"Tourne mieux",v:1,tu:1.22},tank:{n:"Le Tank",i:"Encaisse les chocs",v:1,tu:.98,r:1}};
 const KA_OB={piment:["Piment","Turbo"],boule:["Boule de neige","File droit devant"],savon:["Savon","À lâcher derrière toi"],vue:["Surprise","Cache la vue de l'autre"],bulle:["Bulle","Te protège d'un coup"]};
-// la surprise dépend du circuit : deux par lieu, tirées au hasard. Elle reste KA_VT ms sur l'écran de l'autre
-const KA_VU={corniche:[["palmes","Feuilles"],["pieuvre","Pieuvre"]],neige:[["givre","Givre"],["paquet","Paquet de neige"]],ville:[["journal","Journal"],["peinture","Peinture"]]},KA_VT=7000;
+// la surprise dépend du circuit : deux par lieu, tirées au hasard. Elle reste KA_VT ms sur l'écran de l'autre, dont KA_VO ms pour s'en aller
+const KA_VU={corniche:[["palmes","Feuilles"],["pieuvre","Pieuvre"]],neige:[["givre","Givre"],["paquet","Paquet de neige"]],ville:[["journal","Journal"],["peinture","Peinture"]]},KA_VT=8000,KA_VO=1700;
 const KA_LAP=1050,KA_N=3,KA_END=KA_LAP*KA_N,KA_V=30,KA_ST=-3.3,KA_ROWS=[150,400,640,900],KA_W=KAA.RW-5.2,KA_GL=[-3.8,0,3.8],KA_VS=2600,KA_LI=2700,KA_LATE=12000,KA_FINAL=4600;
 // KA_W : largeur ajoutée de chaque côté depuis la première version ; accélérateurs au sol [mètre du tour, position] ; aspiration derrière l'autre ; réserve de turbo : se vide en KA_EB s, se remplit en KA_EF s (bien plus vite quand on est derrière)
 const KA_PAD=[[60,3.4],[270,-3.4],[330,3.4],[520,0],[770,-3.4],[830,3.4],[980,0]],KA_EB=2.4,KA_EF=11,KA_DW=1.12,KA_DE=3.85+KA_W;
@@ -4537,12 +4537,33 @@ function kaDraw(cv,Q,L,now,dt){const W=cv.clientWidth,H=cv.clientHeight,d=Math.m
   const cx=333.5,cy=165;if(!fp&&(tb||L.asp>.5||f.v>36)){c.fillStyle="#fff6dc";const n=44,al=tb?.45:.2;for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,r=215*(1+Math.random()*.5),w=.004+Math.random()*.009,e=620;c.globalAlpha=al*Math.random();c.beginPath();c.moveTo(cx+Math.cos(a)*r*1.25,cy+Math.sin(a)*r*.75);c.lineTo(cx+Math.cos(a-w)*e,cy+Math.sin(a-w)*e);c.lineTo(cx+Math.cos(a+w)*e,cy+Math.sin(a+w)*e);c.fill()}c.globalAlpha=1}
   if(Q.key==="neige")kaSnow(c,X0,X1,Y0,Y1,now,f.v);
   const vg=(y,h,a,b)=>{const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,"#0a0a24"+a);g.addColorStop(1,"#0a0a24"+b);c.fillStyle=g;c.fillRect(X0,y,X1-X0,h)};vg(Y0,96,"8c","00");vg(Y1-85,85,"00","70");
-  const ce=now-L.conf;if(L.conf&&ce<KA_VT)kaVue(c,L.cw,ce,z,X0,X1,Y0,Y1);else L.conf=0;
+  const ce=now-L.conf;if(L.conf&&ce>KA_VT-KA_VO&&L.cq!==L.conf){L.cq=L.conf;({palmes:[[300,.3],[420,.3]],journal:[[340,.12],[460,.12],[620,.3]],pieuvre:[[240,.2],[180,.25],[120,.4]],givre:[[1500,.06],[1250,.06],[1700,.06]],paquet:[[150,.25],[95,.4]],peinture:[[210,.2],[160,.35]]}[L.cw]||[]).forEach(([h,d],i)=>beep(h,i*.14,d,.08,"sine"))}
+  if(L.conf&&ce<KA_VT)kaVue(c,L.cw,ce,z,X0,X1,Y0,Y1);else L.conf=0;
   kaHud(c,Q,L,X0,X1,Y0,Y1,now,z)}
 // la surprise s'écrase sur l'écran, reste collée, puis s'en va à sa façon. Les boutons et la barre de course sont dessinés après, donc toujours visibles
-function kaVue(c,w,e,z,X0,X1,Y0,Y1){const im=KAA.vue(w,z);if(!im.c)return;const q=Math.min(1,e/220),u=Math.max(0,(e-KA_VT+900)/900),g=u*u,K=Math.max(1,(X1-X0)/667)*(1+(1-q)*(1-q)*.7)*(1+Math.sin(Math.min(1,e/420)*Math.PI)*.03),D=Y1-Y0+80,wob=Math.sin(e/330)*.012,
-    [x,y,a,al]={palmes:[g*900,-g*160,wob+g*.5,1],pieuvre:[Math.sin(e/260)*3,g*D+e*.003,wob*1.4,1],givre:[0,0,0,1-u],paquet:[0,g*D+e*.004,0,1],journal:[-g*820,-g*330,wob-g*1.1,1],peinture:[0,e*.004+g*50,0,1-u]}[w];
-  c.save();c.globalAlpha=q*al;if(w==="givre"){c.fillStyle="#e6f4fc";for(const[p,h]of[[Y0,-18-Y0],[393,Y1-393]])if(h>0)c.fillRect(X0,p,X1-X0,h+1)}c.translate(333.5+x,188+y);c.rotate(a);c.scale(K,K);c.translate(-333.5,-188);KAA.put(c,im);c.restore()}
+function kaVue(c,w,e,z,X0,X1,Y0,Y1){const im=KAA.vue(w,z);if(!im.c)return;const q=Math.min(1,e/220),u=Math.max(0,Math.min(1,(e-KA_VT+KA_VO)/KA_VO)),W=X1-X0,A=Y1-Y0,K=Math.max(1,W/667)*(1+(1-q)*(1-q)*.7)*(1+Math.sin(Math.min(1,e/420)*Math.PI)*.03),D=A+110,wob=Math.sin(e/330)*.012,H=i=>{const v=Math.sin(i*127.1+3)*43758.5;return v-Math.floor(v)},
+    at=(x,y,a,kx=1,ky=1)=>{c.translate(333.5+x,188+y);c.rotate(a);c.scale(K*kx,K*ky);c.translate(-333.5,-188)};
+  // coulure : l'image descend par bandes, chacune à son rythme ; à u = 1 tout est sorti de l'écran
+  const coule=(mou,n)=>{const S=2,p=im.c.width/im.w;for(let x=0;x<im.w;x+=S){const h=.5+.25*Math.sin(x*n+1)+.25*Math.sin(x*n*2.3+4),v=Math.max(0,u*(1+mou)-mou*h),l=Math.min(S,im.w-x);c.drawImage(im.c,x*p,0,l*p,im.c.height,im.x+x,im.y+D/K*.92*v*v,l+.5,im.h*(1+v*.25))}};
+  c.save();c.globalAlpha=q;
+  if(w==="journal"){// un coin se soulève, le vent le prend, il part en tournoyant
+    const a=Math.min(1,u/.3),b=Math.max(0,(u-.3)/.7),g=b*b;at(-g*(W*.62+320)+Math.sin(b*9)*26*b,-a*14-g*(A*.55+150)+Math.sin(b*7)*30*b,wob+a*Math.sin(e/42)*.03-g*1.5,1-.1*a*Math.abs(Math.sin(e/55))-g*.55*(1+.75*Math.sin(b*13)),(1-g*.5)*(1-.05*a*Math.sin(e/38)));KAA.put(c,im)}
+  else if(w==="palmes"){// une rafale les soulève, elles filent sur le côté, de petites feuilles suivent
+    const a=Math.min(1,u/.28),b=Math.max(0,(u-.28)/.72),g=b*b;c.save();at(a*Math.sin(e/60)*7+g*(W*.6+520),-a*8-g*170+Math.sin(b*8)*18*b,wob+a*Math.sin(e/75)*.025+g*.9,1-g*.25,1-g*.25);KAA.put(c,im);c.restore();
+    if(u>0)for(let i=0;i<16;i++){const t=(u*1.5-H(i)*.5);if(t<=0||t>=1)continue;c.save();c.translate(X0-30+(W+80)*t,Y0+A*H(i+20)+Math.sin(t*9+i)*26);c.rotate(t*9+i);c.fillStyle=i%2?"#58b45a":"#2f8a52";c.beginPath();c.ellipse(0,0,9+H(i+7)*8,3+H(i+3)*2.5,0,0,7);c.fill();c.strokeStyle="#0b0f22";c.lineWidth=1.4;c.stroke();c.restore()}}
+  else if(w==="pieuvre"){// elle s'accroche, glisse par à-coups, puis lâche vers le bas en laissant une trace mouillée
+    const a=Math.min(1,u/.55),b=Math.max(0,(u-.55)/.45),y=(a-Math.sin(a*Math.PI*6)/(Math.PI*6))*A*.2+b*b*D*1.1;if(u>0){c.save();c.globalAlpha=.2*(1-b);c.fillStyle="#d9f4ff";c.beginPath();if(c.roundRect)c.roundRect(333.5-118*K,Y0-30,236*K,188-Y0+y+20,60);else c.rect(333.5-118*K,Y0-30,236*K,188-Y0+y+20);c.fill();c.restore()}
+    at(Math.sin(e/260)*3+a*(1-b)*Math.sin(e/90)*3,y,wob*1.4,1-.07*a,1+.13*a);KAA.put(c,im)}
+  else if(w==="paquet"){// il se décolle et tombe par paquets
+    c.save();at(0,Math.min(1,e/6000)*14,0);coule(.3,.024);c.restore();if(u>0)for(let i=0;i<20;i++){const t=u*1.7-H(i)*.7;if(t<=0||t>=1)continue;bsArc(c,X0+W*(.12+.76*H(i+11)),Y0+A*(.25+.4*H(i+4))+t*t*A,5+H(i+2)*13,"#f4fbff","#8fb6d0",1.6)}}
+  else if(w==="peinture"){at(0,Math.min(1,e/6000)*10,0);coule(.75,.034)}
+  else{// le givre fond : des trous s'agrandissent, des gouttes ruissellent et nettoient la vitre
+    const givre=x=>{x.fillStyle="#e6f4fc";for(const[p,h]of[[Y0,-18-Y0],[393,Y1-393]])if(h>0)x.fillRect(X0,p,W,h+1);x.translate(333.5,188);x.scale(K,K);x.translate(-333.5,-188);KAA.put(x,im)};
+    if(!u)givre(c);else{const o=kaVue.o||(kaVue.o=document.createElement("canvas")),p=Math.min(z,1.5),x=o.getContext("2d"),ow=Math.ceil(W*p),oh=Math.ceil(A*p);if(o.width!==ow||o.height!==oh){o.width=ow;o.height=oh}x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="source-over";x.clearRect(0,0,ow,oh);x.setTransform(p,0,0,p,-X0*p,-Y0*p);x.save();givre(x);x.restore();x.globalCompositeOperation="destination-out";
+      const trou=(X,Y,R)=>{if(R<2)return;const g=x.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,"#000");g.addColorStop(.72,"#000");g.addColorStop(1,"#0000");x.fillStyle=g;x.beginPath();x.arc(X,Y,R,0,7);x.fill()},M=Math.hypot(W,A)/2;trou(333.5,196,u*u*M*1.5);for(let i=0;i<13;i++)trou(X0+W*H(i+40),Y0+A*H(i+60),Math.max(0,u-H(i+5)*.35)*M*.75);
+      const G=[];for(let i=0;i<16;i++){const t=Math.max(0,u*1.5-H(i+9)*.5),X=X0+W*(i+.2+.6*H(i))/16,Y=Y0+A*(.05+.45*H(i+30)),y=Y+t*t*A*1.1,R=4+H(i+17)*5;if(!t)continue;x.lineCap="round";x.lineWidth=R*2.1;x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.sin(y/40+i)*3,y);x.stroke();G.push([X+Math.sin(y/40+i)*3,y,R,Math.min(1,(1-u)*4)])}
+      c.drawImage(o,X0,Y0,W,A);for(const[X,Y,R,al]of G){c.globalAlpha=al;c.fillStyle="#cfeefc";c.beginPath();c.moveTo(X,Y-R*2.1);c.quadraticCurveTo(X+R,Y-R*.5,X+R,Y);c.arc(X,Y,R,0,Math.PI);c.quadraticCurveTo(X-R,Y-R*.5,X,Y-R*2.1);c.fill();c.strokeStyle="#6fa9c9";c.lineWidth=1.2;c.stroke();bsArc(c,X-R*.3,Y-R*.1,R*.26,"#ffffff")}}}
+  c.restore();c.globalAlpha=1}
 // petite image de la surprise, dans un rond
 function kaVueIm(c,w,x,y,r,z){const im=KAA.vue(w,z);if(!im.c)return;c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();const k=r/(w==="pieuvre"||w==="paquet"?205:170);c.translate(x,y);c.scale(k,k);c.translate(-333,-185);KAA.put(c,im);c.restore()}
 const kaSnow=(c,X0,X1,Y0,Y1,now,v)=>{c.fillStyle="#ffffff";for(let i=0;i<60;i++){const h=((i*7919)%1009)/1009,g=((i*104729)%997)/997,q=1+h*2.2,x=X0+((g+Math.sin(now/1500+i)*.02)*(X1-X0)),y=Y0+((h*7+now/9000*q*(1+v/40))%1)*(Y1-Y0);c.globalAlpha=.4+g*.5;c.beginPath();c.arc(x,y,q*.9,0,7);c.fill()}c.globalAlpha=1};
@@ -5279,7 +5300,7 @@ $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=cu
 $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v)return;const n=curEdit();(n.c=n.c||[]).push({l:v.slice(0,40)});$("newopt").value="";list()};
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-28.5";let updShown=false;
+const APP_V="2026-12-28.6";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
