@@ -4919,12 +4919,12 @@ XG.dp={title:"Devine la personne",hdr:"Devine la personne",short:"Devine",sname:
       <form class="ddin dpin" data-f="dp"><input id="dpin" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="send" placeholder="Mon suspect…" value="${esc(drafts.dpin||"")}" aria-label="Ton suspect"><button class="go" type="submit" aria-label="Envoyer">${ic("send")}</button></form></div>`}};
 // dessins des thèmes : jeux/dp/<thème>.svg
 const dpImg=k=>`<img src="jeux/dp/${k}.svg" alt="" draggable="false">`;
-// portrait du perso : jeux/dp/p/. Une ligne par image : nom|fichier|auteur|licence|page Wikimedia Commons (rien après le fichier = dessin de l'appli). Sans image, on montre le dessin du thème
+// portrait du perso : jeux/dp/p/. Une ligne par image : nom|fichier|auteur|licence|page Wikimedia Commons. Sans image, on montre le dessin du thème
 const DP_PICS=Object.fromEntries(`
-Elsa|elsa.svg
+Elsa|elsa.webp|RyC - Behind The Lens|CC BY 2.0|Elsa cosplay (14049835658).jpg
 Mulan|mulan.webp|mydisneyadventures|CC BY 2.0|Disneyland Mulan and Mushu.jpg
 Vaiana|vaiana.webp|Joshua David Vega|CC BY-SA 2.0|Moana Disney Parks.jpg
-Simba|simba.svg
+Simba|simba.webp|Clément Bardot|CC BY-SA 4.0|Lion d'Afrique.jpg
 Ariel|ariel.webp|GabboT|CC BY-SA 2.0|Fan Expo 2014 - Ariel (15134918441).jpg
 Belle|belle.webp|Richie S|CC BY 2.0|New York Comic Con 2016 - Belle (30195667436).jpg
 Raiponce|raiponce.webp|Patrick Pelletier|CC BY-SA 4.0|Rapunzel in parade at Disneyland 2014.jpg
@@ -4932,7 +4932,10 @@ Cendrillon|cendrillon.webp|Mooshuu|CC BY-SA 2.0|D23 Expo 2015- Cinderella (20428
 Blanche-Neige|blanche-neige.webp|Maasaak|CC BY-SA 4.0|Snow White in Disneyland.jpg
 Pocahontas|pocahontas.webp|William Tung|CC BY-SA 2.0|WonderCon 2013 - Pocahontas Cosplay.jpg
 Peter Pan|peter-pan.webp|Jennie Park|CC BY 2.0|Peter Pan Disneyland 2012.jpg
+Dumbo|dumbo.webp|Christoph Strässler|CC BY-SA 2.0|Elephant Baby (16434570113).jpg
+Bambi|bambi.webp|Stehn John, U.S. Fish and Wildlife Service|domaine public|Cute deer fawn.jpg
 Stitch|stitch.webp|LunaHunting|CC BY-SA 3.0|Sitch at Bugis, Singapore.jpg
+Olaf|olaf.webp|Marcin Chady|CC BY 2.0|Olaf the Snowman.jpg
 Hercule|hercule.webp|istolethetv|CC BY 2.0|New York Comic Con 2014 - Hercules (14910798564).jpg
 Tiana|tiana.webp|The Conmunity - Pop Culture Geek|CC BY 2.0|Comikaze Expo 2011 - Princess Tiana (6324614543).jpg
 Mickey|mickey.webp|Josh Hallett|CC BY-SA 2.0|Thomas O. Staggs, Mickey Mouse, Disney D23 Expo 2011.jpg
@@ -4940,14 +4943,20 @@ Pinocchio|pinocchio.webp|Enrico Mazzanti (1852-1910)|domaine public|Pinocchio.jp
 Shrek|shrek.webp|Rose Abrams|CC BY 4.0|NärCon Sommar 24 cosplay 87 Shrek & Fiona.jpg
 Buzz l'Éclair|buzz-l-eclair.webp|Edo-biscuit|CC BY-SA 4.0|Buzz Lightyear sculpture of Toy Story Hotel Shanghai.jpg
 Woody|woody.webp|Deror_avi|CC BY-SA 3.0|Woody at Toy Story Land, Hong Kong.jpg
+Nemo|nemo.webp|Raimond Spekking|CC BY-SA 4.0|Clownfisch (Amphiprion ocellaris).jpg
+Dory|dory.webp|Przemek Pietrak|CC BY-SA 3.0|Paletten-Doktorfisch.jpg
 Rémy|remy.webp|Syrio|CC BY-SA 4.0|Cosplay at Lucca Comics 2012 - Ratatouille.jpg
 WALL-E|wall-e.webp|Tianmu peter|CC BY 3.0|WALL-E balloon at Shin Kong Cineplex 20080725a (cropped).jpg
+Gru|gru.webp|U.S. Army|domaine public|Steve Carell 2010.jpg
 Po|po.webp|Fumikas Sagisavas|CC0|Kung Fu Panda sculpture.jpg
+Harold|harold.webp|Gage Skidmore|CC BY-SA 2.0|Jay Baruchel, 2014 WonderCon-1-crop.jpg
+Sid|sid.webp|Stefan Laube (Tauchgurke)|domaine public|Bradypus.jpg
 Bob l'éponge|bob-l-eponge.webp|Tomasz Molina|CC BY-SA 4.0|SpongeBob SquarePants in Warsaw.jpg
 Flash McQueen|flash-mcqueen.webp|Paul Hudson|CC BY 2.0|Lightning McQueen at Disney's Hollywood Studios (6746004967) (cropped).jpg
 Sulli|sulli.webp|Jl FilpoC|CC BY-SA 4.0|Sulley, Jerome Ranft.jpg
 Joie|joie.webp|Miguel Discart / Kiri Karma|CC BY-SA 2.0|Japan Expo 2024 - Cosplay of Joy.jpg
 Totoro|totoro.webp|The Conmunity - Pop Culture Geek|CC BY 2.0|Cosplay of Totoro, Anime Expo 2010 (4837249112).jpg
+Miguel|miguel.webp|TaurusEmerald|CC BY-SA 4.0|Anthony Gonzalez 2025.jpg
 Mérida|merida.webp|Phlizz|CC BY-SA 4.0|Merida at Tokyo DisneySea (2020).jpg
 Naruto|naruto.webp|Z|CC BY 2.0|Cosplay - AWA15 - Naruto Uzumaki (3982533553).jpg
 Son Goku|son-goku.webp|Mayimbú|CC BY-SA 4.0|Mural de Dragon Ball en La Victoria, Lima (12).jpg
@@ -4956,6 +4965,7 @@ Luffy|luffy.webp|Rjcastillo|CC BY-SA 4.0|Figura Monkey D Luffy A74007320250206.j
 Zoro|zoro.webp|Miguel Discart & Kiri Karma|CC BY-SA 2.0|Japan Expo 2024 - Zoro Cosplayer.jpg
 Sailor Moon|sailor-moon.webp|Gage Skidmore|CC BY-SA 2.0|Sailor Moon cosplayer (12164368555).jpg
 Pikachu|pikachu.webp|Michael Ocampo|CC BY 2.0|Cosplay of Pikachu, Fanime 2015 (18125488996).jpg
+Sacha|sacha.webp|William Tung|CC BY-SA 2.0|San Diego Comic-Con 2012 - Ash (7585743568).jpg
 Light Yagami|light-yagami.webp|Markbenecke|CC BY-SA 4.0|Death Note Cosplay Japantag Duesseldorf 2025.jpg
 Eren|eren.webp|GabboT|CC BY-SA 2.0|Cosplay of Eren Yeager.jpg
 Livaï|livai.webp|Altan Dilan|CC BY 2.0|Levi and Eren Cosplay - MCM Comic Con London 2016 (26791514133).jpg
@@ -4963,6 +4973,9 @@ Tanjiro|tanjiro.webp|Stéphane Gallay|CC BY 2.0|Japan Expo 2024 - Tanjiro Cospla
 Nezuko|nezuko.webp|玄史生|CC0|Cosplayer of Nezuko Kamado front 20200201a.jpg
 Saitama|saitama.webp|Carter McKendry|CC BY 2.0|NYCC 2018 - One Punch Man Cosplayer.jpg
 Izuku Midoriya|izuku-midoriya.webp|Super Festivals|CC BY 2.0|Izuku Midoriya Runway Costume Contest - Animate! x Nightmare Weekend Des Moines 2024.jpg
+Gon|gon.webp|Gage Skidmore|CC BY-SA 2.0|Killua Zoldyck & Gon Freecss cosplayers (52110960868).jpg
+Conan|conan.webp|Dick Thomas Johnson|CC BY 2.0|Yokohama International Film Festival 2024 Edogawa Conan (53869295015).jpg
+Edward Elric|edward-elric.webp|Gage Skidmore|CC BY-SA 2.0|Alphonse & Edward Elric cosplayers (23570936926).jpg
 Rachel Green|rachel-green.webp|gdcgraphics|CC BY-SA 2.0|JenniferAniston08TIFF.jpg
 Ross Geller|ross-geller.webp|Jason Broersma|CC BY 2.0|David Schwimmer 2005 Madagascar.jpg
 Joey Tribbiani|joey-tribbiani.webp|Alan Light|CC BY 2.0|Matt Le Blanc.jpg
@@ -4983,7 +4996,7 @@ Dr House|dr-house.webp|Fido|CC BY 2.0|Hugh Laurie 2012.jpg
 Mercredi Addams|mercredi-addams.webp|Gage Skidmore|CC BY-SA 2.0|Enid Sinclair & Wednesday Addams cosplayers (52954661185) (cropped, Wednesday).jpg
 Homer Simpson|homer-simpson.webp|jaroh|CC BY-SA 2.0|Homer Simpson graff.jpg
 Meredith Grey|meredith-grey.webp|lukeford.net|CC BY-SA 2.5|Ellen Pompeo LF.JPG
-Harry Potter|harry-potter.svg
+Harry Potter|harry-potter.webp|Gage Skidmore|CC BY-SA 2.0|Daniel Radcliffe in July 2015.jpg
 Hermione Granger|hermione-granger.webp|Mademoiselle Ortie / Elodie Tihange|CC BY-SA 4.0|Hermione Granger.jpg
 Ron Weasley|ron-weasley.webp|Mademoiselle Ortie / Elodie Tihange|CC BY-SA 4.0|Ron Weasley.jpg
 Dumbledore|dumbledore.webp|Mademoiselle Ortie / Elodie Tihange|CC BY-SA 4.0|Albus Dumbledore.jpg
@@ -5040,6 +5053,7 @@ Flash|flash.webp|William Tung|CC BY-SA 2.0|Wondercon 2016 - Flash Cosplay (26080
 Aquaman|aquaman.webp|istolethetv|CC BY 2.0|New York Comic Con 2019 - Mera & Aquaman cosplays (48852048268).jpg
 Catwoman|catwoman.webp|ABC Television|domaine public|Julie Newmar Catwoman Batman 1966.JPG
 Groot|groot.webp|Michael Ocampo|CC BY 2.0|FanimeCon 2015 - Groot cosplay (18145141961).jpg
+Robin|robin.webp|ABC Television|domaine public|Burt Ward Robin.jpg
 Ant-Man|ant-man.webp|vernieman (Flickr)|CC BY 2.0|Ant-Man.jpg
 Scarlet Witch|scarlet-witch.webp|Romer Jed Medina|CC BY-SA 2.0|Cosplay of Scarlet Witch at the 2021 New York Comic Con (51574130195).jpg
 Mario|mario.webp|uniquelycat (Cathy) Smith|CC BY 2.0|Mario cosplay at PAX East 2015 (16677317519).jpg
@@ -5051,7 +5065,9 @@ Link|link.webp|Vincent Pastore (VMPastore)|CC BY 2.0|LinkZeldaCosplay.jpg
 Sonic|sonic.webp|SEGA|CC BY 3.0|Modern Sonic.png
 Lara Croft|lara-croft.webp|Georges Seguin (Okki)|CC BY-SA 3.0|Alison Carroll 20080926 Festival du jeu video 01.jpg
 Pac-Man|pac-man.webp|The Conmunity - Pop Culture Geek|CC BY 2.0|E3 2011 - Pac-Man costume (Namco Bandai) (5831111176).jpg
+Donkey Kong|donkey-kong.webp|JosepMGracia|CC BY-SA 4.0|Western lowland silverback resting on forest floor.jpg
 Kirby|kirby.webp|Pikawil|CC BY-SA 2.0|KirbyCosplay.jpg
+Steve|steve.webp|Guilhem Vellut|CC BY 2.0|Minecraft Cosplay @ Comiket 84 - Summer 2013 @ Tokyo Big Sight (9490347671).jpg
 Kratos|kratos.webp|Sergey Galyonkin|CC BY-SA 2.0|Kratos cosplay at E3 2013 (9021016449).jpg
 Crash Bandicoot|crash-bandicoot.webp|Miguel Discart|CC BY-SA 2.0|Cosplay of Crash Bandicoot and Aku Aku at Brussels Comic Con 2022 (51972756628).jpg
 Cloud Strife|cloud-strife.webp|Jason E. (Eras Photography)|CC BY-SA 2.0|Fanime 2017- Cloud Strife.jpg
@@ -5061,6 +5077,7 @@ Master Chief|master-chief.webp|Xbox MENA|CC BY 3.0|Halo 4 - Master Chief.jpg
 Ezio|ezio.webp|LostplanetKD73|CC0|2015 Boston Comic Con Cosplay of Ezio Auditore.jpg
 Joker|joker.webp|Artistosteles|CC BY-SA 4.0|Joker (2019) cosplay 1.jpg
 Voldemort|voldemort.webp|Miguel Discart|CC BY-SA 2.0|Cosplay of Lord Voldemort at Brussels Comic Con 2019 (46390288965).jpg
+Scar|scar.webp|Charles J. Sharp|CC BY-SA 4.0|Lion (Panthera leo) male 6y.jpg
 Ursula|ursula.webp|Miguel Discart|CC BY-SA 2.0|Cosplay of Ursula and Ariel at Japan Expo 2016 (28252608966).jpg
 Maléfique|malefique.webp|Mooshuu|CC BY-SA 2.0|D23 Expo 2015 - Maleficent (20427952320).jpg
 Cruella|cruella.webp|Pikawil|CC BY-SA 2.0|Montreal Comiccon 2016 - Cruella De Vil (27665314354).jpg
