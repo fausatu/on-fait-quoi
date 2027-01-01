@@ -480,6 +480,7 @@ dialog::backdrop{background:var(--color-bg)}
 .dpsug{display:flex;gap:var(--space-2);margin-bottom:var(--space-3);overflow:hidden}.dpsug:empty{display:none}.dpsug button{background:var(--color-surface-2);min-height:36px;padding:0 var(--space-3);font-size:var(--font-size-sm);font-weight:var(--font-weight-regular);white-space:nowrap;flex:0 1 auto;min-width:0;display:block;line-height:36px;overflow:hidden;text-overflow:ellipsis}.dpsug b{color:var(--color-primary);font-weight:var(--font-weight-semibold)}
 .dpin{border:var(--border-2) solid transparent;padding-block:var(--space-1-5);flex:none}.dpin:focus-within{border-color:var(--color-primary)}.dpin input{min-height:0;padding:0;height:var(--size-dd-ink)}
 .dpboard.sol{flex:0 1 min(290px,calc(100svh - 377px));padding:10px}.sol .dpphoto{flex:0 1 250px;min-height:0;width:179px;padding:10px 8px 8px;display:flex;flex-direction:column;transform:rotate(-2deg)}.sol img{flex:1 1 0;min-height:0;width:100%;object-fit:cover}.sol h2{margin:var(--space-2-5) 0 2px;font-size:var(--font-size-2xl);line-height:1.1}.sol p{margin:0 0 var(--space-1-5);font-size:var(--font-size-sm);opacity:.75}
+.dpby{display:block;font-size:9px;line-height:1.2;color:inherit;opacity:.65;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sol img{object-position:50% 25%}
 .dpstamp{position:absolute;z-index:3;right:9px;top:47%;padding:var(--space-2) var(--space-3);border:2px solid var(--color-text);border-radius:8px;background:var(--color-danger);font-size:var(--font-size-sm);font-weight:var(--font-weight-semibold);transform:rotate(-8deg)}
 .dpres{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;flex:none;height:60px;margin-top:var(--space-2);padding:0 var(--space-4) 0 var(--space-3);border-radius:var(--radius-lg);background:var(--color-surface)}.dpboard+.dpres{margin-top:var(--space-4)}.dpres .av{width:36px;height:36px;font-size:23px}.dpres b{display:block;font-weight:var(--font-weight-semibold)}.dpres small{font-size:var(--font-size-xs);color:var(--color-text-muted)}.dpres em{margin-left:auto;font-style:normal;font-size:var(--font-size-xl);font-weight:var(--font-weight-semibold);color:var(--color-text-muted)}.dpres .up{color:var(--color-primary)}
 body.dpkb[data-s=dp] #view>.dpbox{position:fixed;z-index:5;left:0;right:0;top:calc(var(--dpt) + 64px);height:calc(var(--dph) - 64px);max-width:var(--size-app-max);margin:0 auto;padding:var(--space-2) var(--space-5) var(--space-3);background:var(--color-bg)}body.dpkb[data-s=dp]{overflow:hidden}
@@ -487,7 +488,7 @@ body.dpkb[data-s=dp] #view>.dpbox{position:fixed;z-index:5;left:0;right:0;top:ca
 .dpkb .dpboard{flex:0 1 208px;flex-direction:row;gap:10px;padding:7px 8px}.dpkb .dpphoto.who{flex:none;width:84px;height:112px;max-height:100%}.dpkb .dpnotes{flex:1;height:100%;gap:8px 6px}.dpkb .dpnotes li::before{display:none}.dpkb .dpnote{font-size:var(--font-size-xs);font-weight:var(--font-weight-medium);line-height:1.15;padding:9px 4px 3px}.dpkb .dpdig{gap:2px}
 body.dpkb.dptight[data-s=dp] #view>.dpbox{top:var(--dpt);height:var(--dph)}body.dpkb.dpmini .dptop,body.dpkb.dpmini .dpphoto{display:none}.dpkb.dpmini .dpnote{line-height:1.05;padding-top:7px}
 @media(max-width:350px){.dpfile{--p:min(42px,7.2svh);font-size:13px}.dpfile.big{--p:min(106px,16svh);font-size:var(--font-size-2xl)}.dpkb .dpboard{padding-inline:4px;gap:6px}.dpkb .dpphoto.who{width:70px;height:96px}.dpkb .dpnote{font-size:11px;padding-inline:2px}.dpnote,.dpwait{font-size:13px}}
-@media(max-height:600px){body:not(.dpkb) .dpnote{font-size:12px;padding:9px 4px 3px;line-height:1.1}.sol .dpphoto{width:215px;flex-basis:100%}.sol h2{font-size:var(--font-size-lg);margin-top:var(--space-1-5)}.dpstamp{top:20%}}
+@media(max-height:600px){body:not(.dpkb) .dpnote{font-size:12px;padding:9px 4px 3px;line-height:1.1}.sol .dpphoto{width:215px;flex-basis:100%}.sol h2{font-size:var(--font-size-lg);margin-top:var(--space-1-5)}.sol p{margin-bottom:2px}.dpstamp{top:20%}}
 </style>
 </head>
 <body>
@@ -4899,7 +4900,7 @@ XG.dp={title:"Devine la personne",hdr:"Devine la personne",short:"Devine",sname:
   init:d=>({id:d.id,key:null,o:[],ready:{},go:false,r:0,sc:{},p:{},done:false,winner:null}),
   done:Q=>Q.done,
   // deux dossiers ouverts en même temps : le même gagne sur les deux téléphones
-  on:{pick(Q,d){if(Q.go||!Array.isArray(d.o)||!DP_CATS.some(c=>c[0]===d.key)||!d.o.length||!d.o.every(dpFind)||(Q.key&&Q.o.join()<=d.o.join()))return false;Q.key=d.key;Q.o=d.o},
+  on:{pick(Q,d){if(Q.go||!Array.isArray(d.o)||!DP_CATS.some(c=>c[0]===d.key)||!d.o.length||!d.o.every(dpFind)||(Q.key&&Q.o.join()<=d.o.join()))return false;Q.key=d.key;Q.o=d.o;dpLoad(Q)},
     ready(Q,d){if(!Q.key||Q.go||Q.ready[d.by])return false;Q.ready[d.by]=true;if(G.players.every(i=>Q.ready[i])){Q.go=true;beep(660,0,.12,.12)}},
     open(Q,d){if(!dpLive(Q,d))return false;const p=dpP(Q,d.by);if(!(d.n>p.n&&d.n<5))return false;p.n=d.n;if(d.by===me.id)beep(740,0,.1,.1)},
     miss(Q,d){if(!dpLive(Q,d))return false;const p=dpP(Q,d.by),mine=d.by===me.id;p.miss.push(d.w);if(d.n>=4)p.end={ok:false};else p.mn=p.n=d.n+1;if(mine){sBad();buzz([60,40,60]);if(p.end)dpSeen(dpAns(Q).n)}},
@@ -4921,7 +4922,7 @@ XG.dp={title:"Devine la personne",hdr:"Devine la personne",short:"Devine",sname:
     const P=dpAns(Q),m=dpP(Q,me.id),t=dpP(Q,o),all=dpBoth(Q),sc=i=>(Q.sc[i]||0)+(all?dpPts(Q.p[i]):0);
     const top=`<div class="dptop">${avEl(me.id)}<b class="me">${sc(me.id)}</b><em>${C[1]}</em><b>${sc(o)}</b>${avEl(o)}</div>`;
     if(m.end){dpKb(false);const res=(i,p)=>`<div class="dpres">${avEl(i)}<span><b>${i===me.id?"Toi":esc(name(i))}</b><small>${!p.end?"Enquête encore…":p.end.ok?`Trouvé avec ${p.n} indice${p.n>1?"s":""}`:"Pas trouvé"}</small></span>${p.end?`<em${dpPts(p)?' class="up"':""}>${dpPts(p)?"+"+dpPts(p):0}</em>`:""}</div>`;
-      return`<div class="dpbox">${top}<div class="dpboard sol"><div class="dpphoto">${dpImg(P.c)}<h2>${esc(P.n)}</h2><p>${esc(P.from)}</p></div><span class="dpstamp">${all?m.end.ok||t.end.ok?"Affaire résolue":"Affaire classée":m.end.ok?"Trouvé !":"Raté !"}</span></div>
+      return`<div class="dpbox">${top}<div class="dpboard sol"><div class="dpphoto">${dpPic(P)}<h2>${esc(P.n)}</h2><p>${esc(P.from)}</p>${dpBy(P)}</div><span class="dpstamp">${all?m.end.ok||t.end.ok?"Affaire résolue":"Affaire classée":m.end.ok?"Trouvé !":"Raté !"}</span></div>
       ${res(me.id,m)}${res(o,t)}<div class="spacer"></div>${all?`<button class="go" data-a="dp:next">${Q.r+1<Q.o.length?"Affaire suivante":"Voir le résultat"}</button>`:""}</div>`}
     const sug=dpSug(Q,drafts.dpin),bad=m.mn===m.n,no=bad?`Pas ${esc(m.miss[m.miss.length-1])}. ${m.n<4?"Nouvel":"Dernier"} indice !`:"";dpKb(kb);
     const hi=s=>{const w=s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),q=(drafts.dpin||"").trim().length;return dpNorm(s).startsWith(dpNorm(drafts.dpin))&&w.length===s.length?`<b>${esc(s.slice(0,q))}</b>${esc(s.slice(q))}`:esc(s)};
@@ -4933,6 +4934,227 @@ XG.dp={title:"Devine la personne",hdr:"Devine la personne",short:"Devine",sname:
       <form class="ddin dpin" data-f="dp"><input id="dpin" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="send" placeholder="Mon suspect…" value="${esc(drafts.dpin||"")}" aria-label="Ton suspect"><button class="go" type="submit" aria-label="Envoyer">${ic("send")}</button></form></div>`}};
 // dessins des thèmes : jeux/dp/<thème>.svg
 const dpImg=k=>`<img src="jeux/dp/${k}.svg" alt="" draggable="false">`;
+// portrait du perso : jeux/dp/p/. Une ligne par image : nom|fichier|auteur|licence|page Wikimedia Commons. Sans image, on montre le dessin du thème
+const DP_PICS=Object.fromEntries(`
+Elsa|elsa.webp|RyC - Behind The Lens|CC BY 2.0|Elsa cosplay (14049835658).jpg
+Mulan|mulan.webp|mydisneyadventures|CC BY 2.0|Disneyland Mulan and Mushu.jpg
+Vaiana|vaiana.webp|Joshua David Vega|CC BY-SA 2.0|Moana Disney Parks.jpg
+Simba|simba.webp|Clément Bardot|CC BY-SA 4.0|Lion d'Afrique.jpg
+Ariel|ariel.webp|GabboT|CC BY-SA 2.0|Fan Expo 2014 - Ariel (15134918441).jpg
+Belle|belle.webp|Richie S|CC BY 2.0|New York Comic Con 2016 - Belle (30195667436).jpg
+Raiponce|raiponce.webp|Patrick Pelletier|CC BY-SA 4.0|Rapunzel in parade at Disneyland 2014.jpg
+Cendrillon|cendrillon.webp|Mooshuu|CC BY-SA 2.0|D23 Expo 2015- Cinderella (20428098998).jpg
+Blanche-Neige|blanche-neige.webp|Maasaak|CC BY-SA 4.0|Snow White in Disneyland.jpg
+Pocahontas|pocahontas.webp|William Tung|CC BY-SA 2.0|WonderCon 2013 - Pocahontas Cosplay.jpg
+Peter Pan|peter-pan.webp|Jennie Park|CC BY 2.0|Peter Pan Disneyland 2012.jpg
+Dumbo|dumbo.webp|Christoph Strässler|CC BY-SA 2.0|Elephant Baby (16434570113).jpg
+Bambi|bambi.webp|Stehn John, U.S. Fish and Wildlife Service|domaine public|Cute deer fawn.jpg
+Stitch|stitch.webp|LunaHunting|CC BY-SA 3.0|Sitch at Bugis, Singapore.jpg
+Olaf|olaf.webp|Marcin Chady|CC BY 2.0|Olaf the Snowman.jpg
+Hercule|hercule.webp|istolethetv|CC BY 2.0|New York Comic Con 2014 - Hercules (14910798564).jpg
+Tiana|tiana.webp|The Conmunity - Pop Culture Geek|CC BY 2.0|Comikaze Expo 2011 - Princess Tiana (6324614543).jpg
+Mickey|mickey.webp|Josh Hallett|CC BY-SA 2.0|Thomas O. Staggs, Mickey Mouse, Disney D23 Expo 2011.jpg
+Pinocchio|pinocchio.webp|Enrico Mazzanti (1852-1910)|domaine public|Pinocchio.jpg
+Shrek|shrek.webp|Rose Abrams|CC BY 4.0|NärCon Sommar 24 cosplay 87 Shrek & Fiona.jpg
+Buzz l'Éclair|buzz-l-eclair.webp|Edo-biscuit|CC BY-SA 4.0|Buzz Lightyear sculpture of Toy Story Hotel Shanghai.jpg
+Woody|woody.webp|Deror_avi|CC BY-SA 3.0|Woody at Toy Story Land, Hong Kong.jpg
+Nemo|nemo.webp|Raimond Spekking|CC BY-SA 4.0|Clownfisch (Amphiprion ocellaris).jpg
+Dory|dory.webp|Przemek Pietrak|CC BY-SA 3.0|Paletten-Doktorfisch.jpg
+Rémy|remy.webp|Syrio|CC BY-SA 4.0|Cosplay at Lucca Comics 2012 - Ratatouille.jpg
+WALL-E|wall-e.webp|Tianmu peter|CC BY 3.0|WALL-E balloon at Shin Kong Cineplex 20080725a (cropped).jpg
+Gru|gru.webp|U.S. Army|domaine public|Steve Carell 2010.jpg
+Po|po.webp|Fumikas Sagisavas|CC0|Kung Fu Panda sculpture.jpg
+Harold|harold.webp|Gage Skidmore|CC BY-SA 2.0|Jay Baruchel, 2014 WonderCon-1-crop.jpg
+Sid|sid.webp|Stefan Laube (Tauchgurke)|domaine public|Bradypus.jpg
+Bob l'éponge|bob-l-eponge.webp|Tomasz Molina|CC BY-SA 4.0|SpongeBob SquarePants in Warsaw.jpg
+Flash McQueen|flash-mcqueen.webp|Paul Hudson|CC BY 2.0|Lightning McQueen at Disney's Hollywood Studios (6746004967) (cropped).jpg
+Sulli|sulli.webp|Jl FilpoC|CC BY-SA 4.0|Sulley, Jerome Ranft.jpg
+Joie|joie.webp|Miguel Discart / Kiri Karma|CC BY-SA 2.0|Japan Expo 2024 - Cosplay of Joy.jpg
+Totoro|totoro.webp|The Conmunity - Pop Culture Geek|CC BY 2.0|Cosplay of Totoro, Anime Expo 2010 (4837249112).jpg
+Miguel|miguel.webp|TaurusEmerald|CC BY-SA 4.0|Anthony Gonzalez 2025.jpg
+Mérida|merida.webp|Phlizz|CC BY-SA 4.0|Merida at Tokyo DisneySea (2020).jpg
+Naruto|naruto.webp|Z|CC BY 2.0|Cosplay - AWA15 - Naruto Uzumaki (3982533553).jpg
+Son Goku|son-goku.webp|Mayimbú|CC BY-SA 4.0|Mural de Dragon Ball en La Victoria, Lima (12).jpg
+Vegeta|vegeta.webp|Kidfly182|CC BY-SA 4.0|Bushwick Brooklyn Art 450.jpg
+Luffy|luffy.webp|Rjcastillo|CC BY-SA 4.0|Figura Monkey D Luffy A74007320250206.jpg
+Zoro|zoro.webp|Miguel Discart & Kiri Karma|CC BY-SA 2.0|Japan Expo 2024 - Zoro Cosplayer.jpg
+Sailor Moon|sailor-moon.webp|Gage Skidmore|CC BY-SA 2.0|Sailor Moon cosplayer (12164368555).jpg
+Pikachu|pikachu.webp|Michael Ocampo|CC BY 2.0|Cosplay of Pikachu, Fanime 2015 (18125488996).jpg
+Sacha|sacha.webp|William Tung|CC BY-SA 2.0|San Diego Comic-Con 2012 - Ash (7585743568).jpg
+Light Yagami|light-yagami.webp|Markbenecke|CC BY-SA 4.0|Death Note Cosplay Japantag Duesseldorf 2025.jpg
+Eren|eren.webp|GabboT|CC BY-SA 2.0|Cosplay of Eren Yeager.jpg
+Livaï|livai.webp|Altan Dilan|CC BY 2.0|Levi and Eren Cosplay - MCM Comic Con London 2016 (26791514133).jpg
+Tanjiro|tanjiro.webp|Stéphane Gallay|CC BY 2.0|Japan Expo 2024 - Tanjiro Cosplayer.jpg
+Nezuko|nezuko.webp|玄史生|CC0|Cosplayer of Nezuko Kamado front 20200201a.jpg
+Saitama|saitama.webp|Carter McKendry|CC BY 2.0|NYCC 2018 - One Punch Man Cosplayer.jpg
+Izuku Midoriya|izuku-midoriya.webp|Super Festivals|CC BY 2.0|Izuku Midoriya Runway Costume Contest - Animate! x Nightmare Weekend Des Moines 2024.jpg
+Gon|gon.webp|Gage Skidmore|CC BY-SA 2.0|Killua Zoldyck & Gon Freecss cosplayers (52110960868).jpg
+Conan|conan.webp|Dick Thomas Johnson|CC BY 2.0|Yokohama International Film Festival 2024 Edogawa Conan (53869295015).jpg
+Edward Elric|edward-elric.webp|Gage Skidmore|CC BY-SA 2.0|Alphonse & Edward Elric cosplayers (23570936926).jpg
+Rachel Green|rachel-green.webp|gdcgraphics|CC BY-SA 2.0|JenniferAniston08TIFF.jpg
+Ross Geller|ross-geller.webp|Jason Broersma|CC BY 2.0|David Schwimmer 2005 Madagascar.jpg
+Joey Tribbiani|joey-tribbiani.webp|Alan Light|CC BY 2.0|Matt Le Blanc.jpg
+Chandler Bing|chandler-bing.webp|David Shankbone|Attribution|Matthew Perry by David Shankbone (cropped).jpg
+Walter White|walter-white.webp|Gage Skidmore|CC BY-SA 2.0|Bryan Cranston (9362411913).jpg
+Dexter Morgan|dexter-morgan.webp|Kristin Dos Santos|CC BY-SA 2.0|Michael C. Hall (2009) (cropped).jpg
+Sheldon Cooper|sheldon-cooper.webp|iDominick|CC BY-SA 2.0|Jim Parsons at PaleyFest 2013.jpg
+Barney Stinson|barney-stinson.webp|Angela George|CC BY-SA 3.0|NeilPatrickHarrisHWOFSept2011.jpg
+Ted Mosby|ted-mosby.webp|watchwithkristin (Flickr)|CC BY-SA 2.0|Josh Radnor (2009, profile).jpg
+Eleven|eleven.webp|Gage Skidmore|CC BY-SA 2.0|Millie Bobby Brown (36172571796).jpg
+Jon Snow|jon-snow.webp|Carlo Andrew Ferrer|CC BY-SA 3.0|Jon Snow and Ghost.jpg
+Daenerys|daenerys.webp|Vathanna|CC BY-SA 3.0|Daenerys.jpg
+Tyrion Lannister|tyrion-lannister.webp|Gage Skidmore|CC BY-SA 3.0|Peter Dinklage by Gage Skidmore.jpg
+Le Professeur|le-professeur.webp|Pedro J Pacheco|CC BY-SA 4.0|Premios Goya 2020 - Álvaro Morte (Cropped).jpg
+Tokyo|tokyo.webp|Harald Krichel|CC BY-SA 4.0|Úrsula Corberó 2024 (facecrop).jpg
+Thomas Shelby|thomas-shelby.webp|Bochka33|CC BY-SA 4.0|SFMoZLhDK1o.jpg
+Dr House|dr-house.webp|Fido|CC BY 2.0|Hugh Laurie 2012.jpg
+Mercredi Addams|mercredi-addams.webp|Gage Skidmore|CC BY-SA 2.0|Enid Sinclair & Wednesday Addams cosplayers (52954661185) (cropped, Wednesday).jpg
+Homer Simpson|homer-simpson.webp|jaroh|CC BY-SA 2.0|Homer Simpson graff.jpg
+Meredith Grey|meredith-grey.webp|lukeford.net|CC BY-SA 2.5|Ellen Pompeo LF.JPG
+Harry Potter|harry-potter.webp|Gage Skidmore|CC BY-SA 2.0|Daniel Radcliffe in July 2015.jpg
+Hermione Granger|hermione-granger.webp|Mademoiselle Ortie / Elodie Tihange|CC BY-SA 4.0|Hermione Granger.jpg
+Ron Weasley|ron-weasley.webp|Mademoiselle Ortie / Elodie Tihange|CC BY-SA 4.0|Ron Weasley.jpg
+Dumbledore|dumbledore.webp|Mademoiselle Ortie / Elodie Tihange|CC BY-SA 4.0|Albus Dumbledore.jpg
+Dobby|dobby.webp|Scotch Mist|CC BY-SA 4.0|Kraków - Dobby in Wax Museum.jpg
+Dark Vador|dark-vador.webp|Star Wars/Ron Riccio|CC BY 2.0|Darth Vader - 2007 Disney Weekends.jpg
+Luke Skywalker|luke-skywalker.webp|Official Star Wars Flickr|CC BY 2.0|Luke Skywalker - Welcome Banner (Cropped).jpg
+Yoda|yoda.webp|Star Wars/Lawrence Noble/Scott Ruether|CC BY 2.0|Yoda Sculpt.jpg
+Han Solo|han-solo.webp|Gage Skidmore|CC BY-SA 2.0|Harrison Ford 2017.jpg
+Princesse Leia|princesse-leia.webp|Star Wars|CC BY 2.0|SWC4 - Costume Pageant- Princess Leia (514423941).jpg
+Frodon|frodon.webp|Mark J. Ferrari|CC BY-SA 4.0|Frodo by Mark Ferrari.jpg
+Gandalf|gandalf.webp|Eden, Janine and Jim|CC BY 2.0|Gandalf Cosplay at the 2014 New York Comic Con.jpg
+Gollum|gollum.webp|Vic201401|CC BY-SA 4.0|Gollum wax museum mexico city (cropped).jpg
+Legolas|legolas.webp|Benjamin Drake (American Ginseng)|CC BY-SA 4.0|Legolas Greenleaf by Benjamin Drake.png
+Indiana Jones|indiana-jones.webp|John Griffiths|CC BY-SA 2.0|Indianajones4.jpg
+Jack Sparrow|jack-sparrow.webp|NJM2010|CC BY-SA 4.0|Johnny Depp as Captain Jack Sparrow in Queensland, Australia.jpg
+Katniss Everdeen|katniss-everdeen.webp|100061098@N03 (Flickr)|CC BY 2.0|Katniss Everdeen (Jennifer Lawrence) figure at Madame Tussauds London (31139647115).jpg
+Marty McFly|marty-mcfly.webp|Alan Light|CC BY 2.0|Michael J Fox 2 crop.jpg
+James Bond|james-bond.webp|Glyn Lowe|CC BY 2.0|Daniel Craig - Film Premiere "Spectre" 007 - on the Red Carpet in Berlin (22387409720) (cropped).jpg
+Neo|neo.webp|Altan Dilan|CC BY 2.0|Neo Matrix Cosplay - MCM Comic Con 2016 (27398645235).jpg
+Jack Dawson|jack-dawson.webp|Raph_PH|CC BY 4.0|LeoPTABFI191125-28 (cropped).jpg
+Rose|rose.webp|GabboT|CC BY-SA 2.0|Kate Winslet TIFF 2006 01.jpg
+Bella Swan|bella-swan.webp|.Atenta.Mira.Dispara.|CC BY-SA 2.0|Kristen Stewart 2008.jpg
+Edward Cullen|edward-cullen.webp|Twilight Crillon Hotel (Flickr)|CC BY-SA 2.0|Robert Pattinson Hôtel de Crillon 2009.jpg
+Noah|noah.webp|Elen Nivrae|CC BY 2.0|Ryan Gosling (16869617648).jpg
+Baby|baby.webp|Alan Light|CC BY 2.0|William Baldwin and Jennifer Grey at the 60th Academy Awards.jpg
+Johnny Castle|johnny-castle.webp|Alan Light|CC BY 2.0|Patrick Swayze - hi res scan (210247289).jpg
+Bridget Jones|bridget-jones.webp|S Pakhrin|CC BY 2.0|Miss Potter Premiere (2).jpg
+Mark Darcy|mark-darcy.webp|Staff Sgt. Carlos Lazo|domaine public|Colin Firth 2011.jpg
+Vivian Ward|vivian-ward.webp|Elen Nivrae|CC BY 2.0|Julia Roberts 2010.jpg
+Elizabeth Bennet|elizabeth-bennet.webp|C. E. Brock|domaine public|Elisabeth Bennet (détail).jpg
+Mr Darcy|mr-darcy.webp|Hugh Thomson (1860-1920)|domaine public|Thompson-Darcy.jpg
+Mia|mia.webp|Gage Skidmore|CC BY-SA 2.0|Emma Stone (6855553360).jpg
+Sebastian|sebastian.webp|Gage Skidmore|CC BY-SA 2.0|Ryan Gosling (35397191733).jpg
+Juliette|juliette.webp|John William Waterhouse|domaine public|John William Waterhouse - Juliet.jpg
+Amélie Poulain|amelie-poulain.webp|Siebbi|CC BY-SA 3.0|Audrey Tautou Berlin 2015.jpg
+Forrest Gump|forrest-gump.webp|Alan Light|CC BY 2.0|1989 Tom Hanks.jpg
+Hazel|hazel.webp|Gage Skidmore|CC BY-SA 2.0|Shailene Woodley (28499678926) (cropped).jpg
+Sam Wheat|sam-wheat.webp|Alan Light|CC BY 2.0|Patrick Swayze (210402109).jpg
+Anna Scott|anna-scott.webp|Elen Nivrae|CC BY 2.0|Julia Roberts 2010.jpg
+Spider-Man|spider-man.webp|RyC - Behind The Lens|CC BY 2.0|Comikaze 2014 - Amazing Spider-Man (15733465882).jpg
+Batman|batman.webp|Gage Skidmore|CC BY-SA 2.0|Batman cosplayer (22969977243).jpg
+Superman|superman.webp|GabboT|CC BY-SA 2.0|Superman Cosplayer.jpg
+Wonder Woman|wonder-woman.webp|ABC Television|domaine public|Lynda Carter Wonder Woman.JPG
+Iron Man|iron-man.webp|Schweiz41|domaine public|Iron Man at Madame Tussauds London 2019-07-17.jpg
+Captain America|captain-america.webp|randychiu|CC BY 2.0|Captain America cosplay o.jpg
+Thor|thor.webp|Gage Skidmore|CC BY-SA 2.0|Thor cosplayer (18031071960).jpg
+Hulk|hulk.webp|Sheba_Also|CC BY-SA 2.0|GOMA Marvel Exhibition-049 (37336251512).jpg
+Black Widow|black-widow.webp|Gage Skidmore|CC BY-SA 2.0|Black Widow cosplayer (8422478694).jpg
+Black Panther|black-panther.webp|William Tung|CC BY-SA 2.0|WonderCon 2019 - Black Panther Cosplay.jpg
+Doctor Strange|doctor-strange.webp|Pat Loika|CC BY 2.5|Docteur strange (cropped).jpg
+Deadpool|deadpool.webp|Gamescom 2023 (YouTube)|CC BY 3.0|Gamescom 2023 - Cosplay Deadpool.jpg
+Wolverine|wolverine.webp|William Tung|CC BY-SA 2.0|SDCC13 - Brown suit Wolverine (9345229687).jpg
+Flash|flash.webp|William Tung|CC BY-SA 2.0|Wondercon 2016 - Flash Cosplay (26080948295).jpg
+Aquaman|aquaman.webp|istolethetv|CC BY 2.0|New York Comic Con 2019 - Mera & Aquaman cosplays (48852048268).jpg
+Catwoman|catwoman.webp|ABC Television|domaine public|Julie Newmar Catwoman Batman 1966.JPG
+Groot|groot.webp|Michael Ocampo|CC BY 2.0|FanimeCon 2015 - Groot cosplay (18145141961).jpg
+Robin|robin.webp|ABC Television|domaine public|Burt Ward Robin.jpg
+Ant-Man|ant-man.webp|vernieman (Flickr)|CC BY 2.0|Ant-Man.jpg
+Scarlet Witch|scarlet-witch.webp|Romer Jed Medina|CC BY-SA 2.0|Cosplay of Scarlet Witch at the 2021 New York Comic Con (51574130195).jpg
+Mario|mario.webp|uniquelycat (Cathy) Smith|CC BY 2.0|Mario cosplay at PAX East 2015 (16677317519).jpg
+Luigi|luigi.webp|Tomasz Molina|CC BY-SA 4.0|Luigi - mural w Toruniu.jpg
+Princesse Peach|princesse-peach.webp|Mooshuu|CC BY-SA 2.0|Princess Peach, Wondercon 2015-7228 (17037633246) (cropped).jpg
+Bowser|bowser.webp|Syrio|CC BY-SA 4.0|Cosplay at Lucca Comics & Games 2021 - Peach and Bowser.jpg
+Yoshi|yoshi.webp|William Tung|CC BY-SA 2.0|San Diego Comic-Con 2014 - Yoshi (14769237294).jpg
+Link|link.webp|Vincent Pastore (VMPastore)|CC BY 2.0|LinkZeldaCosplay.jpg
+Sonic|sonic.webp|SEGA|CC BY 3.0|Modern Sonic.png
+Lara Croft|lara-croft.webp|Georges Seguin (Okki)|CC BY-SA 3.0|Alison Carroll 20080926 Festival du jeu video 01.jpg
+Pac-Man|pac-man.webp|The Conmunity - Pop Culture Geek|CC BY 2.0|E3 2011 - Pac-Man costume (Namco Bandai) (5831111176).jpg
+Donkey Kong|donkey-kong.webp|JosepMGracia|CC BY-SA 4.0|Western lowland silverback resting on forest floor.jpg
+Kirby|kirby.webp|Pikawil|CC BY-SA 2.0|KirbyCosplay.jpg
+Steve|steve.webp|Guilhem Vellut|CC BY 2.0|Minecraft Cosplay @ Comiket 84 - Summer 2013 @ Tokyo Big Sight (9490347671).jpg
+Kratos|kratos.webp|Sergey Galyonkin|CC BY-SA 2.0|Kratos cosplay at E3 2013 (9021016449).jpg
+Crash Bandicoot|crash-bandicoot.webp|Miguel Discart|CC BY-SA 2.0|Cosplay of Crash Bandicoot and Aku Aku at Brussels Comic Con 2022 (51972756628).jpg
+Cloud Strife|cloud-strife.webp|Jason E. (Eras Photography)|CC BY-SA 2.0|Fanime 2017- Cloud Strife.jpg
+Geralt de Riv|geralt-de-riv.webp|Dasha Ocean|CC BY-SA 2.0|Cosplay of Geralt of Rivia at AVAExpo.jpg
+Ellie|ellie.webp|Kai|CC BY 2.0|Cosplay of Ellie and Joel from The Last of Us at Geek Kon 2014 (14909952550).jpg
+Master Chief|master-chief.webp|Xbox MENA|CC BY 3.0|Halo 4 - Master Chief.jpg
+Ezio|ezio.webp|LostplanetKD73|CC0|2015 Boston Comic Con Cosplay of Ezio Auditore.jpg
+Joker|joker.webp|Artistosteles|CC BY-SA 4.0|Joker (2019) cosplay 1.jpg
+Voldemort|voldemort.webp|Miguel Discart|CC BY-SA 2.0|Cosplay of Lord Voldemort at Brussels Comic Con 2019 (46390288965).jpg
+Scar|scar.webp|Charles J. Sharp|CC BY-SA 4.0|Lion (Panthera leo) male 6y.jpg
+Ursula|ursula.webp|Miguel Discart|CC BY-SA 2.0|Cosplay of Ursula and Ariel at Japan Expo 2016 (28252608966).jpg
+Maléfique|malefique.webp|Mooshuu|CC BY-SA 2.0|D23 Expo 2015 - Maleficent (20427952320).jpg
+Cruella|cruella.webp|Pikawil|CC BY-SA 2.0|Montreal Comiccon 2016 - Cruella De Vil (27665314354).jpg
+Capitaine Crochet|capitaine-crochet.webp|Christopher Brown|CC BY 2.0|Comic Con 2013 - Captain Hook (9335981572).jpg
+Jafar|jafar.webp|Miguel Discart & Kiri Karma|CC BY-SA 2.0|Made In Asia 2014 - Jafar Cosplayer.jpg
+Gaston|gaston.webp|Mooshuu|CC BY-SA 2.0|D23 Expo 2013 - Gaston (9490879529).jpg
+Hannibal Lecter|hannibal-lecter.webp|Towpilot|CC BY-SA 3.0|AnthonyHopkins2.jpg
+Thanos|thanos.webp|Niccolò Caranti|CC BY-SA 4.0|Thanos cosplay - Lucca 2017 (cropped).jpg
+Freddy Krueger|freddy-krueger.webp|Vincentkosmos|CC0|Freddy Krueger 2025.png
+Dracula|dracula.webp|bande-annonce, 1931|domaine public|Dracula (1931) trailer - Bela Lugosi 2.png
+Ghostface|ghostface.webp|Claudio Marinangeli|CC BY 2.0|OKIMG 9026.jpg
+Pennywise|pennywise.webp|Pikawil|CC BY-SA 2.0|Pennywise Cosplay 3.jpg
+Loki|loki.webp|Miguel Discart|CC BY-SA 2.0|Cosplay of Loki at Made in Asia 2022 (52118240672).jpg
+Chucky|chucky.webp|Unknown, film publicity|domaine public|Child's Play (1988) promotional (cropped).webp
+Docteur Octopus|docteur-octopus.webp|Bob B. Brown|CC BY 2.0|NYCC 2019 Cosplay of Doctor Octopus - 02.jpg
+Sauron|sauron.webp|William Tung|CC BY-SA 2.0|Wondercon 2016 - Sauron Cosplay (26055001536).jpg
+Dolores Ombrage|dolores-ombrage.webp|ehay Hay|CC BY-SA 2.0|Dolores Ombrage.jpg
+Beyoncé|beyonce.webp|Jamiisca|CC0|HSnE5IOWkAA1R8q.jpg
+Rihanna|rihanna.webp|SIGMA|CC BY 3.0|Rihanna Fenty 2018.png
+Michael Jackson|michael-jackson.webp|United Press International|domaine public|Michael Jackson with Grammy Awards in 1984.jpg
+Céline Dion|celine-dion.webp|Georges Biard|CC BY-SA 3.0|Céline Dion 2012.jpg
+Aya Nakamura|aya-nakamura.webp|Mathis.aclr|CC0|Aya Nakamura IMG 4756 (cropped).jpg
+Stromae|stromae.webp|Georges Biard, Steffen Schmitz|CC BY-SA 3.0|Stromae 2011 cropped.jpg
+Taylor Swift|taylor-swift.webp|iHeartRadioCA|CC BY 3.0|Taylor Swift at the Golden Globes 2024 (Enhanced, cropped) 2.jpg
+Lady Gaga|lady-gaga.webp|Catie (@cosmicartangel)|CC BY-SA 4.0|Lady Gaga at Mayhem Requiem premiere 2 (cropped 2).png
+Kylian Mbappé|kylian-mbappe.webp|Bryan Berlin|CC BY-SA 4.0|Kylian Mbappe France v Senegal 16 June 2026-391 (cropped).jpg
+Zinédine Zidane|zinedine-zidane.webp|Hadi Abyar|CC BY 4.0|Zinedine Zidane by Tasnim 03.jpg
+Lionel Messi|lionel-messi.webp|Bryan Berlin|CC BY-SA 4.0|Leo Messi Argentina v Egypt 7 July 2026-1.jpg
+Cristiano Ronaldo|cristiano-ronaldo.webp|Bryan Berlin|CC BY-SA 4.0|Cristiano Ronaldo Croatia v Portugal 2 July 2026-075 (cropped).jpg
+Serena Williams|serena-williams.webp|Vbrunophotog|CC BY-SA 4.0|Serena Williams at the 2025 International Tennis Hall of Fame Induction Ceremony Press Conference (cropped).jpg
+Teddy Riner|teddy-riner.webp|Georges Biard|CC BY-SA 3.0|Teddy Riner Cannes 2016.jpg
+Omar Sy|omar-sy.webp|Harald Krichel|CC BY-SA 3.0|Omar Sy (2020).jpg
+Leonardo DiCaprio|leonardo-dicaprio.webp|Raph_PH|CC BY 4.0|LeoPTABFI191125-28 (cropped).jpg
+Zendaya|zendaya.webp|PhilipRomano|CC BY-SA 4.0|Zendaya-byPhilipRomano.jpg
+Jamel Debbouze|jamel-debbouze.webp|Thesupermat|CC BY-SA 4.0|Festival des Vieilles Charrues 2019 - Jamel Debbouze - 010.jpg
+Will Smith|will-smith.webp|TechCrunch|CC BY 2.0|TechCrunch Disrupt 2019 (48834434641) (cropped).jpg
+Édith Piaf|edith-piaf.webp|Studio Harcourt|domaine public|Piaf Harcourt 1946 2.jpg
+Napoléon|napoleon.webp||domaine public|Jacques-Louis David - The Emperor Napoleon in His Study at the Tuileries - Google Art Project 2.jpg
+Cléopâtre|cleopatre.webp|Sailko|domaine public|Cleopatra VII, dalla via appia tra ariccia e genzano, 40-30 ac ca. 02.JPG
+Jeanne d'Arc|jeanne-d-arc.webp|Jean-Auguste-Dominique Ingres|domaine public|Ingres coronation charles vii.jpg
+Louis XIV|louis-xiv.webp|Hyacinthe Rigaud|domaine public|Louis XIV of France.jpg
+Marie-Antoinette|marie-antoinette.webp|Élisabeth Louise Vigée Le Brun|domaine public|Marie Antoinette Adult.jpg
+Jules César|jules-cesar.webp|Ángel M. Felicísimo|domaine public|Retrato de Julio César (26724093101) (cropped).jpg
+Vercingétorix|vercingetorix.webp|Espirat|CC BY-SA 4.0|Statue de Vercingétorix. (2).jpg
+Charlemagne|charlemagne.webp|Dietmar Rabich|CC BY-SA 4.0|Paris, Charlemagne-Statue -- 2014 -- 1339.jpg
+Albert Einstein|albert-einstein.webp|Oren Jack Turner|domaine public|Albert Einstein Head cleaned.jpg
+Marie Curie|marie-curie.webp|Henri Manuel|domaine public|Marie Curie c1920.jpg
+Léonard de Vinci|leonard-de-vinci.webp|Attributed to Francesco Melzi|domaine public|Francesco Melzi - Portrait of Leonardo.png
+Christophe Colomb|christophe-colomb.webp|Ridolfo del Ghirlandaio|domaine public|Ridolfo del Ghirlandaio - Ritratto di Cristoforo Colombo (1520).jpg
+Nelson Mandela|nelson-mandela.webp|Kingkongphoto|CC BY-SA 2.0|Nelson Mandela 1994.jpg
+Martin Luther King|martin-luther-king.webp|Associated Press|domaine public|The Rev. Dr. Martin Luther King Jr. Color Portrait (high quality).jpg
+Rosa Parks|rosa-parks.webp|John Mathew Smith|CC BY-SA 2.0|Rosa Parks 1997.jpg
+Gandhi|gandhi.webp|Elliott & Fry|domaine public|Mahatma-Gandhi, studio, 1931.jpg
+Toutânkhamon|toutankhamon.webp|Bjørn Christian Tørrissen|CC BY-SA 3.0|Mask of Tutankhamun 2003-12-07.jpg
+Neil Armstrong|neil-armstrong.webp|NASA|domaine public|Neil Armstrong pose.jpg
+Molière|moliere.webp|Nicolas Mignard|domaine public|Molière - Nicolas Mignard (1658).jpg
+Frida Kahlo|frida-kahlo.webp|Guillermo Kahlo|domaine public|Frida Kahlo, by Guillermo Kahlo.jpg
+`.trim().split("\n").map(l=>{const[n,...v]=l.split("|");return[n,v]}));
+const dpSrc=P=>`jeux/dp/${DP_PICS[P.n]?"p/"+DP_PICS[P.n][0]:P.c+".svg"}`;
+const dpPic=P=>`<img id="dppic-${dpNorm(P.n).replace(/ /g,"-")}" src="${dpSrc(P)}" alt="${esc(P.n)}" draggable="false" onerror="this.onerror=null;this.src='jeux/dp/${P.c}.svg'">`;
+const dpBy=P=>{const p=DP_PICS[P.n];return p&&p[1]!==undefined?`<a class="dpby" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p[3])}" target="_blank" rel="noopener">${p[1]?esc(p[1])+", ":""}${esc(p[2])}, recadrée</a>`:""};
+const dpLoad=Q=>Q.o.map(dpFind).forEach(P=>{if(P)new Image().src=dpSrc(P)});
 // clavier ouvert : l'écran se resserre dans la place qui reste au-dessus
 function dpKb(on){const v=window.visualViewport,s=document.body;s.classList.toggle("dpkb",!!on);if(!on)return;const h=v?v.height:innerHeight,t=v?v.offsetTop:0;s.style.setProperty("--dph",h+"px");s.style.setProperty("--dpt",t+"px");s.classList.toggle("dptight",h<420);s.classList.toggle("dpmini",h<330)}
 function dpOpen(n){const Q=G&&G.dp;if(!Q||!Q.go||Q.done||dpP(Q,me.id).end||n!==dpP(Q,me.id).n+1||Date.now()-(local.dpOp||0)<400)return;local.dpOp=Date.now();act("dp:open",{id:Q.id,r:Q.r,by:me.id,n})}
@@ -5319,7 +5541,7 @@ $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=cu
 $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v)return;const n=curEdit();(n.c=n.c||[]).push({l:v.slice(0,40)});$("newopt").value="";list()};
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 /* ================= Mises à jour ================= */
-const APP_V="2027-01-01.1";let updShown=false;
+const APP_V="2027-01-01.2";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
