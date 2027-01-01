@@ -167,7 +167,7 @@ input:focus{border-color:var(--color-primary);outline:none}
 .score{display:flex;align-items:center;gap:22px;min-height:var(--size-row-md);border-bottom:var(--border-1) solid var(--color-line)}.score:last-child{border-bottom:0}
 .sic{display:grid;place-items:center;flex:none}.sic svg{width:var(--size-icon-md);height:var(--size-icon-md)}
 .score .end-r{margin-left:auto;display:flex;gap:var(--space-1-5);font-size:var(--font-size-lg);font-weight:var(--font-weight-semibold)}.score i{font-style:normal;color:var(--color-text-muted)}.score .w{color:var(--color-primary)}.score .l{color:var(--color-text-muted)}
-.label+.rows,.sec+.rows{margin-top:calc(-1 * var(--space-1-5))}.sec{display:flex;align-items:baseline;margin-top:var(--space-1)}.sec button{margin-left:auto;background:none;min-height:0;padding:0;font-size:var(--font-size-sm);font-weight:var(--font-weight-regular);color:var(--color-primary)}
+.label+.rows,.sec+.rows{margin-top:calc(-1 * var(--space-1-5))}.sec{display:flex;align-items:baseline;margin-top:var(--space-1)}.duel+.sec{margin-top:0}.sec button{margin-left:auto;background:none;min-height:0;padding:0;font-size:var(--font-size-sm);font-weight:var(--font-weight-regular);color:var(--color-primary)}
 .rc{display:flex;align-items:center;gap:var(--space-6);min-height:var(--size-row-sm);font-size:var(--font-size-sm);border-bottom:var(--border-1) solid var(--color-line)}.rc:last-child{border-bottom:0}.rc>span:nth-child(2){flex:1}.rc small{color:var(--color-text-muted);font-size:var(--font-size-xs)}.rc .sic svg{width:var(--size-icon-sm);height:var(--size-icon-sm)}
 /* historique par adversaire (cartes) + fiche du duo */
 .dstack{position:relative;height:526px;margin:auto 0 0;flex:none;touch-action:pan-y;user-select:none}
@@ -659,10 +659,16 @@ function histDuos(){const real=realPartners(),only=real.size===1?[me.id,[...real
     // mes victoires, mes paris, les soirées : même duo que la partie la plus proche
     let best=null,bd=Infinity;known.forEach((k,j)=>{if(k&&k.includes(me.id)){const dt=Math.abs(db.hist[j].ts-e.ts);if(dt<bd){bd=dt;best=k}}});return best})}
 // entrées où je joue (toutes paires) ou seulement celles d'un duo précis
-function myHist(ids){if(ids&&ids.length<2)return[];const ds=histDuos(),key=ids?duoKey(ids):null;return db.hist.filter((e,i)=>ds[i]&&ds[i].includes(me.id)&&(!key||duoKey(ds[i])===key))}
+// scored : seulement ce qui compte encore dans les scores (après la dernière remise à zéro du duo)
+function myHist(ids,scored){if(ids&&ids.length<2)return[];const ds=histDuos(),key=ids?duoKey(ids):null;return db.hist.filter((e,i)=>ds[i]&&ds[i].includes(me.id)&&(!key||duoKey(ds[i])===key)&&(!scored||e.ts>resetAt(ds[i])))}
+/* Remise à zéro : on garde la date, pas un effacement. L'historique reste, et un téléphone absent
+   ne peut pas faire revenir les anciens points en se reconnectant (la date la plus récente gagne). */
+const resetAt=ids=>(db.resets||{})[duoKey(ids)]||0;
+function setReset(ids,ts){if(!ts||!ids||ids.length<2||!ids.includes(me.id))return;ts=Math.min(ts,Date.now());if(ts<=resetAt(ids))return;(db.resets=db.resets||{})[duoKey(ids)]=ts;saveDb()}
+const sendHist=back=>send({type:"hist",data:{hist:myHist(G&&G.players),people:db.people,reset:G&&G.players?resetAt(G.players):0,...(back?{back:1}:{})},from:me.id});
 function partnerIds(){const seen=[];histDuos().forEach(d=>{if(d&&d.includes(me.id)){const o=d.find(i=>i!==me.id);if(o&&!seen.includes(o))seen.push(o)}});return seen}
-function totals(list){const t={};(list||myHist(duoIds())).forEach(e=>Object.entries(e.pts||{}).forEach(([k,v])=>t[k]=(t[k]||0)+v));return t}
-function leader(ids){const t=totals(myHist(ids)),v=ids.map(i=>t[i]||0),m=Math.max(0,...v);if(!m||v.filter(x=>x===m).length>1)return null;return ids[v.indexOf(m)]}
+function totals(list){const t={};(list||myHist(duoIds(),true)).forEach(e=>Object.entries(e.pts||{}).forEach(([k,v])=>t[k]=(t[k]||0)+v));return t}
+function leader(ids){const t=totals(myHist(ids,true)),v=ids.map(i=>t[i]||0),m=Math.max(0,...v);if(!m||v.filter(x=>x===m).length>1)return null;return ids[v.indexOf(m)]}
 function remember(p){if(p&&p.id){db.people[p.id]={name:p.name,av:p.av,color:p.color};saveDb()}}
 
 /* ================= Réseau (Supabase Realtime) ================= */
@@ -719,7 +725,7 @@ function onPresence(){
     const ids=Object.keys(now).filter(i=>i!==me.id);
     if(ids.length&&!G.players.includes(ids[0])&&G.players.length<2)G.players.push(ids[0]);
     G.players.filter(i=>i!==me.id).forEach(i=>{
-      if(now[i]&&!snapSent[i]){snapSent[i]=1;send({type:"snap",data:{G},from:me.id});send({type:"hist",data:{hist:myHist(G&&G.players),people:db.people},from:me.id})}
+      if(now[i]&&!snapSent[i]){snapSent[i]=1;send({type:"snap",data:{G},from:me.id});sendHist()}
       if(!now[i])delete snapSent[i];
     });
     saveG();
@@ -732,7 +738,7 @@ const sameName=(a,b)=>!!a&&!!b&&a.normalize("NFD").replace(/[\u0300-\u036f]/g,""
 const adoptSent={},adopted={};
 function adoptCheck(now){if(!G||!G.players.includes(me.id))return;
   // il revient avec son ancien profil : on lui renvoie la partie et l'historique
-  Object.keys(adopted).forEach(i=>{if(now[i]){delete adopted[i];send({type:"snap",data:{G},from:me.id});send({type:"hist",data:{hist:myHist(G&&G.players),people:db.people},from:me.id})}});
+  Object.keys(adopted).forEach(i=>{if(now[i]){delete adopted[i];send({type:"snap",data:{G},from:me.id});sendHist()}});
   Object.values(now).forEach(p=>{if(!p.id||p.id===me.id||G.players.includes(p.id)||adoptSent[p.id])return;
     const c=G.players.filter(i=>i!==me.id&&!now[i]&&sameName(people(i).name,p.name));
     if(c.length===1){adoptSent[p.id]=1;adopted[c[0]]=1;send({type:"adopt",data:{from:p.id,to:c[0],person:db.people[c[0]]||null},from:me.id,mid:rid(),at:Date.now()})}})}
@@ -760,7 +766,7 @@ function apply(m){
       if(from===me.id)break;
       if(G&&G.tree&&(G.v||0)>(d.G.v||0)){send({type:"snap",data:{G},from:me.id});return}
       G=d.G;if(!G.players.includes(me.id)&&G.players.length<2)G.players.push(me.id);
-      if(G.roue)G.roue.spinning=false;rot=0;setTimeout(resumeShot,0);break;
+      if(G.roue)G.roue.spinning=false;rot=0;setReset(G.players,G.scoreReset);setTimeout(resumeShot,0);break;
     case "sync":if(from!==me.id&&G&&G.tree&&(G.v||0)>(d.v||0))send({type:"snap",data:{G},from:me.id});return;
     case "away":G.away=G.away||{};if(!G.away[d.by])G.away[d.by]=at;if(d.by!==me.id){toast(`${name(d.by)} est sorti du jeu`);buzz(80)}break;
     case "forfeit":{
@@ -773,10 +779,11 @@ function apply(m){
     case "cancelInvite":G.invite=null;G.screen="home";break;
     case "back":if(G.away)delete G.away[d.by];if(G.esprit)G.esprit.t0=at;if(d.by!==me.id)toast(`${name(d.by)} est de retour !`);break;
     case "hist":
-      mergeHist(d.hist,d.people,from);
-      if(from!==me.id&&!d.back)send({type:"hist",data:{hist:myHist(G&&G.players),people:db.people,back:1},from:me.id});
+      mergeHist(d.hist,d.people,from);if(G)setReset(G.players,d.reset);
+      if(from!==me.id&&!d.back)sendHist(true);
       break;
     case "screen":G.screen=d.s;G.away={};G.invite=d.inv?{by:d.by,g:d.s}:null;if(d.inv&&d.by!==me.id){sWin();buzz([80,60,80])}if(d.s==="roue")ensureRoue(d.turn);break;
+    case "scoreReset":G.scoreReset=at;setReset(G.players,at);toast(d.by===me.id?"Scores remis à zéro":`${name(d.by)} a remis les scores à zéro`);buzz(30);break;
     case "react":fly(d.e,from===me.id);if(from!==me.id)buzz(30);break;
     case "tree":G.tree=d.tree;G.roue.bets={};G.roue.path=[];G.roue.excluded=[];G.roue.pick=null;rot=0;break;
 
@@ -4948,7 +4955,7 @@ if(window.visualViewport)for(const ev of["resize","scroll"])visualViewport.addEv
 Object.entries(XG).forEach(([k,g])=>{GAMES[k]=g.title;GAME_TITLES[k]=g.title;HDR_TITLES[k]=g.hdr||g.title;SCREEN_NAMES[k]=g.sname;if(g.ff)FF_GAMES.push(k);GAME_LIST.push([k,g.icon,g.sub,g.col])});
 MENU[0].sub=`${GAME_LIST.length} jeux à deux`;
 const rowBtn=(a,v,icn,l,sub,dis,bg)=>`<button class="rowi" data-a="${a}" data-v="${esc(v)}" ${dis?"disabled":""}><span class="ico${bg?" col":""}"${bg?` style="background:${bg}"`:""}>${ic(icn)}</span><span><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span><span class="end-r">${ic("next","s")}</span></button>`;
-function leadTxt(){const ids=G?G.players:[me.id],t=totals(myHist(ids)),L=leader(ids);if(!L||ids.length<2)return"Qui mène ?";const o=ids.find(i=>i!==L);return`${name(L)} mène ${t[L]||0} à ${t[o]||0}`}
+function leadTxt(){const ids=G?G.players:[me.id],t=totals(myHist(ids,true)),L=leader(ids);if(!L||ids.length<2)return"Qui mène ?";const o=ids.find(i=>i!==L);return`${name(L)} mène ${t[L]||0} à ${t[o]||0}`}
 // les 5 derniers jeux joués par ce duo, le plus récent d'abord
 function recentGames(){return[...new Set(myHist(G.players).filter(e=>e.kind==="game"&&GAMES[e.game]).map(e=>e.game))].slice(0,5)}
 function vGames(ok){
@@ -5135,12 +5142,12 @@ function histParts(e){
 }
 function duoIds(){const ids=G&&G.players?[...G.players]:[];if(!ids.includes(me.id))ids.unshift(me.id);if(ids.length<2&&!G){const o=partnerIds()[0];if(o)ids.push(o)}return ids.slice(0,2)}
 function vClassement(){
-  const ids=duoIds(),H=myHist(ids),t=totals(H),L=leader(ids);
-  const wins=(id,g)=>H.filter(e=>g==="pari"?e.kind==="pari"&&(e.pts||{})[id]:e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:histWinner(e)===id)).length;
+  const ids=duoIds(),H=myHist(ids),C=myHist(ids,true),t=totals(C),L=leader(ids);
+  const wins=(id,g)=>C.filter(e=>g==="pari"?e.kind==="pari"&&(e.pts||{})[id]:e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:histWinner(e)===id)).length;
   const recent=H.slice(0,2);
   return`<div class="duel">${ids.map((i,k)=>`${k?'<span class="vs">vs</span>':""}<div class="p${L===i?" lead":""}"><div class="cr">${L===i?ic("crown"):""}</div>${avEl(i)}<span>${esc(name(i))}</span><div class="pts">${t[i]||0}</div></div>`).join("")}${ids.length<2?'<span class="vs">vs</span><div class="p"><div class="cr"></div><div class="av empty">?</div><span>…</span><div class="pts">0</div></div>':""}</div>
-  <p class="label">Par jeu</p>
-  <div class="rows">${[["naval","ship","Bataille navale","var(--color-wheel-4)"],["esprit","brain","Esprit commun","var(--color-wheel-6)"],["chrono","timer","Chrono","var(--color-primary)"],["p4","grid4","4 à la suite","var(--color-wheel-4)"],...Object.entries(XG).filter(([k])=>H.some(e=>e.game===k)).map(([k,g])=>[k,g.icon,g.short||g.title,g.col]),["pari","target","Paris gagnés","var(--color-success)"]].map(([g,icn,l,c])=>{
+  <div class="sec"><p class="label">Par jeu</p>${G&&G.players.length===2&&C.some(e=>Object.values(e.pts||{}).some(v=>v>0))?`<button data-a="scoreReset">${local.resetSure?"Sûr ? Appuie encore":"Remettre à zéro"}</button>`:""}</div>
+  <div class="rows">${[["naval","ship","Bataille navale","var(--color-wheel-4)"],["esprit","brain","Esprit commun","var(--color-wheel-6)"],["chrono","timer","Chrono","var(--color-primary)"],["p4","grid4","4 à la suite","var(--color-wheel-4)"],...Object.entries(XG).filter(([k])=>C.some(e=>e.game===k)).map(([k,g])=>[k,g.icon,g.short||g.title,g.col]),["pari","target","Paris gagnés","var(--color-success)"]].map(([g,icn,l,c])=>{
     const a=wins(ids[0],g),b=ids[1]?wins(ids[1],g):0;
     return`<div class="score"><span class="sic" style="color:${c}">${ic(icn)}</span><span>${l}</span><span class="end-r"><b class="${a>b?"w":a<b?"l":""}">${a}</b><i>–</i><b class="${b>a?"w":b<a?"l":""}">${b}</b></span></div>`}).join("")}</div>
   <div class="sec"><p class="label">Dernières soirées</p>${H.length?`<button data-a="histAll">Tout voir</button>`:""}</div>
@@ -5149,9 +5156,9 @@ function vClassement(){
 /* ----- historique par adversaire : une carte par personne avec qui j'ai joué ----- */
 const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
 function duoStats(o){
-  const H=myHist([me.id,o]),pts=id=>H.reduce((s,e)=>s+((e.pts||{})[id]||0),0);
+  const H=myHist([me.id,o]),C=myHist([me.id,o],true),pts=id=>C.reduce((s,e)=>s+((e.pts||{})[id]||0),0);
   const days=[];H.forEach(e=>{if(!days.some(d=>sameDay(d[0].ts,e.ts)))days.push([e]);else days.find(d=>sameDay(d[0].ts,e.ts)).push(e)});
-  return{H,a:pts(me.id),b:pts(o),days,last:H.length?H[0].ts:0};
+  return{H,C,a:pts(me.id),b:pts(o),days,last:H.length?H[0].ts:0};
 }
 const lastLbl=ts=>{const d=dayLbl(ts);return d==="hier soir"?"hier":d};
 function vDuoCards(){
@@ -5168,7 +5175,7 @@ function vDuoCards(){
   <p class="dhint">Touche la carte pour l'ouvrir${ps.length>1?" · glisse pour changer":""}</p>`;
 }
 function vDuoFiche(o){
-  const S=duoStats(o),H=S.H,nb=S.days.length;
+  const S=duoStats(o),H=S.C,nb=S.days.length;
   const won=(id,g)=>H.filter(e=>g==="pari"?e.kind==="pari"&&(e.pts||{})[id]:e.game===g&&(g==="esprit"?(e.pts||{})[id]>0:histWinner(e)===id)).length;
   const gs=[...new Set(H.filter(e=>e.kind==="game").map(e=>e.game))].map(g=>[g,GAMES[g]||(XG[g]&&XG[g].title)||"Jeu"]);
   if(H.some(e=>e.kind==="pari"))gs.push(["pari","Paris de la roue"]);
@@ -5182,7 +5189,7 @@ function vDuoFiche(o){
   ${nights?`<p class="label">Dernières soirées</p>${nights}`:""}</div>`;
 }
 function vRankAll(){
-  const mineAll=myHist(null),tot=id=>id===me.id?mineAll.reduce((s,e)=>s+((e.pts||{})[me.id]||0),0):myHist([me.id,id]).reduce((s,e)=>s+((e.pts||{})[id]||0),0);
+  const mineAll=myHist(null,true),tot=id=>id===me.id?mineAll.reduce((s,e)=>s+((e.pts||{})[me.id]||0),0):myHist([me.id,id],true).reduce((s,e)=>s+((e.pts||{})[id]||0),0);
   const L=[me.id,...partnerIds()].map(id=>({id,p:tot(id)})).sort((a,b)=>b.p-a.p||(a.id===me.id?-1:b.id===me.id?1:0));
   const nm=id=>id===me.id?"Toi":name(id),avOf=(id,cls)=>id===me.id?avEl(id,"mey"+(cls?" "+cls:"")):avEl(id,cls);
   const top=L[0];
@@ -5237,7 +5244,11 @@ document.addEventListener("click",e=>{
       if(navigator.share)navigator.share({title:"On fait quoi ?",text:"Rejoins ma partie, code "+local.code,url:v}).catch(()=>{});break;
     case "classement":local.classement=true;render();scrollTo(0,0);break;
     case "snd":muted=!muted;LS.set("muet",muted);if(!muted){audio();beep(880,0,.1,.12);buzz(30)}toast(muted?"🔇 Son et vibrations coupés":"🔊 Son et vibrations remis",false,1600);render();break;
-    case "closeClass":local.classement=false;local.hist=false;local.rankAll=false;render();break;
+    case "scoreReset": // deux appuis, espacés d'au moins 0,4 s pour qu'un double appui ne suffise pas
+      if(!local.resetSure){local.resetSure=Date.now();clearTimeout(local.rsT);local.rsT=setTimeout(()=>{local.resetSure=0;render()},4000);render()}
+      else if(Date.now()-local.resetSure>400){clearTimeout(local.rsT);local.resetSure=0;act("scoreReset",{by:me.id})}
+      break;
+    case "closeClass":local.resetSure=0;local.classement=false;local.hist=false;local.rankAll=false;render();break;
     case "rankAll":local.classement=true;local.rankAll=true;local.histAll=false;render();scrollTo(0,0);break;
     case "histAll":local.hist=true;local.histAll=false;local.hf="";render();break;
     case "histClose":if(local.histAll){local.classement=false;local.histAll=false;local.duoOpen=null}local.hist=false;render();break;
@@ -5308,7 +5319,7 @@ $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=cu
 $("addf").onsubmit=e=>{e.preventDefault();const v=$("newopt").value.trim();if(!v)return;const n=curEdit();(n.c=n.c||[]).push({l:v.slice(0,40)});$("newopt").value="";list()};
 $("reset").onclick=()=>{const r=$("reset");if(r.dataset.sure){etree=norm(DEF);G.roue.path=[];r.textContent="Roues par défaut";delete r.dataset.sure;list()}else{r.dataset.sure=1;r.textContent="Sûr ? Appuie encore"}};
 /* ================= Mises à jour ================= */
-const APP_V="2026-12-28.7";let updShown=false;
+const APP_V="2027-01-01.1";let updShown=false;
 function checkUpdate(){
   if(updShown||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{
